@@ -1,3 +1,5 @@
+import { t } from '../i18n/i18n'
+
 const writeToNFC = async url => {
   if ('NDEFReader' in window) {
     try {
@@ -5,13 +7,13 @@ const writeToNFC = async url => {
       await ndef.write({
         records: [{ recordType: 'url', data: url }],
       })
-      alert('URL written to NFC tag successfully!')
+      alert(t('common:nfc.writeSuccess'))
     } catch (error) {
       console.error('Error writing to NFC tag:', error)
-      alert('Error writing to NFC tag. Please try again.')
+      alert(t('common:nfc.writeError'))
     }
   } else {
-    alert('NFC is not supported by this browser.')
+    alert(t('common:nfc.notSupported'))
   }
 }
 

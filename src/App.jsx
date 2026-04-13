@@ -4,6 +4,7 @@ import Tracker from '@openreplay/tracker'
 import { useCallback, useEffect } from 'react'
 import { Outlet } from 'react-router-dom'
 import { useRegisterSW } from 'virtual:pwa-register/react'
+import useAppTranslation from './i18n/useAppTranslation'
 import { registerCapacitorListeners } from './CapacitorListener'
 import PageTransition from './components/animations/PageTransition'
 import { ImpersonateUserProvider } from './contexts/ImpersonateUserContext'
@@ -33,6 +34,7 @@ const startOpenReplay = () => {
 }
 
 const AppContent = () => {
+  const { t } = useAppTranslation('common')
   const { showNotification } = useNotification()
 
   const {
@@ -58,7 +60,7 @@ const AppContent = () => {
         component: (
           <div>
             <Typography level='body-md'>
-              A new version is now available. Click on reload button to update.
+              {t('notifications.refreshAvailable')}
             </Typography>
             <Button
               color='secondary'
@@ -69,7 +71,7 @@ const AppContent = () => {
               }}
               sx={{ ml: 2 }}
             >
-              Refresh
+              {t('actions.refresh')}
             </Button>
           </div>
         ),

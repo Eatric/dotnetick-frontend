@@ -26,6 +26,7 @@ import Cookies from 'js-cookie'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { LoginSocialGoogle } from 'reactjs-social-login'
+import useAppTranslation from '../../i18n/useAppTranslation'
 import { GOOGLE_CLIENT_ID, REDIRECT_URL } from '../../Config'
 import { useAuth } from '../../hooks/useAuth.jsx'
 import Logo from '../../Logo'
@@ -64,6 +65,7 @@ const LoginView = () => {
   const { data: resource } = useResource()
   const { showError } = useNotification()
   const { isAuthenticated, login: authLogin, user } = useAuth()
+  const { t } = useAppTranslation('auth')
   const Navigate = useNavigate()
   useEffect(() => {
     const initializeSocialLogin = async () => {
@@ -94,7 +96,6 @@ const LoginView = () => {
   }, [])
   useEffect(() => {
     if (isAuthenticated && user) {
-      setUserProfile(user)
       Navigate('/chores')
     }
   }, [isAuthenticated, user, Navigate])
@@ -105,23 +106,23 @@ const LoginView = () => {
     if (loginType === 'sub') {
       if (!parentUsername.trim()) {
         showError({
-          title: 'Validation Error',
-          message: 'Primary username is required for sub account login',
+          title: t('login.validationError'),
+          message: t('login.primaryAccountRequired'),
         })
         return
       }
       if (!childName.trim()) {
         showError({
-          title: 'Validation Error',
-          message: 'Sub account name is required for sub account login',
+          title: t('login.validationError'),
+          message: t('login.subAccountRequired'),
         })
         return
       }
     } else {
       if (!username.trim()) {
         showError({
-          title: 'Validation Error',
-          message: 'Username is required',
+          title: t('login.validationError'),
+          message: t('login.usernameRequired'),
         })
         return
       }
@@ -129,8 +130,8 @@ const LoginView = () => {
 
     if (!password) {
       showError({
-        title: 'Validation Error',
-        message: 'Password is required',
+        title: t('login.validationError'),
+        message: t('login.passwordRequired'),
       })
       return
     }
@@ -162,8 +163,12 @@ const LoginView = () => {
       }
     } else {
       showError({
-        title: 'Login Failed',
-        message: result.error || 'An error occurred, please try again',
+        title: t('login.loginFailed'),
+        message:
+          result.error ||
+          t('login.loginFailedMessage', {
+            message: 'An error occurred, please try again',
+          }),
       })
     }
   }
@@ -233,15 +238,32 @@ const LoginView = () => {
       } else {
         const providerName = provider === 'apple' ? 'Apple' : 'Google'
         showError({
-          title: `${providerName} Login Failed`,
-          message: `Couldn't log in with ${providerName}, please try again`,
+          title: t(
+            `login.${provider === 'apple' ? 'appleLoginFailed' : 'googleLoginFailed'}`,
+            {
+              defaultValue: `${providerName} Login Failed`,
+            },
+          ),
+          message:
+            provider === 'apple'
+              ? t('login.appleLoginFailedMessage', {
+                  defaultValue: `Couldn't log in with ${providerName}, please try again`,
+                })
+              : t('login.googleLoginFailedMessage'),
         })
       }
     } catch (error) {
       const providerName = provider === 'apple' ? 'Apple' : 'Google'
       showError({
-        title: `${providerName} Login Error`,
-        message: 'Network error occurred, please try again',
+        title: t(
+          `login.${provider === 'apple' ? 'appleLoginFailed' : 'googleLoginFailed'}`,
+          {
+            defaultValue: `${providerName} Login Failed`,
+          },
+        ),
+        message: t('login.loginFailedMessage', {
+          message: 'Network error occurred, please try again',
+        }),
       })
     }
   }
@@ -285,7 +307,7 @@ const LoginView = () => {
 
   const handleMFAError = errorMessage => {
     showError({
-      title: 'Two-Factor Authentication Failed',
+      title: t('login.mfaFailed'),
       message: errorMessage,
     })
   }
@@ -334,8 +356,10 @@ const LoginView = () => {
       } catch (error) {
         console.error('Failed to open OAuth browser:', error)
         showError({
-          title: 'OAuth Error',
-          message: 'Failed to open authentication browser',
+          title: t('login.oauthError', { defaultValue: 'OAuth Error' }),
+          message: t('login.oauthBrowserFailed', {
+            defaultValue: 'Failed to open authentication browser',
+          }),
         })
       }
     } else {
@@ -409,8 +433,9 @@ const LoginView = () => {
                 sx={{ mt: 2, width: '96px', height: '96px', mb: 1 }}
               />
               <Typography level='body-md' alignSelf={'center'}>
-                Welcome back,{' '}
-                {userProfile?.displayName || userProfile?.username}
+                {t('login.welcomeBack', {
+                  name: userProfile?.displayName || userProfile?.username,
+                })}
                 {getUserDisplayInfo(userProfile).userType === 'child' && (
                   <Typography
                     component='span'
@@ -418,7 +443,7 @@ const LoginView = () => {
                     color='neutral'
                     sx={{ ml: 1 }}
                   >
-                    (Sub Account)
+                    ({t('login.subAccountBadge')})
                   </Typography>
                 )}
               </Typography>
@@ -431,7 +456,9 @@ const LoginView = () => {
                   getUserProfileAndNavigateToHome()
                 }}
               >
-                Continue as {userProfile.displayName || userProfile.username}
+                {t('login.continueAs', {
+                  name: userProfile.displayName || userProfile.username,
+                })}
               </Button>
               <Button
                 type='submit'
@@ -448,14 +475,14 @@ const LoginView = () => {
                   apiClient.handleLogout()
                 }}
               >
-                Logout
+                {t('common:actions.logout')}
               </Button>
             </>
           )}
           {!userProfile && (
             <>
               <Typography level='body2' sx={{ mb: 3 }}>
-                Sign in to your account to continue
+                {t('login.description')}
               </Typography>
 
               {/* Login Type Tabs */}
@@ -485,7 +512,7 @@ const LoginView = () => {
                       fontWeight: 500,
                     }}
                   >
-                    Primary Account
+                    {t('login.primaryAccount')}
                   </Tab>
                   <Tab
                     value='sub'
@@ -497,20 +524,20 @@ const LoginView = () => {
                       fontWeight: 500,
                     }}
                   >
-                    Sub Account
+                    {t('login.subAccount')}
                   </Tab>
                 </TabList>
 
                 <TabPanel value='primary' sx={{ p: 0, mt: 2 }}>
                   <Typography level='body2' alignSelf={'start'} mb={1}>
-                    Username
+                    {t('login.username')}
                   </Typography>
                   <Input
                     margin='normal'
                     required
                     fullWidth
                     id='email'
-                    label='Email Address'
+                    label={t('login.username')}
                     name='email'
                     autoComplete='email'
                     autoFocus
@@ -523,7 +550,7 @@ const LoginView = () => {
 
                 <TabPanel value='sub' sx={{ p: 0, mt: 2 }}>
                   <Typography level='body2' alignSelf={'start'} mb={1}>
-                    Primary Account Username
+                    {t('login.primaryAccountUsername')}
                   </Typography>
                   <Input
                     margin='normal'
@@ -531,7 +558,7 @@ const LoginView = () => {
                     fullWidth
                     id='parentUsername'
                     name='parentUsername'
-                    placeholder='Enter primary account username'
+                    placeholder={t('login.primaryAccountUsernamePlaceholder')}
                     autoFocus
                     value={parentUsername}
                     onChange={e => {
@@ -539,7 +566,7 @@ const LoginView = () => {
                     }}
                   />
                   <Typography level='body2' alignSelf={'start'} mt={1} mb={1}>
-                    Sub Account Username
+                    {t('login.subAccountUsername')}
                   </Typography>
                   <Input
                     margin='normal'
@@ -547,7 +574,7 @@ const LoginView = () => {
                     fullWidth
                     id='childName'
                     name='childName'
-                    placeholder='Enter sub account name'
+                    placeholder={t('login.subAccountUsernamePlaceholder')}
                     value={childName}
                     onChange={e => {
                       setChildName(e.target.value)
@@ -557,14 +584,14 @@ const LoginView = () => {
               </Tabs>
 
               <Typography level='body2' alignSelf={'start'} mb={1}>
-                Password:
+                {t('login.password')}:
               </Typography>
               <Input
                 margin='normal'
                 required
                 fullWidth
                 name='password'
-                label='Password'
+                label={t('login.password')}
                 type='password'
                 id='password'
                 autoComplete='password'
@@ -588,7 +615,9 @@ const LoginView = () => {
                 }}
                 onClick={handleSubmit}
               >
-                {loginType === 'sub' ? 'Sign In as Sub Account' : 'Sign In'}
+                {loginType === 'sub'
+                  ? t('login.signInAsSubAccount')
+                  : t('login.signIn')}
               </Button>
               <Button
                 type='submit'
@@ -603,11 +632,11 @@ const LoginView = () => {
                 }}
                 onClick={handleForgotPassword}
               >
-                Forgot password?
+                {t('login.forgotPassword')}
               </Button>
             </>
           )}
-          <Divider> or </Divider>
+          <Divider>{t('login.or')}</Divider>
           {import.meta.env.VITE_IS_SELF_HOSTED !== 'true' && (
             <>
               {!Capacitor.isNativePlatform() && (
@@ -624,9 +653,8 @@ const LoginView = () => {
                     }}
                     onReject={() => {
                       showError({
-                        title: 'Google Login Failed',
-                        message:
-                          "Couldn't log in with Google, please try again",
+                        title: t('login.googleLoginFailed'),
+                        message: t('login.googleLoginFailedMessage'),
                       })
                     }}
                   >
@@ -645,7 +673,7 @@ const LoginView = () => {
                     >
                       <div className='flex gap-2'>
                         <GoogleIcon />
-                        Continue with Google
+                        {t('login.continueWithGoogle')}
                       </div>
                     </Button>
                   </LoginSocialGoogle>
@@ -678,9 +706,13 @@ const LoginView = () => {
                         .catch(error => {
                           console.error('Apple login error:', error)
                           showError({
-                            title: 'Apple Login Failed',
-                            message:
-                              "Couldn't log in with Apple, please try again",
+                            title: t('login.appleLoginFailed', {
+                              defaultValue: 'Apple Login Failed',
+                            }),
+                            message: t('login.appleLoginFailedMessage', {
+                              defaultValue:
+                                "Couldn't log in with Apple, please try again",
+                            }),
                           })
                         })
                     }}
@@ -712,7 +744,7 @@ const LoginView = () => {
                   >
                     <div className='flex gap-2'>
                       <GoogleIcon />
-                      Continue with Google
+                      {t('login.continueWithGoogle')}
                     </div>
                   </Button>
 
@@ -741,16 +773,22 @@ const LoginView = () => {
                           .catch(error => {
                             console.error('Apple login error:', error)
                             showError({
-                              title: 'Apple Login Failed',
-                              message:
-                                "Couldn't log in with Apple, please try again",
+                              title: t('login.appleLoginFailed', {
+                                defaultValue: 'Apple Login Failed',
+                              }),
+                              message: t('login.appleLoginFailedMessage', {
+                                defaultValue:
+                                  "Couldn't log in with Apple, please try again",
+                              }),
                             })
                           })
                       }}
                     >
                       <div className='flex gap-2'>
                         <AppleIcon />
-                        Continue with Apple
+                        {t('login.continueWithApple', {
+                          defaultValue: 'Continue with Apple',
+                        })}
                       </div>
                     </Button>
                   )}
@@ -767,7 +805,10 @@ const LoginView = () => {
               sx={{ mt: 3, mb: 2 }}
               onClick={handleAuthentikLogin}
             >
-              Continue with {resource?.identity_provider?.name}
+              {t('login.continueWithProvider', {
+                defaultValue: 'Continue with {{provider}}',
+                provider: resource?.identity_provider?.name,
+              })}
             </Button>
           )}
 
@@ -780,7 +821,7 @@ const LoginView = () => {
             size='lg'
             // sx={{ mt: 3, mb: 2 }}
           >
-            Create new account
+            {t('login.createAccount')}
           </Button>
 
           <Box
@@ -793,7 +834,7 @@ const LoginView = () => {
                 window.open('https://donetick.com/privacy', '_blank')
               }}
             >
-              Privacy Policy
+              {t('common.privacyPolicy')}
             </Button>
             <Button
               variant='plain'
@@ -802,7 +843,7 @@ const LoginView = () => {
                 window.open('https://donetick.com/terms', '_blank')
               }}
             >
-              Terms of Use
+              {t('common.termsOfUse')}
             </Button>
           </Box>
         </Sheet>

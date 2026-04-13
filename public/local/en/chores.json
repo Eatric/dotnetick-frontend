@@ -1,0 +1,32 @@
+{
+  "due": {
+    "assigned": "Assigned: {{value}}",
+    "createdBy": "Created by: {{value}}",
+    "deadline": "Deadline: {{value}}",
+    "dueAt": "Due at {{value}}",
+    "dueRelative": "Due {{value}}",
+    "history": "History",
+    "last": "Last: {{value}}",
+    "noDueDate": "No due date",
+    "notAvailable": "N/A",
+    "overdueDay": "Overdue {{value}}",
+    "overdueRelative": "Overdue by {{value}}",
+    "statistics": "Statistics",
+    "timesCompleted": "Completed: {{count}} times"
+  },
+  "pageTitle": "Donetick: {{name}}",
+  "recurrence": {
+    "adaptive": "Adaptive",
+    "daily": "Daily",
+    "dailyExcept": "Daily except {{days}}",
+    "dayOfMonth": "{{day}} of {{months}}",
+    "details": "Details",
+    "everyInterval": "Every {{count}} {{unit}}",
+    "monthly": "Monthly",
+    "monthlyExcept": "Monthly {{day}} except {{months}}",
+    "once": "Once",
+    "trigger": "Trigger",
+    "weekly": "Weekly",
+    "yearly": "Yearly"
+  }
+}

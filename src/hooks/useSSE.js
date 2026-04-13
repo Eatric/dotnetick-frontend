@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { EventSourcePolyfill } from 'event-source-polyfill'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import useAppTranslation from '../i18n/useAppTranslation'
 import { useUserProfile } from '../queries/UserQueries'
 import { useAlerts } from '../service/AlertsProvider'
 import { useNotification } from '../service/NotificationProvider'
@@ -37,6 +38,7 @@ export const useSSE = () => {
   const isReconnectScheduledRef = useRef(false)
 
   const queryClient = useQueryClient()
+  const { t } = useAppTranslation(['common', 'chores'])
   const { showError, showNotification } = useNotification()
   const { showAlert } = useAlerts()
 
@@ -78,8 +80,16 @@ export const useSSE = () => {
           case 'chore.created':
             showNotification({
               type: 'info',
-              title: 'New Task Created',
-              message: `${eventData.data.user.displayName} created "${eventData.data.chore.name}"`,
+              title: t('sse.taskCreatedTitle', {
+                ns: 'chores',
+                defaultValue: 'New Task Created',
+              }),
+              message: t('sse.taskCreatedMessage', {
+                ns: 'chores',
+                defaultValue: '{{user}} created "{{task}}"',
+                user: eventData.data.user.displayName,
+                task: eventData.data.chore.name,
+              }),
               duration: 5000,
             })
             const newChore = eventData.data.chore
@@ -106,8 +116,18 @@ export const useSSE = () => {
             if (eventData?.data?.user?.id !== userProfile?.id) {
               showNotification({
                 type: 'info',
-                title: `Task ${eventData.type.replace('chore.', '')}`,
-                message: `${eventData.data.user.displayName}  ${eventData.type.replace('chore.', '')} "${eventData.data.chore.name}"`,
+                title: t('sse.taskUpdatedTitle', {
+                  ns: 'chores',
+                  defaultValue: 'Task {{action}}',
+                  action: eventData.type.replace('chore.', ''),
+                }),
+                message: t('sse.taskUpdatedMessage', {
+                  ns: 'chores',
+                  defaultValue: '{{user}} {{action}} "{{task}}"',
+                  user: eventData.data.user.displayName,
+                  action: eventData.type.replace('chore.', ''),
+                  task: eventData.data.chore.name,
+                }),
                 duration: 5000,
               })
             }
@@ -223,17 +243,27 @@ export const useSSE = () => {
             showAlert({
               type: 'success',
               color: 'success',
-              message: 'You are now receiving real-time as they happen.',
+              message: t('sse.realTimeActive', {
+                ns: 'common',
+                defaultValue:
+                  'You are now receiving real-time updates as they happen.',
+              }),
             })
             break
 
           case 'error':
             console.error('SSE error event:', eventData.data)
             showError({
-              title: 'Real-time Error',
+              title: t('sse.realTimeErrorTitle', {
+                ns: 'common',
+                defaultValue: 'Real-time Error',
+              }),
               message:
                 eventData.data.message ||
-                'An error occurred with real-time updates',
+                t('sse.realTimeErrorMessage', {
+                  ns: 'common',
+                  defaultValue: 'An error occurred with real-time updates',
+                }),
             })
             break
 
@@ -243,13 +273,19 @@ export const useSSE = () => {
       } catch (err) {
         console.error('Failed to parse SSE message:', err)
         showError({
-          title: 'Message Error',
-          message: 'Failed to parse server message',
+          title: t('sse.messageErrorTitle', {
+            ns: 'common',
+            defaultValue: 'Message Error',
+          }),
+          message: t('sse.messageErrorMessage', {
+            ns: 'common',
+            defaultValue: 'Failed to parse server message',
+          }),
         })
         return // Stop processing if JSON parsing fails
       }
     },
-    [queryClient, showNotification, showError, userProfile, showAlert],
+    [queryClient, showNotification, showError, userProfile, showAlert, t],
   )
 
   const stopHeartbeatMonitor = useCallback(() => {
@@ -296,9 +332,15 @@ export const useSSE = () => {
     if (isCircuitBreakerOpen) {
       console.log('SSE: Circuit breaker is open, preventing connection attempt')
       showError({
-        title: 'Connection Temporarily Disabled',
-        message:
-          'Connection blocked due to repeated failures. Please try again later.',
+        title: t('sse.connectionDisabledTitle', {
+          ns: 'common',
+          defaultValue: 'Connection Temporarily Disabled',
+        }),
+        message: t('sse.connectionDisabledMessage', {
+          ns: 'common',
+          defaultValue:
+            'Connection blocked due to repeated failures. Please try again later.',
+        }),
       })
       return
     }
@@ -309,9 +351,15 @@ export const useSSE = () => {
       )
       setIsCircuitBreakerOpen(true)
       showError({
-        title: 'Connection Failed',
-        message:
-          'Maximum connection attempts reached. SSE disabled for 10 minutes.',
+        title: t('sse.connectionFailedTitle', {
+          ns: 'common',
+          defaultValue: 'Connection Failed',
+        }),
+        message: t('sse.connectionFailedMessage', {
+          ns: 'common',
+          defaultValue:
+            'Maximum connection attempts reached. SSE disabled for 10 minutes.',
+        }),
       })
 
       // Reset circuit breaker after timeout
@@ -459,7 +507,12 @@ export const useSSE = () => {
 
         if (is401Error) {
           console.log('SSE 401 error detected, attempting token refresh...')
-          setError('Authentication expired - refreshing token...')
+          setError(
+            t('sse.authExpired', {
+              ns: 'common',
+              defaultValue: 'Authentication expired - refreshing token...',
+            }),
+          )
 
           try {
             const refreshResult = await apiClient.refreshToken()
@@ -468,7 +521,12 @@ export const useSSE = () => {
               console.log(
                 'Token refreshed successfully, retrying SSE connection...',
               )
-              setError('Token refreshed - reconnecting...')
+              setError(
+                t('sse.tokenRefreshed', {
+                  ns: 'common',
+                  defaultValue: 'Token refreshed - reconnecting...',
+                }),
+              )
 
               if (apiClient.failedQueue && apiClient.failedQueue.length > 0) {
                 console.log(
@@ -501,7 +559,13 @@ export const useSSE = () => {
               console.log(
                 'SSE: Token refresh in progress by another request, waiting...',
               )
-              setError('Token refresh in progress - reconnecting soon...')
+              setError(
+                t('sse.tokenRefreshInProgress', {
+                  ns: 'common',
+                  defaultValue:
+                    'Token refresh in progress - reconnecting soon...',
+                }),
+              )
 
               reconnectAttemptsRef.current = 0
 
@@ -520,23 +584,48 @@ export const useSSE = () => {
               return
             } else if (refreshResult.error === 'Refresh token expired') {
               console.error('Refresh token expired, user must login again')
-              setError('Session expired - please log in again')
+              setError(
+                t('sse.sessionExpired', {
+                  ns: 'common',
+                  defaultValue: 'Session expired - please log in again',
+                }),
+              )
               return
             } else {
               console.error('Token refresh failed:', refreshResult.error)
-              setError('Authentication failed - please log in again')
+              setError(
+                t('sse.authenticationFailed', {
+                  ns: 'common',
+                  defaultValue: 'Authentication failed - please log in again',
+                }),
+              )
               return
             }
           } catch (refreshError) {
             console.error('Token refresh error:', refreshError)
-            setError('Authentication error - please log in again')
+            setError(
+              t('sse.authenticationError', {
+                ns: 'common',
+                defaultValue: 'Authentication error - please log in again',
+              }),
+            )
             return
           }
         } else if (isTimeoutError) {
           console.log('SSE timeout detected, attempting reconnection...')
-          setError('Connection timeout - reconnecting...')
+          setError(
+            t('sse.timeout', {
+              ns: 'common',
+              defaultValue: 'Connection timeout - reconnecting...',
+            }),
+          )
         } else {
-          setError('Connection error occurred')
+          setError(
+            t('sse.connectionError', {
+              ns: 'common',
+              defaultValue: 'Connection error occurred',
+            }),
+          )
         }
 
         // Schedule reconnect for non-401 errors
@@ -566,8 +655,15 @@ export const useSSE = () => {
     } catch (err) {
       console.error('Failed to create SSE connection:', err)
       showError({
-        title: 'Connection Error',
-        message: 'Failed to establish real-time connection. Please try again.',
+        title: t('sse.connectionErrorTitle', {
+          ns: 'common',
+          defaultValue: 'Connection Error',
+        }),
+        message: t('sse.connectionErrorMessage', {
+          ns: 'common',
+          defaultValue:
+            'Failed to establish real-time connection. Please try again.',
+        }),
       })
       setConnectionState(SSE_STATES.CLOSED)
     }
@@ -577,6 +673,7 @@ export const useSSE = () => {
     stopHeartbeatMonitor,
     isCircuitBreakerOpen,
     showError,
+    t,
   ])
 
   const disconnect = useCallback(() => {

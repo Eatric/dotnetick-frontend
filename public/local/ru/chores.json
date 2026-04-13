@@ -1,0 +1,32 @@
+{
+  "due": {
+    "assigned": "Назначено: {{value}}",
+    "createdBy": "Создал: {{value}}",
+    "deadline": "Срок: {{value}}",
+    "dueAt": "Срок: {{value}}",
+    "dueRelative": "Срок {{value}}",
+    "history": "История",
+    "last": "Последнее выполнение: {{value}}",
+    "noDueDate": "Без срока",
+    "notAvailable": "Н/Д",
+    "overdueDay": "Просрочено {{value}}",
+    "overdueRelative": "Просрочено на {{value}}",
+    "statistics": "Статистика",
+    "timesCompleted": "Выполнено: {{count}} раз"
+  },
+  "pageTitle": "Donetick: {{name}}",
+  "recurrence": {
+    "adaptive": "Адаптивный",
+    "daily": "Ежедневно",
+    "dailyExcept": "Ежедневно, кроме {{days}}",
+    "dayOfMonth": "{{day}} {{months}}",
+    "details": "Подробности",
+    "everyInterval": "Каждые {{count}} {{unit}}",
+    "monthly": "Ежемесячно",
+    "monthlyExcept": "Ежемесячно {{day}} кроме {{months}}",
+    "once": "Один раз",
+    "trigger": "Триггер",
+    "weekly": "Еженедельно",
+    "yearly": "Ежегодно"
+  }
+}

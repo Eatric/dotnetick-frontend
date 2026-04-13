@@ -1,73 +1,105 @@
-import moment from 'moment'
-const allMonths = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-]
-/**
- * Get the text to display for a chore's due date
- * @param {string|null} nextDueDate - The next due date of the chore
- * @param {Object} chore - The chore object (needed for nextDueDate null check)
- * @returns {string} The formatted due date text
- */
-export const getDueDateChipText = (nextDueDate, chore) => {
-  if (chore?.nextDueDate === null || nextDueDate === null) return 'No Due Date'
+import {
+  formatDateTime,
+  formatList,
+  formatMonth,
+  formatOrdinal,
+  formatRelativeDistance,
+  formatWeekday,
+} from '../i18n/formatters'
+import { t } from '../i18n/i18n'
 
-  const dueDate = moment(nextDueDate)
-  const diff = moment(nextDueDate).diff(moment(), 'hours')
+const allMonthIndexes = Array.from({ length: 12 }, (_, index) => index)
+const allWeekdayIndexes = Array.from({ length: 7 }, (_, index) => index)
 
-  // if seconds and minutes set to 59, treat as no time (date only)
-  if (dueDate.seconds() === 59 && dueDate.minutes() === 59) {
-    if (diff < 0) {
-      // For overdue dates, show calendar format for recent dates
-      const absDiff = Math.abs(diff)
-      if (absDiff <= 48) {
-        return (
-          'Overdue ' +
-          moment(nextDueDate).calendar().split(' at ')[0].toLowerCase()
-        )
-      }
-      return 'Overdue ' + dueDate.fromNow()
-    }
-    // if due in next 48 hours, show calendar format without time (e.g., "Tomorrow")
-    if (diff < 48 && diff > 0) {
-      return moment(nextDueDate).calendar().split(' at ')[0]
-    }
-    // if due date is after 48 hours, show it in format: Due in 3 days
-    return 'Due ' + dueDate.fromNow()
-  }
+const createMonthDate = monthIndex => new Date(2024, monthIndex, 1)
+const createWeekdayDate = weekdayIndex => new Date(2024, 0, 7 + weekdayIndex)
 
-  // if due in next 48 hours, we should show it in this format: Tomorrow 11:00 AM
-  if (diff < 48 && diff > 0) {
-    return moment(nextDueDate).calendar().replace(' at', '')
-  }
-  return 'Due ' + moment(nextDueDate).fromNow()
+const diffInHours = value => {
+  const targetDate = new Date(value)
+  return (targetDate.getTime() - Date.now()) / (1000 * 60 * 60)
 }
 
-/**
- * Get the color to use for a chore's due date chip
- * @param {string|null} nextDueDate - The next due date of the chore
- * @param {Object} chore - The chore object (needed for nextDueDate null check)
- * @returns {string} The color name for the chip
- */
+const isDateOnlyDueDate = value => {
+  const date = new Date(value)
+  return date.getSeconds() === 59 && date.getMinutes() === 59
+}
+
+const getRelativeDayLabel = value => {
+  const date = new Date(value)
+  const currentDate = new Date()
+  const today = new Date(
+    currentDate.getFullYear(),
+    currentDate.getMonth(),
+    currentDate.getDate(),
+  )
+  const target = new Date(date.getFullYear(), date.getMonth(), date.getDate())
+  const dayDiff = Math.round((target.getTime() - today.getTime()) / 86400000)
+
+  if (dayDiff === 0) {
+    return t('common:relativeDay.today')
+  }
+  if (dayDiff === 1) {
+    return t('common:relativeDay.tomorrow')
+  }
+  if (dayDiff === -1) {
+    return t('common:relativeDay.yesterday')
+  }
+
+  return formatWeekday(date, 'long')
+}
+
+const getDurationUnitLabel = unit =>
+  t(
+    `common:durationUnits.${unit === 'm' ? 'minutes' : unit === 'h' ? 'hours' : 'days'}`,
+  )
+
+export const getDueDateChipText = (nextDueDate, chore) => {
+  if (chore?.nextDueDate === null || nextDueDate === null) {
+    return t('chores:due.noDueDate')
+  }
+
+  const diffHoursValue = diffInHours(nextDueDate)
+
+  if (isDateOnlyDueDate(nextDueDate)) {
+    if (diffHoursValue < 0) {
+      if (Math.abs(diffHoursValue) <= 48) {
+        return t('chores:due.overdueDay', {
+          value: getRelativeDayLabel(nextDueDate).toLowerCase(),
+        })
+      }
+
+      return t('chores:due.overdueRelative', {
+        value: formatRelativeDistance(nextDueDate),
+      })
+    }
+
+    if (diffHoursValue < 48 && diffHoursValue > 0) {
+      return getRelativeDayLabel(nextDueDate)
+    }
+
+    return t('chores:due.dueRelative', {
+      value: formatRelativeDistance(nextDueDate),
+    })
+  }
+
+  if (diffHoursValue < 48 && diffHoursValue > 0) {
+    return formatDateTime(nextDueDate)
+  }
+
+  return t('chores:due.dueRelative', {
+    value: formatRelativeDistance(nextDueDate),
+  })
+}
+
 export const getDueDateChipColor = (nextDueDate, chore) => {
   if (chore?.nextDueDate === null || nextDueDate === null) return 'neutral'
 
-  const diff = moment(nextDueDate).diff(moment(), 'hours')
+  const diffHoursValue = diffInHours(nextDueDate)
 
-  if (diff < 48 && diff > 0) {
+  if (diffHoursValue < 48 && diffHoursValue > 0) {
     return 'warning'
   }
-  if (diff < 0) {
+  if (diffHoursValue < 0) {
     return 'danger'
   }
 
@@ -75,90 +107,79 @@ export const getDueDateChipColor = (nextDueDate, chore) => {
 }
 
 export const getRecurrentChipText = chore => {
-  // if chore.frequencyMetadata is type string then parse it otherwise assigned to the metadata:
   const metadata =
     typeof chore.frequencyMetadata === 'string'
       ? JSON.parse(chore.frequencyMetadata)
       : chore.frequencyMetadata
 
-  const dayOfMonthSuffix = n => {
-    if (n >= 11 && n <= 13) {
-      return 'th'
-    }
-    switch (n % 10) {
-      case 1:
-        return 'st'
-      case 2:
-        return 'nd'
-      case 3:
-        return 'rd'
-      default:
-        return 'th'
-    }
-  }
   if (chore.frequencyType === 'once') {
-    return 'Once'
-  } else if (chore.frequencyType === 'trigger') {
-    return 'Trigger'
-  } else if (chore.frequencyType === 'daily') {
-    return 'Daily'
-  } else if (chore.frequencyType === 'adaptive') {
-    return 'Adaptive'
-  } else if (chore.frequencyType === 'weekly') {
-    return 'Weekly'
-  } else if (chore.frequencyType === 'monthly') {
-    return 'Monthly'
-  } else if (chore.frequencyType === 'yearly') {
-    return 'Yearly'
-  } else if (chore.frequencyType === 'days_of_the_week') {
-    let days = metadata.days
-    if (days.length > 4) {
-      const allDays = [
-        'Sunday',
-        'Monday',
-        'Tuesday',
-        'Wednesday',
-        'Thursday',
-        'Friday',
-        'Saturday',
-      ]
-      const selectedDays = days.map(d => moment().day(d).format('dddd'))
-      const notSelectedDay = allDays.filter(day => !selectedDays.includes(day))
-      const notSelectedShortdays = notSelectedDay.map(d =>
-        moment().day(d).format('ddd'),
-      )
-      return `Daily except ${notSelectedShortdays.join(', ')}`
-    } else {
-      days = days.map(d => moment().day(d).format('ddd'))
-      return days.join(', ')
-    }
-  } else if (chore.frequencyType === 'day_of_the_month') {
-    let months = metadata?.months ? metadata.months : allMonths
-    if (months.length > 6) {
-      const selectedMonths = months.map(m => moment().month(m).format('MMMM'))
-      const notSelectedMonth = allMonths.filter(
-        month => !selectedMonths.includes(month),
-      )
-      const notSelectedShortMonths = notSelectedMonth.map(m =>
-        moment().month(m).format('MMM'),
-      )
-      let result = `Monthly ${chore.frequency}${dayOfMonthSuffix(
-        chore.frequency,
-      )}`
-      if (notSelectedShortMonths.length > 0)
-        result += `
-        except ${notSelectedShortMonths.join(', ')}`
-      return result
-    } else {
-      let freqData = metadata
-      const months = freqData.months.map(m => moment().month(m).format('MMM'))
-      return `${chore.frequency}${dayOfMonthSuffix(
-        chore.frequency,
-      )} of ${months.join(', ')}`
-    }
-  } else if (chore.frequencyType === 'interval') {
-    return `Every ${chore.frequency} ${metadata.unit}`
-  } else {
-    return chore.frequencyType
+    return t('chores:recurrence.once')
   }
+  if (chore.frequencyType === 'trigger') {
+    return t('chores:recurrence.trigger')
+  }
+  if (chore.frequencyType === 'daily') {
+    return t('chores:recurrence.daily')
+  }
+  if (chore.frequencyType === 'adaptive') {
+    return t('chores:recurrence.adaptive')
+  }
+  if (chore.frequencyType === 'weekly') {
+    return t('chores:recurrence.weekly')
+  }
+  if (chore.frequencyType === 'monthly') {
+    return t('chores:recurrence.monthly')
+  }
+  if (chore.frequencyType === 'yearly') {
+    return t('chores:recurrence.yearly')
+  }
+
+  if (chore.frequencyType === 'days_of_the_week') {
+    const selectedDays = metadata.days || []
+    if (selectedDays.length > 4) {
+      const notSelectedShortDays = allWeekdayIndexes
+        .filter(day => !selectedDays.includes(day))
+        .map(day => formatWeekday(createWeekdayDate(day), 'short'))
+
+      return t('chores:recurrence.dailyExcept', {
+        days: formatList(notSelectedShortDays),
+      })
+    }
+
+    return formatList(
+      selectedDays.map(day => formatWeekday(createWeekdayDate(day), 'short')),
+    )
+  }
+
+  if (chore.frequencyType === 'day_of_the_month') {
+    const monthIndexes = metadata?.months || allMonthIndexes
+    const dayText = formatOrdinal(chore.frequency)
+
+    if (monthIndexes.length > 6) {
+      const excludedMonths = allMonthIndexes
+        .filter(month => !monthIndexes.includes(month))
+        .map(month => formatMonth(createMonthDate(month), 'short'))
+
+      return t('chores:recurrence.monthlyExcept', {
+        day: dayText,
+        months: formatList(excludedMonths),
+      })
+    }
+
+    return t('chores:recurrence.dayOfMonth', {
+      day: dayText,
+      months: formatList(
+        monthIndexes.map(month => formatMonth(createMonthDate(month), 'short')),
+      ),
+    })
+  }
+
+  if (chore.frequencyType === 'interval') {
+    return t('chores:recurrence.everyInterval', {
+      count: chore.frequency,
+      unit: getDurationUnitLabel(metadata.unit),
+    })
+  }
+
+  return chore.frequencyType
 }

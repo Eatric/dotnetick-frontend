@@ -1,6 +1,7 @@
 import { CancelRounded } from '@mui/icons-material'
 import { Box, Input } from '@mui/joy'
 import KeyboardShortcutHint from '../../../components/common/KeyboardShortcutHint'
+import useAppTranslation from '../../../i18n/useAppTranslation'
 
 const SearchBar = ({
   value,
@@ -10,10 +11,12 @@ const SearchBar = ({
   showKeyboardShortcuts,
   inputRef,
 }) => {
+  const { t } = useAppTranslation('common')
+
   return (
     <Input
       slotProps={{ input: { ref: inputRef } }}
-      placeholder='Search'
+      placeholder={t('search.placeholder')}
       value={value}
       onFocus={onFocus}
       fullWidth

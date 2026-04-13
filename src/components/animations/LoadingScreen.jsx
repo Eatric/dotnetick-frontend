@@ -1,7 +1,7 @@
 import { Box, CircularProgress, Typography } from '@mui/joy'
 import { styled } from '@mui/joy/styles'
+import useAppTranslation from '../../i18n/useAppTranslation'
 
-// Styled components with keyframe animations
 const LoadingContainer = styled(Box)({
   position: 'fixed',
   top: 0,
@@ -63,11 +63,10 @@ const LogoContainer = styled(Box)({
   marginBottom: '24px',
 })
 
-const LoadingScreen = ({
-  message = 'Loading...',
-  showLogo = true,
-  size = 'lg',
-}) => {
+const LoadingScreen = ({ message, showLogo = true, size = 'lg' }) => {
+  const { t } = useAppTranslation('common')
+  const loadingMessage = message || t('states.loading')
+
   return (
     <LoadingContainer>
       <LoadingContent>
@@ -82,12 +81,11 @@ const LoadingScreen = ({
                 mb: 1,
               }}
             >
-              Done
-              <span style={{ color: '#06b6d4' }}>tick</span>
+              {t('app.name')}
             </Typography>
           </LogoContainer>
         )}
-        
+
         <CircularProgress
           size={size}
           sx={{
@@ -95,8 +93,8 @@ const LoadingScreen = ({
             mb: 2,
           }}
         />
-        
-        <PulsingText level='body-md'>{message}</PulsingText>
+
+        <PulsingText level='body-md'>{loadingMessage}</PulsingText>
       </LoadingContent>
     </LoadingContainer>
   )

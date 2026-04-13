@@ -5,6 +5,8 @@ import {
   Button,
   Card,
   Input,
+  Option,
+  Select,
   Typography,
 } from '@mui/joy'
 import Modal from '@mui/joy/Modal'
@@ -13,6 +15,9 @@ import { useQueryClient } from '@tanstack/react-query'
 import imageCompression from 'browser-image-compression'
 import { useRef, useState } from 'react'
 import Cropper from 'react-easy-crop'
+import useAppTranslation from '../../i18n/useAppTranslation'
+import usePageTitle from '../../i18n/usePageTitle'
+import { SUPPORTED_LOCALES } from '../../i18n/locales'
 import { useUserProfile } from '../../queries/UserQueries'
 import { useNotification } from '../../service/NotificationProvider'
 import { apiClient } from '../../utils/ApiClient'
@@ -25,7 +30,9 @@ const ProfileSettings = () => {
   const queryClient = useQueryClient()
   const { data: userProfile } = useUserProfile()
   const { showSuccess, showError } = useNotification()
+  const { t, locale, setLocale } = useAppTranslation('settings')
   const [displayName, setDisplayName] = useState(userProfile?.displayName || '')
+  const [selectedLocale, setSelectedLocale] = useState(locale)
   const [timezone, setTimezone] = useState(
     userProfile?.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone,
   )
@@ -39,8 +46,8 @@ const ProfileSettings = () => {
   const [showCropper, setShowCropper] = useState(false)
   const [selectedFile, setSelectedFile] = useState(null)
 
-  // Get available timezones
   const timezones = Intl.supportedValuesOf('timeZone')
+  usePageTitle('profile.pageTitle', undefined, 'settings')
 
   const onCropComplete = (croppedArea, croppedAreaPixels) => {
     setCroppedAreaPixels(croppedAreaPixels)
@@ -64,10 +71,9 @@ const ProfileSettings = () => {
         'image/jpeg',
       )
 
-      // Compress the cropped image
       const compressionOptions = {
-        maxSizeMB: 0.02, // Smaller size for profile images
-        maxWidthOrHeight: 160, // Match the cropped dimensions
+        maxSizeMB: 0.02,
+        maxWidthOrHeight: 160,
         useWebWorker: true,
         fileType: 'image/jpeg',
         initialQuality: 0.8,
@@ -76,11 +82,6 @@ const ProfileSettings = () => {
       const compressedFile = await imageCompression(
         croppedBlob,
         compressionOptions,
-      )
-
-      console.log(`Original size: ${(croppedBlob.size / 1024).toFixed(2)} KB`)
-      console.log(
-        `Compressed size: ${(compressedFile.size / 1024).toFixed(2)} KB`,
       )
 
       const formData = new FormData()
@@ -92,13 +93,13 @@ const ProfileSettings = () => {
 
       setPhotoURL(url)
       showSuccess({
-        title: 'Photo Updated',
-        message: 'Your profile photo has been updated successfully!',
+        title: t('profile.photoUpdatedTitle'),
+        message: t('profile.photoUpdatedMessage'),
       })
     } catch (err) {
       showError({
-        title: 'Upload Failed',
-        message: 'Failed to upload your photo. Please try again.',
+        title: t('profile.uploadFailedTitle'),
+        message: t('profile.uploadFailedMessage'),
       })
     } finally {
       setIsUploading(false)
@@ -110,16 +111,17 @@ const ProfileSettings = () => {
   const handleSave = async () => {
     setIsSaving(true)
     try {
+      await setLocale(selectedLocale)
+
       const userDetails = { displayName, timezone }
       const response = await UpdateUserDetails(userDetails)
-      // invalidate user profile cache here if using react-query or similar:
       queryClient.invalidateQueries(['userProfile'])
       queryClient.refetchQueries(['userProfile'])
 
       if (response.ok) {
         showSuccess({
-          title: 'Profile Updated',
-          message: 'Your profile information has been saved successfully!',
+          title: t('profile.savedTitle'),
+          message: t('profile.savedMessage'),
         })
       } else {
         throw new Error('Failed to update profile')
@@ -128,23 +130,18 @@ const ProfileSettings = () => {
       console.log(err)
 
       showError({
-        title: 'Update Failed',
-        message:
-          'Unable to update your profile. Please check your connection and try again.',
+        title: t('profile.saveFailedTitle'),
+        message: t('profile.saveFailedMessage'),
       })
     } finally {
       setIsSaving(false)
     }
   }
 
-  // Helper to resolve photoURL with baseURL if needed
-
   return (
-    <SettingsLayout title='Profile Settings'>
+    <SettingsLayout title={t('overview.cards.profile.title')}>
       <div className='grid gap-4 py-4' id='profile'>
-        <Typography level='body-md'>
-          Update your display name and profile photo.
-        </Typography>
+        <Typography level='body-md'>{t('profile.description')}</Typography>
         <Card
           sx={{
             display: 'flex',
@@ -163,7 +160,7 @@ const ProfileSettings = () => {
               loading={isUploading}
               sx={{ mb: 1 }}
             >
-              Change Photo
+              {t('profile.changePhoto')}
             </Button>
             <input
               ref={fileInputRef}
@@ -227,7 +224,7 @@ const ProfileSettings = () => {
                 size='md'
                 sx={{ mr: 1 }}
               >
-                Save
+                {t('profile.save')}
               </Button>
               <Button
                 onClick={() => {
@@ -237,24 +234,39 @@ const ProfileSettings = () => {
                 variant='soft'
                 color='neutral'
               >
-                Cancel
+                {t('common:actions.cancel')}
               </Button>
             </Box>
           </ModalDialog>
         </Modal>
         <Box sx={{ maxWidth: 400, mt: 3 }}>
           <Typography level='body-sm' sx={{ mb: 0.5 }}>
-            Display Name
+            {t('profile.displayName')}
           </Typography>
           <Input
             value={displayName}
             onChange={e => setDisplayName(e.target.value)}
-            placeholder='Enter your display name'
+            placeholder={t('profile.displayNamePlaceholder')}
             sx={{ mb: 2 }}
           />
 
           <Typography level='body-sm' sx={{ mb: 0.5 }}>
-            Timezone
+            {t('profile.language')}
+          </Typography>
+          <Select
+            value={selectedLocale}
+            onChange={(_, value) => setSelectedLocale(value)}
+            sx={{ mb: 2 }}
+          >
+            {SUPPORTED_LOCALES.map(availableLocale => (
+              <Option key={availableLocale.code} value={availableLocale.code}>
+                {availableLocale.label}
+              </Option>
+            ))}
+          </Select>
+
+          <Typography level='body-sm' sx={{ mb: 0.5 }}>
+            {t('profile.timezone')}
           </Typography>
           <Autocomplete
             value={timezone}
@@ -262,7 +274,7 @@ const ProfileSettings = () => {
             options={timezones}
             getOptionLabel={tz => {
               const formattedTimezone = tz.replace(/_/g, ' ')
-              const currentTime = new Date().toLocaleString('en-US', {
+              const currentTime = new Date().toLocaleString(locale, {
                 timeZone: tz,
                 timeStyle: 'short',
               })
@@ -283,7 +295,7 @@ const ProfileSettings = () => {
                 )
               })
             }}
-            placeholder='Select your timezone'
+            placeholder={t('profile.timezonePlaceholder')}
             sx={{ mb: 2 }}
           />
 
@@ -294,7 +306,7 @@ const ProfileSettings = () => {
             loading={isSaving}
             sx={{ width: 120 }}
           >
-            Save
+            {t('profile.save')}
           </Button>
         </Box>
       </div>

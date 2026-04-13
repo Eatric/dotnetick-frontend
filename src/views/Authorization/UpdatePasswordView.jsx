@@ -1,4 +1,3 @@
-// create boilerplate for ResetPasswordView:
 import {
   Box,
   Button,
@@ -11,13 +10,15 @@ import {
 } from '@mui/joy'
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-
+import useAppTranslation from '../../i18n/useAppTranslation'
+import usePageTitle from '../../i18n/usePageTitle'
 import Logo from '../../Logo'
 import { useNotification } from '../../service/NotificationProvider'
 import { ChangePassword } from '../../utils/Fetcher'
 
 const UpdatePasswordView = () => {
   const navigate = useNavigate()
+  const { t } = useAppTranslation('auth')
   const [password, setPassword] = useState('')
   const [passwordConfirm, setPasswordConfirm] = useState('')
   const [passwordError, setPasswordError] = useState(null)
@@ -27,20 +28,22 @@ const UpdatePasswordView = () => {
   const { showError, showNotification } = useNotification()
 
   const verifiticationCode = searchParams.get('c')
+  usePageTitle('updatePassword.pageTitle', undefined, 'auth')
 
   const handlePasswordChange = e => {
-    const password = e.target.value
-    setPassword(password)
-    if (password.length < 8 || password.length > 64) {
-      setPasswordError('Password must be between 8 and 64 characters')
+    const nextPassword = e.target.value
+    setPassword(nextPassword)
+    if (nextPassword.length < 8 || nextPassword.length > 64) {
+      setPasswordError(t('updatePassword.validation'))
     } else {
       setPasswordError(null)
     }
   }
+
   const handlePasswordConfirmChange = e => {
     setPasswordConfirm(e.target.value)
     if (e.target.value !== password) {
-      setPasswordConfirmationError('Passwords do not match')
+      setPasswordConfirmationError(t('updatePassword.mismatch'))
     } else {
       setPasswordConfirmationError(null)
     }
@@ -50,33 +53,34 @@ const UpdatePasswordView = () => {
     if (passwordError != null || passworConfirmationError != null) {
       return
     }
+
     try {
       const response = await ChangePassword(verifiticationCode, password)
 
       if (response.ok) {
         showNotification({
           type: 'success',
-          title: 'Password Updated',
-          message:
-            'Your password has been updated successfully. Redirecting to login...',
+          title: t('updatePassword.passwordUpdatedTitle'),
+          message: t('updatePassword.passwordUpdatedMessage'),
         })
-        //  wait 3 seconds and then redirect to login:
+
         setTimeout(() => {
           navigate('/login')
         }, 3000)
       } else {
         showError({
-          title: 'Password Update Failed',
-          message: 'Failed to update password, please try again later',
+          title: t('updatePassword.updateFailedTitle'),
+          message: t('updatePassword.updateFailedMessage'),
         })
       }
     } catch (error) {
       showError({
-        title: 'Password Update Failed',
-        message: 'Failed to update password, please try again later',
+        title: t('updatePassword.updateFailedTitle'),
+        message: t('updatePassword.updateFailedMessage'),
       })
     }
   }
+
   return (
     <Container component='main' maxWidth='xs'>
       <Box
@@ -94,7 +98,6 @@ const UpdatePasswordView = () => {
             width: '100%',
             display: 'flex',
             flexDirection: 'column',
-            // alignItems: 'center',
             padding: 2,
             borderRadius: '8px',
             boxShadow: 'md',
@@ -119,42 +122,31 @@ const UpdatePasswordView = () => {
               </span>
             </Typography>
             <Typography level='body2' mb={4}>
-              Please enter your new password below
+              {t('updatePassword.description')}
             </Typography>
           </Box>
 
           <FormControl error>
             <Input
-              placeholder='Password'
+              placeholder={t('updatePassword.password')}
               type='password'
               value={password}
               onChange={handlePasswordChange}
               error={passwordError !== null}
-              // onKeyDown={e => {
-              //   if (e.key === 'Enter' && validateForm(validateFormInput)) {
-              //     handleSubmit(e)
-              //   }
-              // }}
             />
             <FormHelperText>{passwordError}</FormHelperText>
           </FormControl>
 
           <FormControl error>
             <Input
-              placeholder='Confirm Password'
+              placeholder={t('updatePassword.confirmPassword')}
               type='password'
               value={passwordConfirm}
               onChange={handlePasswordConfirmChange}
               error={passworConfirmationError !== null}
-              // onKeyDown={e => {
-              //   if (e.key === 'Enter' && validateForm(validateFormInput)) {
-              //     handleSubmit(e)
-              //   }
-              // }}
             />
             <FormHelperText>{passworConfirmationError}</FormHelperText>
           </FormControl>
-          {/* helper to show password not matching : */}
 
           <Button
             fullWidth
@@ -165,7 +157,7 @@ const UpdatePasswordView = () => {
             }}
             onClick={handleSubmit}
           >
-            Save Password
+            {t('updatePassword.savePassword')}
           </Button>
           <Button
             fullWidth
@@ -175,7 +167,7 @@ const UpdatePasswordView = () => {
               navigate('/login')
             }}
           >
-            Cancel
+            {t('updatePassword.cancel')}
           </Button>
         </Sheet>
       </Box>

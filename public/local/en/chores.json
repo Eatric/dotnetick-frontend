@@ -15,6 +15,23 @@
     "timesCompleted": "Completed: {{count}} times"
   },
   "pageTitle": "Donetick: {{name}}",
+  "kanban": {
+    "complete": "Done",
+    "completeHint": "Drop a task here to complete it",
+    "empty": "No tasks",
+    "inProgress": "In progress",
+    "moveFailed": "The task could not be moved. Its previous state was restored.",
+    "paused": "Paused",
+    "pendingApproval": "Pending approval",
+    "planned": "Planned",
+    "resetConfirm": "Moving this task to Planned resets its active timer session.",
+    "resetFailed": "Unable to reset the task timer.",
+    "resetSuccess": "Task moved to Planned",
+    "switchCalendar": "Switch to Calendar view",
+    "switchCards": "Switch to Card view",
+    "switchCompact": "Switch to Compact view",
+    "switchTo": "Switch to Kanban view"
+  },
   "recurrence": {
     "adaptive": "Adaptive",
     "daily": "Daily",

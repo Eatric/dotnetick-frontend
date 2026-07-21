@@ -23,7 +23,7 @@ import {
 } from '@mui/joy'
 import { useQueryClient } from '@tanstack/react-query'
 import Cookies from 'js-cookie'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { LoginSocialGoogle } from 'reactjs-social-login'
 import useAppTranslation from '../../i18n/useAppTranslation'
@@ -48,6 +48,7 @@ const LoginView = () => {
   const [mfaModalOpen, setMfaModalOpen] = useState(false)
   const [mfaSessionToken, setMfaSessionToken] = useState('')
   const [isAppleSignInSupported, setIsAppleSignInSupported] = useState(false)
+  const homeAssistantIngressAttempted = useRef(false)
 
   // Child login state
   const [loginType, setLoginType] = useState('primary')
@@ -99,6 +100,109 @@ const LoginView = () => {
       Navigate('/chores')
     }
   }, [isAuthenticated, user, Navigate])
+
+  const completeLogin = async data => {
+    const token = data.token || data.access_token
+    const expiry = data.expire || data.access_token_expiry
+
+    if (!token) {
+      return
+    }
+
+    await saveTokens({
+      accessToken: token,
+      accessTokenExpiry: expiry,
+      refreshToken: data.refresh_token,
+      refreshTokenExpiry: data.refresh_token_expiry,
+    })
+
+    await queryClient.invalidateQueries(['userProfile'])
+
+    const redirectUrl = Cookies.get('ca_redirect')
+    if (redirectUrl) {
+      Cookies.remove('ca_redirect')
+      Navigate(redirectUrl)
+      return
+    }
+
+    Navigate('/chores')
+  }
+
+  useEffect(() => {
+    const attemptHomeAssistantIngressLogin = async () => {
+      if (Capacitor.isNativePlatform()) {
+        return
+      }
+
+      if (
+        !resource?.home_assistant_ingress_auth_enabled ||
+        isAuthenticated ||
+        userProfile ||
+        homeAssistantIngressAttempted.current
+      ) {
+        return
+      }
+
+      homeAssistantIngressAttempted.current = true
+
+      try {
+        await apiClient.init()
+        const baseURL = apiClient.getApiURL()
+        const response = await fetch(`${baseURL}/auth/home-assistant/ingress`, {
+          method: 'POST',
+          credentials: 'include',
+        })
+
+        if (!response.ok) {
+          return
+        }
+
+        const data = await response.json()
+        if (data.mfaRequired) {
+          setMfaSessionToken(data.sessionToken)
+          setMfaModalOpen(true)
+          return
+        }
+
+        const token = data.token || data.access_token
+        if (!token) {
+          return
+        }
+
+        await saveTokens({
+          accessToken: token,
+          accessTokenExpiry: data.expire || data.access_token_expiry,
+          refreshToken: data.refresh_token,
+          refreshTokenExpiry: data.refresh_token_expiry,
+        })
+
+        await queryClient.invalidateQueries(['userProfile'])
+
+        const redirectUrl = Cookies.get('ca_redirect')
+        if (redirectUrl) {
+          Cookies.remove('ca_redirect')
+          Navigate(redirectUrl)
+          return
+        }
+
+        Navigate('/chores')
+      } catch (error) {
+        console.debug(
+          'Home Assistant ingress authentication unavailable, using standard login',
+          error,
+        )
+      }
+    }
+
+    attemptHomeAssistantIngressLogin()
+  }, [
+    resource?.home_assistant_ingress_auth_enabled,
+    isAuthenticated,
+    userProfile,
+    Navigate,
+    queryClient,
+  ])
+
   const handleSubmit = async e => {
     e.preventDefault()
 
@@ -213,27 +317,7 @@ const LoginView = () => {
 
         // Use new auth system to handle token storage
         if (responseData.token || responseData.access_token) {
-          const token = responseData.token || responseData.access_token
-          const expiry = responseData.expire || responseData.access_token_expiry
-
-          // Save all tokens including refresh tokens
-          await saveTokens({
-            accessToken: token,
-            accessTokenExpiry: expiry,
-            refreshToken: responseData.refresh_token,
-            refreshTokenExpiry: responseData.refresh_token_expiry,
-          })
-
-          // Refetch user profile after successful OAuth login
-          queryClient.invalidateQueries(['userProfile'])
-
-          const redirectUrl = Cookies.get('ca_redirect')
-          if (redirectUrl) {
-            Cookies.remove('ca_redirect')
-            Navigate(redirectUrl)
-          } else {
-            getUserProfileAndNavigateToHome()
-          }
+          await completeLogin(responseData)
         }
       } else {
         const providerName = provider === 'apple' ? 'Apple' : 'Google'
@@ -282,27 +366,9 @@ const LoginView = () => {
   }
 
   const handleMFASuccess = async data => {
-    // Save all tokens including refresh tokens
-    await saveTokens({
-      accessToken: data.token,
-      accessTokenExpiry: data.expire,
-      refreshToken: data.refresh_token,
-      refreshTokenExpiry: data.refresh_token_expiry,
-    })
-
     setMfaModalOpen(false)
     setMfaSessionToken('')
-
-    // Refetch user profile after MFA success
-    queryClient.invalidateQueries(['userProfile'])
-
-    const redirectUrl = Cookies.get('ca_redirect')
-    if (redirectUrl) {
-      Cookies.remove('ca_redirect')
-      Navigate(redirectUrl)
-    } else {
-      Navigate('/chores')
-    }
+    await completeLogin(data)
   }
 
   const handleMFAError = errorMessage => {

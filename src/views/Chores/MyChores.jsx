@@ -12,6 +12,7 @@ import {
   Sort,
   Style,
   ViewAgenda,
+  ViewKanban,
   ViewModule,
 } from '@mui/icons-material'
 import {
@@ -44,6 +45,7 @@ import { useMediaQuery } from '@mui/material'
 import { useQueryClient } from '@tanstack/react-query'
 import KeyboardShortcutHint from '../../components/common/KeyboardShortcutHint'
 import { useImpersonateUser } from '../../contexts/ImpersonateUserContext.jsx'
+import useAppTranslation from '../../i18n/useAppTranslation'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
 import {
   ChoreFilters,
@@ -59,6 +61,7 @@ import ProjectSelector from '../components/ProjectSelector'
 import AdvancedFilterBuilder from '../Modals/Inputs/AdvancedFilterBuilder'
 import { useProjects } from '../Projects/ProjectQueries.js'
 import ChoreListView from './ChoreListView.jsx'
+import KanbanView from './KanbanView.jsx'
 import ChoreModals from './components/ChoreModals'
 import FilterSection from './components/FilterSection'
 import MultiSelectToolbar from './components/MultiSelectToolbar'
@@ -81,6 +84,7 @@ import { INSIGHT_FILTER_DEFS } from './SmartInsightsCard'
 import SortAndGrouping from './SortAndGrouping'
 
 const MyChores = () => {
+  const { t } = useAppTranslation('chores')
   const { data: userProfile, isLoading: isUserProfileLoading } =
     useUserProfile()
   const isLargeScreen = useMediaQuery(theme => theme.breakpoints.up('md'))
@@ -680,7 +684,7 @@ const MyChores = () => {
   }
 
   const toggleViewMode = () => {
-    const modes = ['default', 'compact', 'calendar']
+    const modes = ['default', 'compact', 'calendar', 'kanban']
     const currentIndex = modes.indexOf(viewMode)
     const nextIndex = (currentIndex + 1) % modes.length
     const newMode = modes[nextIndex]
@@ -953,16 +957,20 @@ const MyChores = () => {
             onClick={toggleViewMode}
             title={
               viewMode === 'default'
-                ? 'Switch to Compact View'
+                ? t('kanban.switchCompact')
                 : viewMode === 'compact'
-                  ? 'Switch to Calendar View'
-                  : 'Switch to Card View'
+                  ? t('kanban.switchCalendar')
+                  : viewMode === 'calendar'
+                    ? t('kanban.switchTo')
+                    : t('kanban.switchCards')
             }
           >
             {viewMode === 'default' ? (
               <ViewAgenda />
             ) : viewMode === 'compact' ? (
               <CalendarMonth />
+            ) : viewMode === 'calendar' ? (
+              <ViewKanban />
             ) : (
               <ViewModule />
             )}
@@ -1249,7 +1257,8 @@ const MyChores = () => {
           ? getFilteredChores.length === 0
           : projectFilteredChores.length === 0) &&
           // only if not in calendar view:
-          viewMode !== 'calendar' && (
+          viewMode !== 'calendar' &&
+          viewMode !== 'kanban' && (
             <Box
               sx={{
                 display: 'flex',
@@ -1290,7 +1299,8 @@ const MyChores = () => {
             </Box>
           )}
         {(searchTerm?.length > 0 || searchFilter !== 'All' || activeFilterId) &&
-          viewMode !== 'calendar' && (
+          viewMode !== 'calendar' &&
+          viewMode !== 'kanban' && (
             <ChoreListView
               chores={getFilteredChores}
               viewMode={viewMode}
@@ -1303,6 +1313,14 @@ const MyChores = () => {
               toggleChoreSelection={toggleChoreSelection}
             />
           )}
+        {viewMode === 'kanban' && (
+          <KanbanView
+            chores={getFilteredChores}
+            handleChoreAction={handleChoreAction}
+            handleLabelFiltering={handleLabelFiltering}
+            membersData={membersData}
+          />
+        )}
         {viewMode === 'calendar' && (
           <>
             {/* Summary Chips when no date selected */}
@@ -1488,7 +1506,8 @@ const MyChores = () => {
         {searchTerm.length === 0 &&
           searchFilter === 'All' &&
           !activeFilterId &&
-          viewMode !== 'calendar' && (
+          viewMode !== 'calendar' &&
+          viewMode !== 'kanban' && (
             <AccordionGroup transition='0.2s ease' disableDivider>
               {choreSections.map((section, index) => {
                 if (section.content.length === 0) return null

@@ -1,7 +1,12 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback } from 'react'
+import useAppTranslation from '../../../i18n/useAppTranslation'
 import { useArchiveChore } from '../../../queries/ChoreQueries'
-import { usePauseChore, useStartChore } from '../../../queries/TimeQueries'
+import {
+  usePauseChore,
+  useResetChoreTimer,
+  useStartChore,
+} from '../../../queries/TimeQueries'
 import {
     ApproveChore,
     DeleteChore,
@@ -33,10 +38,12 @@ export const useChoreActions = ({
   getSelectedChoresData,
   clearSelection,
 }) => {
+  const { t } = useAppTranslation('chores')
   const queryClient = useQueryClient()
   const archiveChore = useArchiveChore()
   const startChore = useStartChore()
   const pauseChore = usePauseChore()
+  const resetChoreTimer = useResetChoreTimer()
 
   const updateChoreInState = useCallback(
     (updatedChore, event) => {
@@ -212,6 +219,41 @@ export const useChoreActions = ({
           })
           break
 
+        case 'reset':
+          setConfirmModelConfig({
+            isOpen: true,
+            title: t('kanban.planned'),
+            confirmText: t('kanban.planned'),
+            cancelText: t('common:actions.cancel'),
+            message: t('kanban.resetConfirm'),
+            onClose: isConfirmed => {
+              if (isConfirmed === true) {
+                resetChoreTimer.mutate(chore.id, {
+                  onSuccess: async response => {
+                    const data = await response.json()
+                    const newChore = {
+                      ...chore,
+                      ...(data.res || {}),
+                      status: 0,
+                    }
+                    updateChoreInState(newChore, 'reset')
+                    showSuccess({
+                      title: t('kanban.resetSuccess'),
+                    })
+                  },
+                  onError: error => {
+                    showError({
+                      title: t('kanban.resetFailed'),
+                      message: error.message || t('kanban.moveFailed'),
+                    })
+                  },
+                })
+              }
+              setConfirmModelConfig({})
+            },
+          })
+          break
+
         case 'approve':
           try {
             const response = await ApproveChore(chore.id)
@@ -363,6 +405,8 @@ export const useChoreActions = ({
       archiveChore,
       startChore,
       pauseChore,
+      resetChoreTimer,
+      t,
     ],
   )
 

@@ -1,0 +1,21 @@
+{
+  "actions": {
+    "back": "Назад",
+    "backToCalendar": "Вернуться к календарю"
+  },
+  "links": {
+    "activities": "Активность",
+    "allTasks": "Все задачи",
+    "archived": "Архив",
+    "filters": "Фильтры",
+    "labels": "Метки",
+    "logout": "Выйти",
+    "points": "Баллы",
+    "projects": "Проекты",
+    "settings": "Настройки",
+    "things": "Вещи"
+  },
+  "meta": {
+    "apiUnavailable": "недоступно"
+  }
+}

@@ -1,59 +1,64 @@
-import { Box, Button, CircularProgress, Container, Typography } from '@mui/joy'
-import { useEffect, useState } from 'react'
-import Logo from '../../Logo'
-
 import { Capacitor } from '@capacitor/core'
+import { Box, Button, CircularProgress, Container, Typography } from '@mui/joy'
 import Cookies from 'js-cookie'
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import useAppTranslation from '../../i18n/useAppTranslation'
+import usePageTitle from '../../i18n/usePageTitle'
+import Logo from '../../Logo'
 import { useUserProfile } from '../../queries/UserQueries'
 import { apiClient } from '../../utils/ApiClient'
 import { GetUserProfile } from '../../utils/Fetcher'
 
 const AuthenticationLoading = () => {
-  const { data: userProfile, refetch: refetchUserProfile } = useUserProfile()
-  const Navigate = useNavigate()
+  const { refetch: refetchUserProfile } = useUserProfile()
+  const { t } = useAppTranslation('auth')
+  const navigate = useNavigate()
   const hasCalledHandleOAuth2 = useRef(false)
-  const [message, setMessage] = useState('Authenticating')
-  const [subMessage, setSubMessage] = useState('Please wait')
+  const [message, setMessage] = useState(t('authenticating.pendingTitle'))
+  const [subMessage, setSubMessage] = useState(
+    t('authenticating.pendingSubtitle'),
+  )
   const [status, setStatus] = useState('pending')
   const { provider } = useParams()
+
+  usePageTitle('authenticating.pageTitle', undefined, 'auth')
+
   useEffect(() => {
     if (provider === 'oauth2' && !hasCalledHandleOAuth2.current) {
       hasCalledHandleOAuth2.current = true
       handleOAuth2()
     } else if (provider !== 'oauth2') {
-      setMessage('Unknown Authentication Provider')
-      setSubMessage('Please contact support')
+      setMessage(t('authenticating.unknownProviderTitle'))
+      setSubMessage(t('authenticating.unknownProviderSubtitle'))
     }
-  }, [provider])
+  }, [provider, t])
+
   const getUserProfileAndNavigateToHome = () => {
     GetUserProfile().then(data => {
-      data.json().then(data => {
+      data.json().then(() => {
         refetchUserProfile().then(() => {
-          // check if redirect url is set in cookie:
           const redirectUrl = Cookies.get('ca_redirect')
           if (redirectUrl) {
             Cookies.remove('ca_redirect')
-            Navigate(redirectUrl)
+            navigate(redirectUrl)
           } else {
-            Navigate('/chores')
+            navigate('/chores')
           }
         })
       })
     })
   }
+
   const handleOAuth2 = async () => {
-    // get provider from params:
     const urlParams = new URLSearchParams(window.location.search)
     const code = urlParams.get('code')
     const returnedState = urlParams.get('state')
-
     const storedState = localStorage.getItem('authState')
 
     if (returnedState !== storedState) {
-      setMessage('Authentication failed')
-      setSubMessage('State does not match')
+      setMessage(t('authenticating.failedTitle'))
+      setSubMessage(t('authenticating.stateMismatch'))
       setStatus('error')
       return
     }
@@ -64,6 +69,7 @@ const AuthenticationLoading = () => {
       const redirectURI = Capacitor.isNativePlatform()
         ? 'donetick://auth/oauth2'
         : `${window.location.origin}/auth/oauth2`
+
       fetch(`${baseURL}/auth/oauth2/callback`, {
         method: 'POST',
         headers: {
@@ -83,17 +89,17 @@ const AuthenticationLoading = () => {
             const redirectUrl = Cookies.get('ca_redirect')
             if (redirectUrl) {
               Cookies.remove('ca_redirect')
-              Navigate(redirectUrl)
+              navigate(redirectUrl)
             } else {
               getUserProfileAndNavigateToHome()
             }
           })
-        } else {
-          console.error('Authentication failed')
-          setMessage('Authentication failed')
-          setSubMessage('Please try again')
-          setStatus('error')
         }
+
+        console.error('Authentication failed')
+        setMessage(t('authenticating.failedTitle'))
+        setSubMessage(t('authenticating.tryAgain'))
+        setStatus('error')
       })
     }
   }
@@ -123,7 +129,7 @@ const AuthenticationLoading = () => {
         >
           {message}
         </Box>
-        <Typography level='body-md' fontWeight={500} textAlign={'center'}>
+        <Typography level='body-md' fontWeight={500} textAlign='center'>
           {subMessage}
         </Typography>
 
@@ -135,7 +141,7 @@ const AuthenticationLoading = () => {
               mt: 4,
             }}
           >
-            <Link to='/login'>Go back Login</Link>
+            <Link to='/login'>{t('authenticating.backToLogin')}</Link>
           </Button>
         )}
       </Box>

@@ -1,0 +1,78 @@
+{
+  "app": {
+    "name": "Donetick",
+    "fullName": "Done<span>tick</span>"
+  },
+  "actions": {
+    "back": "Назад",
+    "backToLogin": "Вернуться к входу",
+    "cancel": "Отмена",
+    "close": "Закрыть",
+    "continue": "Продолжить",
+    "dismiss": "Скрыть",
+    "goToLogin": "Перейти к входу",
+    "home": "Главная",
+    "login": "Войти",
+    "logout": "Выйти",
+    "navigateBack": "Вернуться назад",
+    "refresh": "Обновить",
+    "save": "Сохранить",
+    "search": "Поиск",
+    "unarchive": "Разархивировать",
+    "verifyAndSignIn": "Подтвердить и войти"
+  },
+  "aria": {
+    "bottomNavigation": "Нижняя навигация"
+  },
+  "autocomplete": {
+    "placeholder": "Введите здесь..."
+  },
+  "durationUnits": {
+    "days": "Дни",
+    "hours": "Часы",
+    "minutes": "Минуты"
+  },
+  "errors": {
+    "issueLinkLabel": "открыть проблему здесь",
+    "pageDescription": "Если вы считаете, что это ошибка, свяжитесь с нами или <issueLink>откройте проблему здесь</issueLink>.",
+    "pageTitle": "Что-то пошло не так"
+  },
+  "nfc": {
+    "notSupported": "NFC не поддерживается этим браузером.",
+    "writeError": "Ошибка записи в тег NFC. Пожалуйста, попробуйте еще раз.",
+    "writeSuccess": "URL успешно записан в тег NFC!"
+  },
+  "notifications": {
+    "refreshAvailable": "Теперь доступна новая версия. Нажмите «Обновить», чтобы обновить.",
+    "types": {
+      "custom": "Уведомление",
+      "error": "Ошибка",
+      "info": "Информация",
+      "success": "Успех",
+      "undo": "Действие отменено",
+      "warning": "Предупреждение"
+    },
+    "undo": "Отменить",
+    "unknown": "Неизвестное уведомление"
+  },
+  "ordinal": {
+    "few": "{{value}}",
+    "one": "{{value}}",
+    "other": "{{value}}",
+    "two": "{{value}}"
+  },
+  "relativeDay": {
+    "today": "Сегодня",
+    "tomorrow": "Завтра",
+    "yesterday": "Вчера"
+  },
+  "search": {
+    "placeholder": "Поиск"
+  },
+  "states": {
+    "loading": "Загрузка...",
+    "offlineDescription": "Это недоступно в автономном режиме. Пожалуйста, проверьте подключение к Интернету и повторите попытку.",
+    "offlineTitle": "Вы не в сети",
+    "slowDescription": "Загрузка занимает больше времени, чем обычно. Возможно, возникла проблема."
+  }
+}

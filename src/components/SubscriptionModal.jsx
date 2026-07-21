@@ -11,45 +11,36 @@ import {
   Typography,
 } from '@mui/joy'
 import { useState } from 'react'
+import useAppTranslation from '../i18n/useAppTranslation'
 import { useNotification } from '../service/NotificationProvider'
 import { GetSubscriptionSession } from '../utils/Fetcher'
 
 const SubscriptionModal = ({ open, onClose }) => {
   const [selectedPlan, setSelectedPlan] = useState('yearly')
   const [isLoading, setIsLoading] = useState(false)
+  const { t } = useAppTranslation('settings')
   const { showError } = useNotification()
 
   const plans = {
     yearly: {
-      price: '$39.00',
-      period: 'year',
-      total: '$39.00/year',
-      // savings: 'Save $20.88',
-      // popular: true,
+      ...t('subscription.plans.yearly', { returnObjects: true }),
+      popular: false,
+      savings: null,
     },
-    // monthly: {
-    //   price: '$4.99',
-    //   period: 'month',
-    //   total: '$4.99/month',
-    //   savings: null,
-    // },
   }
 
   const features = [
-    'Task notifications and reminders',
-    'Rich text descriptions with images uploads',
-    'Thing-based task triggers',
-    'API tokens for integrations',
-    'Image uploads in descriptions',
-    'Advanced task automation',
-    // 'Unlimited task history',
-    // 'Unlimited things history',
+    t('subscription.features.reminders'),
+    t('subscription.features.richText'),
+    t('subscription.features.thingTriggers'),
+    t('subscription.features.apiTokens'),
+    t('subscription.features.imageUploads'),
+    t('subscription.features.advancedAutomation'),
   ]
 
   const handleSubscribe = async () => {
     setIsLoading(true)
     try {
-      // Call the backend with the selected plan
       const response = await GetSubscriptionSession()
 
       if (!response.ok) {
@@ -58,7 +49,6 @@ const SubscriptionModal = ({ open, onClose }) => {
 
       const data = await response.json()
 
-      // Redirect to Stripe
       if (data.sessionURL) {
         window.location.href = data.sessionURL
       } else {
@@ -67,8 +57,8 @@ const SubscriptionModal = ({ open, onClose }) => {
     } catch (error) {
       console.error('Subscription error:', error)
       showError({
-        title: 'Subscription Error',
-        message: 'Failed to start subscription process. Please try again.',
+        title: t('subscription.errors.title'),
+        message: t('subscription.errors.message'),
       })
     } finally {
       setIsLoading(false)
@@ -88,22 +78,20 @@ const SubscriptionModal = ({ open, onClose }) => {
         }}
       >
         <Box sx={{ p: 4 }}>
-          {/* Header */}
           <Box sx={{ textAlign: 'center', mb: 4 }}>
             <Typography level='h3' sx={{ mb: 1 }}>
-              Upgrade to Plus
+              {t('subscription.title')}
             </Typography>
           </Box>
 
-          {/* Features List */}
           <Box sx={{ mb: 2 }}>
             <Typography level='title-lg' sx={{ mb: 2 }}>
-              What&apos;s included:
+              {t('subscription.included')}
             </Typography>
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-              {features.map((feature, index) => (
+              {features.map(feature => (
                 <Box
-                  key={index}
+                  key={feature}
                   sx={{ display: 'flex', alignItems: 'center', gap: 2 }}
                 >
                   <Check color='success' sx={{ fontSize: 20 }} />
@@ -114,7 +102,6 @@ const SubscriptionModal = ({ open, onClose }) => {
           </Box>
           <Divider sx={{ my: 3 }} />
 
-          {/* Plan Selection */}
           <Box
             sx={{ display: 'flex', flexDirection: 'column', gap: 1.2, mb: 4 }}
           >
@@ -157,7 +144,7 @@ const SubscriptionModal = ({ open, onClose }) => {
                     sx={{ mr: 1 }}
                   />
                   <Typography level='body-md' sx={{ fontWeight: 600 }}>
-                    {key.charAt(0).toUpperCase() + key.slice(1)}
+                    {plan.label}
                   </Typography>
                   <Typography level='body-sm' sx={{ fontWeight: 500, ml: 1 }}>
                     {plan.price}
@@ -192,7 +179,7 @@ const SubscriptionModal = ({ open, onClose }) => {
                         mt: 0.8,
                       }}
                     >
-                      Most Popular
+                      {t('subscription.mostPopular')}
                     </Chip>
                   )}
                   {plan.savings && (
@@ -217,7 +204,6 @@ const SubscriptionModal = ({ open, onClose }) => {
             ))}
           </Box>
 
-          {/* Action Buttons */}
           <Box
             sx={{ display: 'flex', flexDirection: 'column', gap: 1.2, mt: 2 }}
           >
@@ -230,7 +216,7 @@ const SubscriptionModal = ({ open, onClose }) => {
               size='lg'
               sx={{ mb: 1 }}
             >
-              Subscribe
+              {t('subscription.subscribe')}
             </Button>
             <Button
               variant='plain'
@@ -238,17 +224,16 @@ const SubscriptionModal = ({ open, onClose }) => {
               disabled={isLoading}
               fullWidth
             >
-              Cancel
+              {t('subscription.cancel')}
             </Button>
           </Box>
 
-          {/* Footer */}
           <Typography
             level='body-xs'
             color='neutral'
             sx={{ textAlign: 'center', mt: 3 }}
           >
-            Cancel anytime. No hidden fees. Secure payment powered by Stripe.
+            {t('subscription.footer')}
           </Typography>
         </Box>
       </ModalDialog>

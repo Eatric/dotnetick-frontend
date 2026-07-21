@@ -26,77 +26,10 @@ import {
 
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import useAppTranslation from '../../i18n/useAppTranslation'
 import { version } from '../../../package.json'
 import UserProfileAvatar from '../../components/UserProfileAvatar'
 import NavBarLink from './NavBarLink'
-const links = [
-  {
-    to: '/chores',
-    label: 'All Tasks',
-    icon: <Inbox />,
-  },
-  {
-    to: '/archived',
-    label: 'Archived',
-    icon: <Archive />,
-  },
-
-  // {
-  //   to: '/chores',
-  //   label: 'Desktop View',
-  //   icon: <ListAltRounded />,
-  // },
-  {
-    to: '/things',
-    label: 'Things',
-    icon: <Widgets />,
-  },
-  {
-    to: 'labels',
-    label: 'Labels',
-    icon: <ListAlt />,
-  },
-  {
-    to: 'projects',
-    label: 'Projects',
-    icon: <FolderOpen />,
-  },
-  {
-    to: 'filters',
-    label: 'Filters',
-    icon: <FilterAlt />,
-  },
-  {
-    to: 'activities',
-    label: 'Activities',
-    icon: <History />,
-  },
-  {
-    to: 'points',
-    label: 'Points',
-    icon: <Toll />,
-  },
-  // {
-  //   to: '/settings#sharing',
-  //   label: 'Sharing',
-  //   icon: <ShareOutlined />,
-  // },
-  // {
-  //   to: '/settings#notifications',
-  //   label: 'Notifications',
-  //   icon: <Message />,
-  // },
-  // {
-  //   to: '/settings#account',
-  //   label: 'Account',
-  //   icon: <AccountBox />,
-  // },
-  {
-    to: '/settings',
-    label: 'Settings',
-    icon: <SettingsOutlined />,
-  },
-]
 
 import { SafeArea } from 'capacitor-plugin-safe-area'
 import Z_INDEX from '../../constants/zIndex'
@@ -105,7 +38,55 @@ import { apiClient } from '../../utils/ApiClient'
 
 const publicPages = ['/landing', '/privacy', '/terms']
 const NavBar = () => {
+  const { t } = useAppTranslation(['nav', 'common'])
   const { data: resource } = useResource()
+  const links = [
+    {
+      to: '/chores',
+      label: t('links.allTasks', { ns: 'nav' }),
+      icon: <Inbox />,
+    },
+    {
+      to: '/archived',
+      label: t('links.archived', { ns: 'nav' }),
+      icon: <Archive />,
+    },
+    {
+      to: '/things',
+      label: t('links.things', { ns: 'nav' }),
+      icon: <Widgets />,
+    },
+    {
+      to: 'labels',
+      label: t('links.labels', { ns: 'nav' }),
+      icon: <ListAlt />,
+    },
+    {
+      to: 'projects',
+      label: t('links.projects', { ns: 'nav' }),
+      icon: <FolderOpen />,
+    },
+    {
+      to: 'filters',
+      label: t('links.filters', { ns: 'nav' }),
+      icon: <FilterAlt />,
+    },
+    {
+      to: 'activities',
+      label: t('links.activities', { ns: 'nav' }),
+      icon: <History />,
+    },
+    {
+      to: 'points',
+      label: t('links.points', { ns: 'nav' }),
+      icon: <Toll />,
+    },
+    {
+      to: '/settings',
+      label: t('links.settings', { ns: 'nav' }),
+      icon: <SettingsOutlined />,
+    },
+  ]
 
   const navigate = useNavigate()
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -157,7 +138,9 @@ const NavBar = () => {
           }
         }}
         title={
-          searchParams.get('from') === 'calendar' ? 'Back to Calendar' : 'Back'
+          searchParams.get('from') === 'calendar'
+            ? t('actions.backToCalendar', { ns: 'nav' })
+            : t('actions.back', { ns: 'nav' })
         }
       >
         <ArrowBack />
@@ -296,7 +279,9 @@ const NavBar = () => {
               <ListItemDecorator>
                 <Logout />
               </ListItemDecorator>
-              <ListItemContent>Logout</ListItemContent>
+              <ListItemContent>
+                {t('links.logout', { ns: 'nav' })}
+              </ListItemContent>
             </ListItemButton>
             <Typography
               onClick={
@@ -313,7 +298,8 @@ const NavBar = () => {
                 // mb: -2,
               }}
             >
-              V{version} (API: {resource?.api_version || 'unavailable'})
+              V{version} (API:{' '}
+              {resource?.api_version || t('meta.apiUnavailable', { ns: 'nav' })}
             </Typography>
           </List>
         </div>

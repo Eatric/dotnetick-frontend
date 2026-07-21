@@ -1,0 +1,171 @@
+{
+  "language": {
+    "label": "Language"
+  },
+  "overview": {
+    "cards": {
+      "account": {
+        "description": "Manage your subscription, change password, and account deletion options.",
+        "title": "Account Settings"
+      },
+      "advanced": {
+        "description": "Configure webhooks, real-time updates, and other advanced features for enhanced productivity.",
+        "title": "Advanced Settings"
+      },
+      "apitokens": {
+        "description": "Generate and manage access tokens for third-party integrations and API access.",
+        "title": "API Tokens"
+      },
+      "circle": {
+        "description": "Manage your circle, invite members, and handle join requests.",
+        "title": "Circle Settings"
+      },
+      "developer": {
+        "description": "View technical information about authentication tokens, SSE connections, and debug data.",
+        "title": "Developer Settings"
+      },
+      "mfa": {
+        "description": "Add an extra layer of security with MFA using authenticator apps.",
+        "title": "Multi-Factor Authentication"
+      },
+      "notifications": {
+        "description": "Configure push notifications, email alerts, and notification targets for tasks.",
+        "title": "Notifications"
+      },
+      "profile": {
+        "description": "Update your profile information, photo, display name, and timezone preferences.",
+        "title": "Profile Settings"
+      },
+      "sidepanel": {
+        "description": "Customize the layout and visibility of cards in the sidepanel interface.",
+        "title": "Sidepanel Customization"
+      },
+      "storage": {
+        "description": "Backup and restore your data, manage local storage and sync preferences.",
+        "title": "Storage Settings"
+      },
+      "subaccounts": {
+        "description": "Create and manage sub accounts to log in and complete assigned tasks.",
+        "title": "Managed Accounts"
+      },
+      "theme": {
+        "description": "Choose your preferred theme and configure dark/light mode settings.",
+        "title": "Theme Preferences"
+      }
+    },
+    "description": "Customize your experience and manage your account preferences",
+    "featureList": {
+      "advancedAutomation": "Advanced automation",
+      "apiIntegrations": "API integrations",
+      "richTextDescriptions": "Rich text descriptions",
+      "taskNotifications": "Task notifications"
+    },
+    "title": "Settings",
+    "upgradeCta": "Upgrade Now",
+    "upgradeDescription": "Unlock powerful features to enhance your productivity",
+    "upgradeTitle": "Upgrade to Plus"
+  },
+  "profile": {
+    "changePhoto": "Change Photo",
+    "description": "Update your display name, language preference, timezone, and profile photo.",
+    "displayName": "Display Name",
+    "displayNamePlaceholder": "Enter your display name",
+    "language": "Language",
+    "pageTitle": "Profile settings",
+    "photoUpdatedMessage": "Your profile photo has been updated successfully!",
+    "photoUpdatedTitle": "Photo Updated",
+    "save": "Save",
+    "saveFailedMessage": "Unable to update your profile. Please check your connection and try again.",
+    "saveFailedTitle": "Update Failed",
+    "savedMessage": "Your profile information has been saved successfully!",
+    "savedTitle": "Profile Updated",
+    "timezone": "Timezone",
+    "timezonePlaceholder": "Select your timezone",
+    "uploadFailedMessage": "Failed to upload your photo. Please try again.",
+    "uploadFailedTitle": "Upload Failed"
+  },
+  "realtime": {
+    "basicPlanCircleChores": "Real-time updates (SSE) are not available in the Basic plan. Upgrade to Plus to receive instant notifications when you or other circle members complete, skip, or modify chores.",
+    "basicPlanCircleTasks": "Real-time updates are not available in the Basic plan. Upgrade to Plus to receive instant notifications when you or other circle members complete, skip, or modify tasks.",
+    "basicPlanTasks": "Real-time updates are not available in the Basic plan. Upgrade to Plus to receive instant notifications when tasks are updated.",
+    "connected": "Connected",
+    "connecting": "Connecting...",
+    "connectingChores": "Connecting to real-time updates (SSE)...",
+    "connectingTasks": "Connecting to real-time updates...",
+    "description": "Get instant notifications when tasks are updated",
+    "disabledChores": "Real-time updates (SSE) are disabled. Enable to see live changes when you or other circle members complete, skip, or modify chores.",
+    "disabledTasks": "Real-time updates are disabled. Enable them to see live changes when you or other circle members complete, skip, or modify tasks.",
+    "disconnected": "Disconnected",
+    "enableLabel": "Enable real-time updates",
+    "enabledButBroken": "Real-time updates are enabled but not working: {{error}}",
+    "enabledButBrokenSse": "Real-time updates (SSE) are enabled but not working: {{error}}",
+    "enabledButDisconnected": "Real-time updates are enabled but not currently connected.",
+    "enabledButDisconnectedSse": "Real-time updates (SSE) are enabled but not currently connected.",
+    "joinCircle": "Join a circle to enable real-time updates",
+    "plusFeature": "Plus Feature",
+    "sseDescription": "Get instant notifications via Server-Sent Events",
+    "sseTitle": "Real-time Updates (SSE)",
+    "statusLabel": "Status:",
+    "switchOff": "Off",
+    "switchOn": "On",
+    "title": "Real-time Updates",
+    "tooltip": "Real-time updates (SSE): {{status}}",
+    "tooltipJoinCircle": "Real-time updates (SSE): {{status}} - {{hint}}",
+    "tooltipWithError": "Real-time updates (SSE): {{status}} - {{error}}",
+    "workingChores": "Real-time updates (SSE) are working. You'll see live changes when you or other circle members complete, skip, or modify chores.",
+    "workingTasks": "Real-time updates are working. You'll see live changes when you or other circle members complete, skip, or modify tasks."
+  },
+  "subscription": {
+    "cancel": "Cancel",
+    "errors": {
+      "message": "Failed to start subscription process. Please try again.",
+      "title": "Subscription Error"
+    },
+    "features": {
+      "advancedAutomation": "Advanced task automation",
+      "apiTokens": "API tokens for integrations",
+      "imageUploads": "Image uploads in descriptions",
+      "reminders": "Task notifications and reminders",
+      "richText": "Rich text descriptions with images uploads",
+      "thingTriggers": "Thing-based task triggers"
+    },
+    "footer": "Cancel anytime. No hidden fees. Secure payment powered by Stripe.",
+    "included": "What's included:",
+    "mostPopular": "Most Popular",
+    "plans": {
+      "yearly": {
+        "label": "Yearly",
+        "period": "year",
+        "price": "$39.00",
+        "total": "$39.00/year"
+      }
+    },
+    "subscribe": "Subscribe",
+    "title": "Upgrade to Plus"
+  },
+  "userMenu": {
+    "accountPreferences": "Account & preferences",
+    "actAsAnotherUser": "Act as another user",
+    "addMembersToCircle": "Add members to your circle",
+    "customizeLayoutCards": "Customize layout & cards",
+    "impersonateUser": "Impersonate user",
+    "impersonating": "Impersonating",
+    "invitePeople": "Invite people",
+    "logout": "Log out",
+    "returnToAccount": "Return to your account",
+    "settings": "Settings",
+    "sidePanelSettings": "Side panel settings",
+    "stopImpersonating": "Stop impersonating",
+    "subscription": {
+      "free": "Free",
+      "plus": "Plus",
+      "plusExpiringOn": "Plus (expires {{date}})"
+    },
+    "switchToDark": "Switch to dark",
+    "switchToLight": "Switch to light",
+    "switchUser": "Switch user",
+    "toggleThemeAppearance": "Toggle theme appearance",
+    "unlockPremiumFeatures": "Unlock premium features",
+    "upgradeToPlus": "Upgrade to Plus"
+  }
+}

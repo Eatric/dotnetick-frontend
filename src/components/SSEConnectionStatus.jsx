@@ -1,5 +1,6 @@
 import { Circle, SignalWifi4Bar, SignalWifiOff } from '@mui/icons-material'
 import { Box, Chip, Tooltip, Typography } from '@mui/joy'
+import useAppTranslation from '../i18n/useAppTranslation'
 import { useSSEContext } from '../hooks/useSSEContext'
 
 const SSEConnectionStatus = ({
@@ -7,6 +8,7 @@ const SSEConnectionStatus = ({
   showError = false,
   sx = {},
 }) => {
+  const { t } = useAppTranslation('settings')
   const { isConnected, isConnecting, error, getConnectionStatus } =
     useSSEContext()
 
@@ -23,18 +25,26 @@ const SSEConnectionStatus = ({
   }
 
   const getStatusText = () => {
-    if (isConnected) return 'Connected'
-    if (isConnecting) return 'Connecting...'
-    return 'Disconnected'
+    if (isConnected) return t('realtime.connected')
+    if (isConnecting) return t('realtime.connecting')
+    return t('realtime.disconnected')
   }
 
   const getTooltipText = () => {
     const status = getConnectionStatus()
-    if (error) return `Real-time updates (SSE): ${status} - ${error}`
-    if (!isConnected && !isConnecting) {
-      return `Real-time updates (SSE): ${status} - Join a circle to enable real-time updates`
+
+    if (error) {
+      return t('realtime.tooltipWithError', { error, status })
     }
-    return `Real-time updates (SSE): ${status}`
+
+    if (!isConnected && !isConnecting) {
+      return t('realtime.tooltipJoinCircle', {
+        hint: t('realtime.joinCircle'),
+        status,
+      })
+    }
+
+    return t('realtime.tooltip', { status })
   }
 
   if (variant === 'minimal') {
@@ -85,7 +95,6 @@ const SSEConnectionStatus = ({
     )
   }
 
-  // Full variant
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, ...sx }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>

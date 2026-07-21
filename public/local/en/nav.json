@@ -1,0 +1,21 @@
+{
+  "actions": {
+    "back": "Back",
+    "backToCalendar": "Back to calendar"
+  },
+  "links": {
+    "activities": "Activities",
+    "allTasks": "All tasks",
+    "archived": "Archived",
+    "filters": "Filters",
+    "labels": "Labels",
+    "logout": "Log out",
+    "points": "Points",
+    "projects": "Projects",
+    "settings": "Settings",
+    "things": "Things"
+  },
+  "meta": {
+    "apiUnavailable": "unavailable"
+  }
+}

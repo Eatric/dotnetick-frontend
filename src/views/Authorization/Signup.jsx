@@ -9,9 +9,9 @@ import {
   Sheet,
   Typography,
 } from '@mui/joy'
-import { useQueryClient } from '@tanstack/react-query'
 import React from 'react'
 import { useNavigate } from 'react-router-dom'
+import useAppTranslation from '../../i18n/useAppTranslation'
 import Logo from '../../Logo'
 import { useNotification } from '../../service/NotificationProvider'
 import { login, signUp } from '../../utils/Fetcher'
@@ -20,7 +20,6 @@ const SignupView = () => {
   const [username, setUsername] = React.useState('')
   const [password, setPassword] = React.useState('')
   const Navigate = useNavigate()
-  const queryClient = useQueryClient()
   const [displayName, setDisplayName] = React.useState('')
   const [email, setEmail] = React.useState('')
   const [usernameError, setUsernameError] = React.useState('')
@@ -28,27 +27,21 @@ const SignupView = () => {
   const [emailError, setEmailError] = React.useState('')
   const [displayNameError, setDisplayNameError] = React.useState('')
   const { showError } = useNotification()
-  const handleLogin = (username, password) => {
-    login(username, password).then(response => {
+  const { t } = useAppTranslation('auth')
+
+  const handleLogin = (nextUsername, nextPassword) => {
+    login(nextUsername, nextPassword).then(response => {
       if (response.status === 200) {
         response.json().then(res => {
           localStorage.setItem('token', res.token)
           localStorage.setItem('token_expiry', res.expire)
-
-          // Invalidate user profile queries to ensure fresh data
-          queryClient.invalidateQueries(['userProfile'])
-
           Navigate('/chores')
         })
-      } else {
-        console.log('Login failed', response)
-
-        // Navigate('/login')
       }
     })
   }
+
   const handleSignUpValidation = () => {
-    // Reset errors before validation
     setUsernameError(null)
     setPasswordError(null)
     setDisplayNameError(null)
@@ -57,49 +50,41 @@ const SignupView = () => {
     let isValid = true
 
     if (!username.trim()) {
-      setUsernameError('Username is required')
+      setUsernameError(t('signup.usernameRequired'))
       isValid = false
     }
     if (username.length < 4) {
-      setUsernameError('Username must be at least 4 characters')
+      setUsernameError(t('signup.usernameLength'))
       isValid = false
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setEmailError('Invalid email address')
+      setEmailError(t('signup.invalidEmail'))
       isValid = false
     }
 
-    if (password.length < 8) {
-      setPasswordError('Password must be between 8 and 64 characters')
-      isValid = false
-    }
-
-    if (password.length > 64) {
-      setPasswordError('Password must be between 8 and 64 characters')
+    if (password.length < 8 || password.length > 64) {
+      setPasswordError(t('signup.passwordValidation'))
       isValid = false
     }
 
     if (!displayName.trim()) {
-      setDisplayNameError('Display name is required')
+      setDisplayNameError(t('signup.displayNameRequired'))
       isValid = false
     }
 
-    // display name should only contain letters and spaces and numbers:
     if (!/^[a-zA-Z0-9 ]+$/.test(displayName)) {
-      setDisplayNameError('Display name can only contain letters and numbers')
+      setDisplayNameError(t('signup.displayNameInvalid'))
       isValid = false
     }
 
-    // username should only contain lowercase letters, dot and dash:
     if (!/^[a-z.-]+$/.test(username)) {
-      setUsernameError(
-        'Username can only contain lowercase letters, dot and dash',
-      )
+      setUsernameError(t('signup.usernameInvalid'))
       isValid = false
     }
 
     return isValid
   }
+
   const handleSubmit = async e => {
     e.preventDefault()
     if (!handleSignUpValidation()) {
@@ -110,15 +95,14 @@ const SignupView = () => {
         handleLogin(username, password)
       } else if (response.status === 403) {
         showError({
-          title: 'Signup Failed',
-          message: 'Signup disabled, please contact admin',
+          title: t('signup.signupFailedTitle'),
+          message: t('signup.signupDisabled'),
         })
       } else {
-        console.log('Signup failed')
         response.json().then(res => {
           showError({
-            title: 'Signup Failed',
-            message: res.error || 'An error occurred during signup',
+            title: t('signup.signupFailedTitle'),
+            message: res.error || t('signup.signupFailedGeneric'),
           })
         })
       }
@@ -142,7 +126,6 @@ const SignupView = () => {
             width: '100%',
             display: 'flex',
             flexDirection: 'column',
-            // alignItems: 'center',
             padding: 2,
             borderRadius: '8px',
             boxShadow: 'md',
@@ -156,29 +139,19 @@ const SignupView = () => {
             }}
           >
             <Logo />
-            <Typography level='h2'>
-              Done
-              <span
-                style={{
-                  color: '#06b6d4',
-                }}
-              >
-                tick
-              </span>
-            </Typography>
-            <Typography level='body2'>
-              Create an account to get started!
-            </Typography>
+            <Typography level='h2'>{t('common:app.name')}</Typography>
+
+            <Typography level='body2'>{t('signup.createAccount')}</Typography>
           </Box>
           <Typography level='body2' alignSelf={'start'} mt={4}>
-            Username
+            {t('signup.username')}
           </Typography>
           <Input
             margin='normal'
             required
             fullWidth
             id='username'
-            label='Username'
+            label={t('signup.username')}
             name='username'
             autoComplete='username'
             autoFocus
@@ -189,18 +162,17 @@ const SignupView = () => {
             }}
           />
           <FormControl error={usernameError}>
-            <FormHelperText c>{usernameError}</FormHelperText>
+            <FormHelperText>{usernameError}</FormHelperText>
           </FormControl>
-          {/* Error message display */}
           <Typography level='body2' alignSelf={'start'}>
-            Email
+            {t('signup.email')}
           </Typography>
           <Input
             margin='normal'
             required
             fullWidth
             id='email'
-            label='email'
+            label={t('signup.email')}
             name='email'
             autoComplete='email'
             value={email}
@@ -210,20 +182,20 @@ const SignupView = () => {
             }}
           />
           <FormControl error={emailError}>
-            <FormHelperText c>{emailError}</FormHelperText>
+            <FormHelperText>{emailError}</FormHelperText>
           </FormControl>
           <Typography level='body2' alignSelf={'start'}>
-            Password:
+            {t('signup.password')}
           </Typography>
           <Input
             margin='normal'
             required
             fullWidth
             name='password'
-            label='Password'
+            label={t('signup.password')}
             type='password'
             id='password'
-            placeholder='Enter password (8-64 characters)'
+            placeholder={t('signup.passwordPlaceholder')}
             value={password}
             onChange={e => {
               setPasswordError(null)
@@ -234,16 +206,15 @@ const SignupView = () => {
             <FormHelperText>{passwordError}</FormHelperText>
           </FormControl>
           <Typography level='body2' alignSelf={'start'}>
-            Display Name:
+            {t('signup.displayName')}
           </Typography>
           <Input
             margin='normal'
             required
             fullWidth
             name='displayName'
-            label='Display Name'
+            label={t('signup.displayName')}
             id='displayName'
-            placeholder='Confirm password'
             value={displayName}
             onChange={e => {
               setDisplayNameError(null)
@@ -257,19 +228,18 @@ const SignupView = () => {
             level='body2'
             sx={{ mt: 2, mb: 1, textAlign: 'center', color: 'text.secondary' }}
           >
-            By signing up, you agree to our Terms of Service and Privacy Policy
+            {t('signup.privacyConsent')}
           </Typography>
           <Button
-            // type='submit'
             size='lg'
             fullWidth
             variant='solid'
             sx={{ mt: 1, mb: 1 }}
             onClick={handleSubmit}
           >
-            Sign Up
+            {t('signup.signUp')}
           </Button>
-          <Divider> or </Divider>
+          <Divider>{t('login.or')}</Divider>
           <Button
             size='lg'
             onClick={() => {
@@ -277,9 +247,8 @@ const SignupView = () => {
             }}
             fullWidth
             variant='soft'
-            // sx={{ mt: 3, mb: 2 }}
           >
-            Login
+            {t('signup.login')}
           </Button>
 
           <Box
@@ -292,7 +261,7 @@ const SignupView = () => {
                 window.open('https://donetick.com/privacy-policy', '_blank')
               }}
             >
-              Privacy Policy
+              {t('common.privacyPolicy')}
             </Button>
             <Button
               variant='plain'
@@ -301,7 +270,7 @@ const SignupView = () => {
                 window.open('https://donetick.com/terms', '_blank')
               }}
             >
-              Terms of Use
+              {t('common.termsOfUse')}
             </Button>
           </Box>
         </Sheet>

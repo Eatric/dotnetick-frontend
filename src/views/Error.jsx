@@ -1,9 +1,15 @@
 import { HomeRounded, Login } from '@mui/icons-material'
 import { Box, Button, CircularProgress, Container, Typography } from '@mui/joy'
+import { Trans } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import usePageTitle from '../i18n/usePageTitle'
+import useAppTranslation from '../i18n/useAppTranslation'
 import Logo from '../Logo' // Adjust the import path as necessary
 
 const Error = () => {
+  const { t } = useAppTranslation('common')
+  usePageTitle('errors.pageTitle', undefined, 'common')
+
   return (
     <Container className='flex h-full items-center justify-center'>
       <Box
@@ -27,18 +33,23 @@ const Error = () => {
             mt: 2,
           }}
         >
-          Ops, something went wrong
+          {t('errors.pageTitle')}
         </Box>
         <Typography level='body-md' fontWeight={500} textAlign={'center'}>
-          if you think this is a mistake, please contact us or{' '}
-          <a
-            href='https://github.com/donetick/donetick/issues/new'
-            style={{
-              textDecoration: 'underline',
+          <Trans
+            i18nKey='errors.pageDescription'
+            ns='common'
+            components={{
+              issueLink: (
+                <a
+                  href='https://github.com/donetick/donetick/issues/new'
+                  style={{
+                    textDecoration: 'underline',
+                  }}
+                />
+              ),
             }}
-          >
-            open issue here
-          </a>{' '}
+          />
         </Typography>
 
         <Button
@@ -50,7 +61,7 @@ const Error = () => {
           size='lg'
           startDecorator={<HomeRounded />}
         >
-          Home
+          {t('actions.home')}
         </Button>
         <Button
           component={Link}
@@ -61,7 +72,7 @@ const Error = () => {
           size='lg'
           startDecorator={<Login />}
         >
-          Login
+          {t('actions.login')}
         </Button>
       </Box>
     </Container>

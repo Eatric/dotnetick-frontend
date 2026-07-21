@@ -1,8 +1,29 @@
 export const TIME_UNITS = [
-  { label: 'Mins', value: 'm', seconds: 60 },
-  { label: 'Hours', value: 'h', seconds: 3600 },
-  { label: 'Days', value: 'd', seconds: 86400 },
+  {
+    label: 'Minutes',
+    labelKey: 'common:durationUnits.minutes',
+    value: 'm',
+    seconds: 60,
+  },
+  {
+    label: 'Hours',
+    labelKey: 'common:durationUnits.hours',
+    value: 'h',
+    seconds: 3600,
+  },
+  {
+    label: 'Days',
+    labelKey: 'common:durationUnits.days',
+    value: 'd',
+    seconds: 86400,
+  },
 ]
+
+export const getTimeUnits = t =>
+  TIME_UNITS.map(unit => ({
+    ...unit,
+    label: t(unit.labelKey, { defaultValue: unit.label }),
+  }))
 
 export function secondsToValueAndUnit(totalSeconds) {
   if (totalSeconds % 86400 === 0)

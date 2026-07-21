@@ -1,0 +1,78 @@
+{
+  "app": {
+    "name": "Donetick",
+    "fullName": "Done<span>tick</span>"
+  },
+  "actions": {
+    "back": "Back",
+    "backToLogin": "Back to login",
+    "cancel": "Cancel",
+    "close": "Close",
+    "continue": "Continue",
+    "dismiss": "Dismiss",
+    "goToLogin": "Go to login",
+    "home": "Home",
+    "login": "Log in",
+    "logout": "Log out",
+    "navigateBack": "Navigate back",
+    "refresh": "Refresh",
+    "save": "Save",
+    "search": "Search",
+    "unarchive": "Unarchive",
+    "verifyAndSignIn": "Verify & Sign In"
+  },
+  "aria": {
+    "bottomNavigation": "Bottom navigation"
+  },
+  "autocomplete": {
+    "placeholder": "Type here..."
+  },
+  "durationUnits": {
+    "days": "Days",
+    "hours": "Hours",
+    "minutes": "Minutes"
+  },
+  "errors": {
+    "issueLinkLabel": "open an issue here",
+    "pageDescription": "If you think this is a mistake, please contact us or <issueLink>open an issue here</issueLink>.",
+    "pageTitle": "Something went wrong"
+  },
+  "nfc": {
+    "notSupported": "NFC is not supported by this browser.",
+    "writeError": "Error writing to NFC tag. Please try again.",
+    "writeSuccess": "URL written to NFC tag successfully!"
+  },
+  "notifications": {
+    "refreshAvailable": "A new version is now available. Click reload to update.",
+    "types": {
+      "custom": "Notification",
+      "error": "Error",
+      "info": "Information",
+      "success": "Success",
+      "undo": "Undo successful",
+      "warning": "Warning"
+    },
+    "undo": "Undo",
+    "unknown": "Unknown notification"
+  },
+  "ordinal": {
+    "few": "{{value}}rd",
+    "one": "{{value}}st",
+    "other": "{{value}}th",
+    "two": "{{value}}nd"
+  },
+  "relativeDay": {
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "yesterday": "Yesterday"
+  },
+  "search": {
+    "placeholder": "Search"
+  },
+  "states": {
+    "loading": "Loading...",
+    "offlineDescription": "This is not available while offline. Please check your internet connection and try again.",
+    "offlineTitle": "You are offline",
+    "slowDescription": "This is taking longer than usual. There might be an issue."
+  }
+}

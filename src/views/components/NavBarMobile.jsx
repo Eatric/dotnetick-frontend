@@ -8,8 +8,10 @@ import HomeRoundedIcon from '@mui/icons-material/HomeRounded'
 import FavoriteBorder from '@mui/icons-material/FavoriteBorder'
 import Search from '@mui/icons-material/Search'
 import Person from '@mui/icons-material/Person'
+import useAppTranslation from '../../i18n/useAppTranslation'
 
 export default function NavBarMobile() {
+  const { t } = useAppTranslation('common')
   const [index, setIndex] = React.useState(0)
   const colors = ['primary', 'danger', 'success', 'warning']
   return (
@@ -32,7 +34,7 @@ export default function NavBarMobile() {
     >
       <Tabs
         size='lg'
-        aria-label='Bottom Navigation'
+        aria-label={t('aria.bottomNavigation')}
         value={index}
         onChange={(event, value) => setIndex(value)}
         sx={theme => ({
@@ -68,7 +70,7 @@ export default function NavBarMobile() {
             <ListItemDecorator>
               <HomeRoundedIcon />
             </ListItemDecorator>
-            Home
+            {t('actions.home')}
           </Tab>
           <Tab
             disableIndicator
@@ -88,7 +90,7 @@ export default function NavBarMobile() {
             <ListItemDecorator>
               <Search />
             </ListItemDecorator>
-            Search
+            {t('actions.search')}
           </Tab>
           <Tab
             disableIndicator

@@ -13,26 +13,38 @@ import Option from '@mui/joy/Option'
 import Select from '@mui/joy/Select'
 import Typography from '@mui/joy/Typography'
 import { useCallback, useEffect, useState } from 'react'
+import useAppTranslation from '../i18n/useAppTranslation'
 import { NOTIFICATION_TYPE, TASK_COLOR } from '../utils/Colors'
-import { TIME_UNITS } from '../utils/DurationUtils'
+import { getTimeUnits } from '../utils/DurationUtils'
 
-const timeUnits = TIME_UNITS
-
-const timingOptions = [
-  { label: 'Before', value: 'before' },
-  { label: 'Due', value: 'ondue' },
-  { label: 'After', value: 'after' },
-]
-
-function getRelativeLabel(notification) {
+function getRelativeLabel(notification, t) {
   const { value, unit } = notification
   const numericValue = Number(value)
   if (numericValue === 0) {
-    return 'On due date'
+    return t('template.onDueDate', {
+      ns: 'chores',
+      defaultValue: 'On due date',
+    })
   }
-  const unitName = unit === 'm' ? 'minutes' : unit === 'h' ? 'hours' : 'days'
   const absValue = Math.abs(numericValue)
-  return `${absValue} ${unitName} ${numericValue < 0 ? 'before' : 'after'} due`
+  return t('template.relativeLabel', {
+    ns: 'chores',
+    count: absValue,
+    unit:
+      unit === 'm'
+        ? t('durationUnits.minutes', { ns: 'common', defaultValue: 'minutes' })
+        : unit === 'h'
+          ? t('durationUnits.hours', {
+              ns: 'common',
+              defaultValue: 'hours',
+            })
+          : t('durationUnits.days', { ns: 'common', defaultValue: 'days' }),
+    when:
+      numericValue < 0
+        ? t('template.before', { ns: 'chores', defaultValue: 'before' })
+        : t('template.after', { ns: 'chores', defaultValue: 'after' }),
+    defaultValue: '{{count}} {{unit}} {{when}} due',
+  })
 }
 
 // Helper functions to convert between internal value and UI representation
@@ -67,6 +79,23 @@ const NotificationTemplate = ({
   value,
   showTimeline = true,
 }) => {
+  const { t } = useAppTranslation(['common', 'chores'])
+  const timeUnits = getTimeUnits(t)
+  const timingOptions = [
+    {
+      label: t('template.before', { ns: 'chores', defaultValue: 'Before' }),
+      value: 'before',
+    },
+    {
+      label: t('template.due', { ns: 'chores', defaultValue: 'Due' }),
+      value: 'ondue',
+    },
+    {
+      label: t('template.after', { ns: 'chores', defaultValue: 'After' }),
+      value: 'after',
+    },
+  ]
+
   const [notifications, setNotifications] = useState(
     value?.templates ||
       JSON.parse(localStorage.getItem('defaultNotificationTemplate')) ||
@@ -176,7 +205,11 @@ const NotificationTemplate = ({
 
       if (existingOnDue !== -1) {
         setError(
-          'Only one notification can be set to "On Due". Please choose a different timing.',
+          t('template.errors.singleOnDue', {
+            ns: 'chores',
+            defaultValue:
+              'Only one notification can be set to "On Due". Please choose a different timing.',
+          }),
         )
         return
       }
@@ -184,7 +217,11 @@ const NotificationTemplate = ({
 
     if (isDuplicate(updatedNotification, idx)) {
       setError(
-        'This notification setting already exists. Please use a different timing.',
+        t('template.errors.duplicate', {
+          ns: 'chores',
+          defaultValue:
+            'This notification setting already exists. Please use a different timing.',
+        }),
       )
       return
     }
@@ -214,7 +251,12 @@ const NotificationTemplate = ({
 
       case 'due':
         if (notifications.some(n => Number(n.value) === 0)) {
-          setError('Only one "Due Alert" notification is allowed.')
+          setError(
+            t('template.errors.singleDueAlert', {
+              ns: 'chores',
+              defaultValue: 'Only one "Due Alert" notification is allowed.',
+            }),
+          )
           return
         }
         newNotification = { value: 0, unit: 'm' }
@@ -234,7 +276,13 @@ const NotificationTemplate = ({
       newNotification = suggestions.find(suggestion => !isDuplicate(suggestion))
 
       if (!newNotification) {
-        setError(`All common ${type} times are already configured.`)
+        setError(
+          t('template.errors.commonTimesConfigured', {
+            ns: 'chores',
+            type,
+            defaultValue: 'All common {{type}} times are already configured.',
+          }),
+        )
         return
       }
     }
@@ -297,7 +345,10 @@ const NotificationTemplate = ({
     return (
       <Box sx={{ mt: 3, mb: 2 }}>
         <Typography level={'body-md'} sx={{ mb: 1 }}>
-          Notification Timeline
+          {t('template.timeline', {
+            ns: 'chores',
+            defaultValue: 'Notification Timeline',
+          })}
         </Typography>
         <Box
           sx={{
@@ -351,7 +402,10 @@ const NotificationTemplate = ({
                   fontSize: '0.6rem',
                 }}
               >
-                Due Date
+                {t('template.dueDate', {
+                  ns: 'chores',
+                  defaultValue: 'Due Date',
+                })}
               </Typography>
             </Box>
 
@@ -385,7 +439,7 @@ const NotificationTemplate = ({
                       zIndex: 10,
                     },
                   }}
-                  title={getRelativeLabel(n)}
+                  title={getRelativeLabel(n, t)}
                 >
                   <Badge
                     badgeContent={
@@ -533,7 +587,7 @@ const NotificationTemplate = ({
                       fontSize: 14,
                     }}
                   >
-                    {getRelativeLabel(n)}
+                    {getRelativeLabel(n, t)}
                   </Typography>
                 </Box>
 
@@ -634,7 +688,10 @@ const NotificationTemplate = ({
             },
           }}
         >
-          Reminder
+          {t('template.reminder', {
+            ns: 'chores',
+            defaultValue: 'Reminder',
+          })}
         </Button>
         <Button
           onClick={() => addSmartNotification('due')}
@@ -656,7 +713,10 @@ const NotificationTemplate = ({
             },
           }}
         >
-          Due Alert
+          {t('template.dueAlert', {
+            ns: 'chores',
+            defaultValue: 'Due Alert',
+          })}
         </Button>
         <Button
           onClick={() => addSmartNotification('followup')}
@@ -675,7 +735,10 @@ const NotificationTemplate = ({
             },
           }}
         >
-          Follow-up
+          {t('template.followUp', {
+            ns: 'chores',
+            defaultValue: 'Follow-up',
+          })}
         </Button>
       </Box>
       {showSaveDefault && (
@@ -708,7 +771,10 @@ const NotificationTemplate = ({
               setShowSaveDefault(false)
             }}
           >
-            Remember for Future Tasks
+            {t('template.rememberForFutureTasks', {
+              ns: 'chores',
+              defaultValue: 'Remember for Future Tasks',
+            })}
           </Button>
         </Box>
       )}

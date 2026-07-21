@@ -2,10 +2,11 @@ import { Add, Remove } from '@mui/icons-material'
 import { Box, IconButton, Input, Option, Select } from '@mui/joy'
 import { useEffect, useState } from 'react'
 import {
+  getTimeUnits,
   secondsToValueAndUnit,
-  TIME_UNITS,
   valueAndUnitToSeconds,
 } from '../../utils/DurationUtils'
+import useAppTranslation from '../../i18n/useAppTranslation'
 
 /**
  * A reusable duration picker: [−] number [+] unit-select
@@ -17,6 +18,8 @@ import {
  *   minValue – minimum numeric value (default 1)
  */
 const DurationInput = ({ value, onChange, size = 'md', minValue = 1 }) => {
+  const { t } = useAppTranslation('common')
+  const timeUnits = getTimeUnits(t)
   const derived =
     value != null && value >= 0
       ? secondsToValueAndUnit(value)
@@ -91,7 +94,7 @@ const DurationInput = ({ value, onChange, size = 'md', minValue = 1 }) => {
           emit(displayValue, newUnit)
         }}
       >
-        {TIME_UNITS.map(u => (
+        {timeUnits.map(u => (
           <Option key={u.value} value={u.value}>
             {u.label}
           </Option>

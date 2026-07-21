@@ -1,0 +1,49 @@
+{
+  "due": {
+    "assigned": "Назначено: {{value}}",
+    "createdBy": "Создал: {{value}}",
+    "deadline": "Срок: {{value}}",
+    "dueAt": "Срок: {{value}}",
+    "dueRelative": "Срок {{value}}",
+    "history": "История",
+    "last": "Последнее выполнение: {{value}}",
+    "noDueDate": "Без срока",
+    "notAvailable": "Н/Д",
+    "overdueDay": "Просрочено {{value}}",
+    "overdueRelative": "Просрочено на {{value}}",
+    "statistics": "Статистика",
+    "timesCompleted": "Выполнено: {{count}} раз"
+  },
+  "pageTitle": "Donetick: {{name}}",
+  "kanban": {
+    "complete": "Готово",
+    "completeHint": "Перетащите задачу сюда, чтобы завершить её",
+    "empty": "Нет задач",
+    "inProgress": "В работе",
+    "moveFailed": "Не удалось переместить задачу. Предыдущее состояние восстановлено.",
+    "paused": "Пауза",
+    "pendingApproval": "На подтверждении",
+    "planned": "Запланировано",
+    "resetConfirm": "При переносе в «Запланировано» активная сессия таймера будет сброшена.",
+    "resetFailed": "Не удалось сбросить таймер задачи.",
+    "resetSuccess": "Задача перемещена в «Запланировано»",
+    "switchCalendar": "Переключить на календарь",
+    "switchCards": "Переключить на карточки",
+    "switchCompact": "Переключить на компактный вид",
+    "switchTo": "Переключить на канбан"
+  },
+  "recurrence": {
+    "adaptive": "Адаптивный",
+    "daily": "Ежедневно",
+    "dailyExcept": "Ежедневно, кроме {{days}}",
+    "dayOfMonth": "{{day}} {{months}}",
+    "details": "Подробности",
+    "everyInterval": "Каждые {{count}} {{unit}}",
+    "monthly": "Ежемесячно",
+    "monthlyExcept": "Ежемесячно {{day}} кроме {{months}}",
+    "once": "Один раз",
+    "trigger": "Триггер",
+    "weekly": "Еженедельно",
+    "yearly": "Ежегодно"
+  }
+}

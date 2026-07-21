@@ -1,35 +1,36 @@
 import { Box, Button, CircularProgress, Container } from '@mui/joy'
 import { Typography } from '@mui/material'
 import { useEffect, useState } from 'react'
+import useAppTranslation from '../../i18n/useAppTranslation'
 import Logo from '../../Logo'
 import { networkManager } from '../../hooks/NetworkManager'
 
 const LoadingComponent = () => {
-  const [message, setMessage] = useState('Loading...')
+  const { t } = useAppTranslation('common')
+  const [message, setMessage] = useState(t('states.loading'))
   const [subMessage, setSubMessage] = useState('')
   const [isOnline, setIsOnline] = useState(networkManager.isOnline)
 
   useEffect(() => {
     if (!isOnline) {
-      setMessage('You are offline')
-      setSubMessage(
-        'This not available while offline. Please check your internet connection and try again.',
-      )
+      setMessage(t('states.offlineTitle'))
+      setSubMessage(t('states.offlineDescription'))
+      return
     }
-  }, [isOnline])
+    setMessage(t('states.loading'))
+  }, [isOnline, t])
+
   useEffect(() => {
     networkManager.registerNetworkListener(isOnline => setIsOnline(isOnline))
 
     // if loading took more than 5 seconds update submessage to mention there might be an error:
     const timeout = setTimeout(() => {
       if (networkManager.isOnline) {
-        setSubMessage(
-          'This is taking longer than usual. There might be an issue.',
-        )
+        setSubMessage(t('states.slowDescription'))
       }
     }, 5000)
     return () => clearTimeout(timeout)
-  }, [])
+  }, [t])
 
   return (
     <Container className='flex h-full items-center justify-center'>
@@ -67,7 +68,7 @@ const LoadingComponent = () => {
             window.location.href = '/' // navigate back to the home page
           }}
         >
-          Navigate Back
+          {t('actions.navigateBack')}
         </Button>
       </Box>
     </Container>

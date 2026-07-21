@@ -30,6 +30,7 @@ import {
   Typography,
 } from '@mui/joy'
 import { useNavigate } from 'react-router-dom'
+import useAppTranslation from '../../i18n/useAppTranslation'
 import { useUserProfile } from '../../queries/UserQueries'
 import { isPlusAccount } from '../../utils/Helpers'
 import { isParentUser } from '../../utils/UserHelpers'
@@ -37,90 +38,79 @@ import { isParentUser } from '../../utils/UserHelpers'
 const SettingsOverview = () => {
   const navigate = useNavigate()
   const { data: userProfile } = useUserProfile()
+  const { t } = useAppTranslation('settings')
 
   const settingsCards = [
     {
       id: 'profile',
-      title: 'Profile Settings',
-      description:
-        'Update your profile information, photo, display name, and timezone preferences.',
+      title: t('overview.cards.profile.title'),
+      description: t('overview.cards.profile.description'),
       icon: <Person />,
     },
     {
       id: 'circle',
-      title: 'Circle Settings',
-      description:
-        'Manage your circle, invite members, and handle join requests.',
+      title: t('overview.cards.circle.title'),
+      description: t('overview.cards.circle.description'),
       icon: <Circle />,
     },
     {
       id: 'account',
-      title: 'Account Settings',
-      description:
-        'Manage your subscription, change password, and account deletion options.',
+      title: t('overview.cards.account.title'),
+      description: t('overview.cards.account.description'),
       icon: <AccountCircle />,
     },
     {
       id: 'subaccounts',
-      title: 'Managed Accounts',
-      description:
-        'Create and manage sub accounts to log in and complete assigned tasks.',
+      title: t('overview.cards.subaccounts.title'),
+      description: t('overview.cards.subaccounts.description'),
       icon: <FamilyRestroom />,
     },
     {
       id: 'notifications',
-      title: 'Notifications',
-      description:
-        'Configure push notifications, email alerts, and notification targets for tasks.',
+      title: t('overview.cards.notifications.title'),
+      description: t('overview.cards.notifications.description'),
       icon: <Notifications />,
     },
     {
       id: 'mfa',
-      title: 'Multi-Factor Authentication',
-      description:
-        'Add an extra layer of security with MFA using authenticator apps.',
+      title: t('overview.cards.mfa.title'),
+      description: t('overview.cards.mfa.description'),
       icon: <Security />,
     },
     {
       id: 'apitokens',
-      title: 'API Tokens',
-      description:
-        'Generate and manage access tokens for third-party integrations and API access.',
+      title: t('overview.cards.apitokens.title'),
+      description: t('overview.cards.apitokens.description'),
       icon: <Api />,
     },
     {
       id: 'storage',
-      title: 'Storage Settings',
-      description:
-        'Backup and restore your data, manage local storage and sync preferences.',
+      title: t('overview.cards.storage.title'),
+      description: t('overview.cards.storage.description'),
       icon: <Storage />,
     },
     {
       id: 'sidepanel',
-      title: 'Sidepanel Customization',
-      description:
-        'Customize the layout and visibility of cards in the sidepanel interface.',
+      title: t('overview.cards.sidepanel.title'),
+      description: t('overview.cards.sidepanel.description'),
       icon: <ViewSidebar />,
     },
     {
       id: 'theme',
-      title: 'Theme Preferences',
-      description:
-        'Choose your preferred theme and configure dark/light mode settings.',
+      title: t('overview.cards.theme.title'),
+      description: t('overview.cards.theme.description'),
       icon: <Palette />,
     },
     {
       id: 'advanced',
-      title: 'Advanced Settings',
-      description:
-        'Configure webhooks, real-time updates, and other advanced features for enhanced productivity.',
+      title: t('overview.cards.advanced.title'),
+      description: t('overview.cards.advanced.description'),
       icon: <Settings />,
     },
     {
       id: 'developer',
-      title: 'Developer Settings',
-      description:
-        'View technical information about authentication tokens, SSE connections, and debug data.',
+      title: t('overview.cards.developer.title'),
+      description: t('overview.cards.developer.description'),
       icon: <Code />,
     },
   ]
@@ -129,7 +119,6 @@ const SettingsOverview = () => {
     navigate(`/settings/${settingId}`)
   }
 
-  // Filter settings based on user type
   const getAvailableSettings = () => {
     const parentOnlySettings = [
       'children',
@@ -140,34 +129,30 @@ const SettingsOverview = () => {
     ]
 
     if (isParentUser(userProfile)) {
-      // Parent users can access all settings
       return settingsCards
-    } else {
-      // Child users can only access basic settings
-      return settingsCards.filter(
-        setting => !parentOnlySettings.includes(setting.id),
-      )
     }
+
+    return settingsCards.filter(
+      setting => !parentOnlySettings.includes(setting.id),
+    )
   }
 
   return (
     <Container maxWidth='lg' sx={{ py: 4 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
-        {/* <EmojiEvents sx={{ fontSize: '2rem', color: '#FFD700' }} /> */}
         <Stack sx={{ flex: 1 }}>
           <Typography
             level='h3'
             sx={{ fontWeight: 'lg', color: 'text.primary' }}
           >
-            Settings
+            {t('overview.title')}
           </Typography>
           <Typography level='body-sm' sx={{ color: 'text.secondary' }}>
-            Customize your experience and manage your account preferences
+            {t('overview.description')}
           </Typography>
         </Stack>
       </Box>
 
-      {/* Upgrade Card - Only show if user is not a Plus member */}
       {userProfile && !isPlusAccount(userProfile) && (
         <Box sx={{ mb: 3 }}>
           <Card
@@ -226,7 +211,7 @@ const SettingsOverview = () => {
                         fontSize: { xs: '0.95rem', md: '1.25rem' },
                       }}
                     >
-                      Upgrade to Plus
+                      {t('overview.upgradeTitle')}
                     </Typography>
                     <Typography
                       level='body-md'
@@ -237,7 +222,7 @@ const SettingsOverview = () => {
                         lineHeight: { xs: 1.3, md: 1.5 },
                       }}
                     >
-                      Unlock powerful features to enhance your productivity
+                      {t('overview.upgradeDescription')}
                     </Typography>
                     <Box
                       sx={{
@@ -248,10 +233,16 @@ const SettingsOverview = () => {
                         color: 'rgba(255, 255, 255, 0.8)',
                       }}
                     >
-                      <span>• Rich text descriptions</span>
-                      <span>• Task notifications</span>
-                      <span>• API integrations</span>
-                      <span>• Advanced automation</span>
+                      <span>
+                        • {t('overview.featureList.richTextDescriptions')}
+                      </span>
+                      <span>
+                        • {t('overview.featureList.taskNotifications')}
+                      </span>
+                      <span>• {t('overview.featureList.apiIntegrations')}</span>
+                      <span>
+                        • {t('overview.featureList.advancedAutomation')}
+                      </span>
                     </Box>
                   </Box>
                 </Box>
@@ -279,7 +270,7 @@ const SettingsOverview = () => {
                     navigate('/settings/account')
                   }}
                 >
-                  Upgrade Now
+                  {t('overview.upgradeCta')}
                 </Button>
               </Box>
             </CardContent>
@@ -295,7 +286,7 @@ const SettingsOverview = () => {
             '--ListItem-paddingX': '20px',
           }}
         >
-          {getAvailableSettings().map((setting, index) => (
+          {getAvailableSettings().map(setting => (
             <ListItem key={setting.id} sx={{ p: 0 }}>
               <ListItemButton
                 onClick={() => handleCardClick(setting.id)}

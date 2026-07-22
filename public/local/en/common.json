@@ -56,10 +56,10 @@
     "unknown": "Unknown notification"
   },
   "ordinal": {
-    "few": "{{value}}rd",
-    "one": "{{value}}st",
-    "other": "{{value}}th",
-    "two": "{{value}}nd"
+    "few": "{value}rd",
+    "one": "{value}st",
+    "other": "{value}th",
+    "two": "{value}nd"
   },
   "relativeDay": {
     "today": "Today",

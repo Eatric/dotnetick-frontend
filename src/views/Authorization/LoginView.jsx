@@ -872,7 +872,7 @@ const LoginView = () => {
               onClick={handleAuthentikLogin}
             >
               {t('login.continueWithProvider', {
-                defaultValue: 'Continue with {{provider}}',
+                defaultValue: 'Continue with {provider}',
                 provider: resource?.identity_provider?.name,
               })}
             </Button>

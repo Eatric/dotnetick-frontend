@@ -43,7 +43,7 @@ function getRelativeLabel(notification, t) {
       numericValue < 0
         ? t('template.before', { ns: 'chores', defaultValue: 'before' })
         : t('template.after', { ns: 'chores', defaultValue: 'after' }),
-    defaultValue: '{{count}} {{unit}} {{when}} due',
+    defaultValue: '{count} {unit} {when} due',
   })
 }
 
@@ -280,7 +280,7 @@ const NotificationTemplate = ({
           t('template.errors.commonTimesConfigured', {
             ns: 'chores',
             type,
-            defaultValue: 'All common {{type}} times are already configured.',
+            defaultValue: 'All common {type} times are already configured.',
           }),
         )
         return

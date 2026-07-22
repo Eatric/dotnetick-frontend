@@ -23,6 +23,10 @@ const namespaceFiles = (
   await readdir(path.join(localeRoot, locales[0]))
 ).filter(file => file.endsWith('.json'))
 const failures = []
+const placeholders = value =>
+  [...value.matchAll(/\{([A-Za-z][A-Za-z0-9_]*)/g)]
+    .map(match => match[1])
+    .sort()
 
 for (const namespaceFile of namespaceFiles) {
   const localeEntries = {}
@@ -34,6 +38,10 @@ for (const namespaceFile of namespaceFiles) {
     for (const [key, value] of localeEntries[locale]) {
       if (typeof value !== 'string' || value.trim() === '') {
         failures.push(`${locale}/${namespaceFile}: empty value for ${key}`)
+      } else if (/\{\{[A-Za-z]/.test(value)) {
+        failures.push(
+          `${locale}/${namespaceFile}: legacy non-ICU placeholder for ${key}`,
+        )
       }
     }
   }
@@ -45,6 +53,15 @@ for (const namespaceFile of namespaceFiles) {
     for (const locale of locales) {
       if (!localeEntries[locale].has(key)) {
         failures.push(`${locale}/${namespaceFile}: missing ${key}`)
+      }
+    }
+    if (locales.every(locale => localeEntries[locale].has(key))) {
+      const reference = placeholders(localeEntries.en.get(key))
+      const translated = placeholders(localeEntries.ru.get(key))
+      if (JSON.stringify(reference) !== JSON.stringify(translated)) {
+        failures.push(
+          `${namespaceFile}: placeholder mismatch for ${key} (${reference.join(',')} != ${translated.join(',')})`,
+        )
       }
     }
   }

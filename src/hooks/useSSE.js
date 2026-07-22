@@ -86,7 +86,7 @@ export const useSSE = () => {
               }),
               message: t('sse.taskCreatedMessage', {
                 ns: 'chores',
-                defaultValue: '{{user}} created "{{task}}"',
+                defaultValue: '{user} created "{task}"',
                 user: eventData.data.user.displayName,
                 task: eventData.data.chore.name,
               }),
@@ -118,12 +118,12 @@ export const useSSE = () => {
                 type: 'info',
                 title: t('sse.taskUpdatedTitle', {
                   ns: 'chores',
-                  defaultValue: 'Task {{action}}',
+                  defaultValue: 'Task {action}',
                   action: eventData.type.replace('chore.', ''),
                 }),
                 message: t('sse.taskUpdatedMessage', {
                   ns: 'chores',
-                  defaultValue: '{{user}} {{action}} "{{task}}"',
+                  defaultValue: '{user} {action} "{task}"',
                   user: eventData.data.user.displayName,
                   action: eventData.type.replace('chore.', ''),
                   task: eventData.data.chore.name,

@@ -56,10 +56,10 @@
     "unknown": "Неизвестное уведомление"
   },
   "ordinal": {
-    "few": "{{value}}",
-    "one": "{{value}}",
-    "other": "{{value}}",
-    "two": "{{value}}"
+    "few": "{value}",
+    "one": "{value}",
+    "other": "{value}",
+    "two": "{value}"
   },
   "relativeDay": {
     "today": "Сегодня",

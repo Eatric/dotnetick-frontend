@@ -97,8 +97,8 @@
     "disabledTasks": "Real-time updates are disabled. Enable them to see live changes when you or other circle members complete, skip, or modify tasks.",
     "disconnected": "Disconnected",
     "enableLabel": "Enable real-time updates",
-    "enabledButBroken": "Real-time updates are enabled but not working: {{error}}",
-    "enabledButBrokenSse": "Real-time updates (SSE) are enabled but not working: {{error}}",
+    "enabledButBroken": "Real-time updates are enabled but not working: {error}",
+    "enabledButBrokenSse": "Real-time updates (SSE) are enabled but not working: {error}",
     "enabledButDisconnected": "Real-time updates are enabled but not currently connected.",
     "enabledButDisconnectedSse": "Real-time updates (SSE) are enabled but not currently connected.",
     "joinCircle": "Join a circle to enable real-time updates",
@@ -109,9 +109,9 @@
     "switchOff": "Off",
     "switchOn": "On",
     "title": "Real-time Updates",
-    "tooltip": "Real-time updates (SSE): {{status}}",
-    "tooltipJoinCircle": "Real-time updates (SSE): {{status}} - {{hint}}",
-    "tooltipWithError": "Real-time updates (SSE): {{status}} - {{error}}",
+    "tooltip": "Real-time updates (SSE): {status}",
+    "tooltipJoinCircle": "Real-time updates (SSE): {status} - {hint}",
+    "tooltipWithError": "Real-time updates (SSE): {status} - {error}",
     "workingChores": "Real-time updates (SSE) are working. You'll see live changes when you or other circle members complete, skip, or modify chores.",
     "workingTasks": "Real-time updates are working. You'll see live changes when you or other circle members complete, skip, or modify tasks."
   },
@@ -159,7 +159,7 @@
     "subscription": {
       "free": "Free",
       "plus": "Plus",
-      "plusExpiringOn": "Plus (expires {{date}})"
+      "plusExpiringOn": "Plus (expires {date})"
     },
     "switchToDark": "Switch to dark",
     "switchToLight": "Switch to light",

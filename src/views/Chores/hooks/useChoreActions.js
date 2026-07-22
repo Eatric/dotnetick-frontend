@@ -8,16 +8,17 @@ import {
   useStartChore,
 } from '../../../queries/TimeQueries'
 import {
-    ApproveChore,
-    DeleteChore,
-    MarkChoreComplete,
-    NudgeChore,
-    RejectChore,
-    SkipChore,
-    UndoChoreAction,
-    UpdateChoreAssignee,
-    UpdateDueDate,
+  ApproveChore,
+  DeleteChore,
+  MarkChoreComplete,
+  NudgeChore,
+  RejectChore,
+  SkipChore,
+  UndoChoreAction,
+  UpdateChoreAssignee,
+  UpdateDueDate,
 } from '../../../utils/Fetcher'
+import { hasIncompleteSubtasks } from '../subtaskModel'
 
 export const useChoreActions = ({
   chores,
@@ -128,7 +129,8 @@ export const useChoreActions = ({
         archive: {
           type: 'success',
           title: 'Task Archived',
-          message: 'The task has been archived and hidden from the active list.',
+          message:
+            'The task has been archived and hidden from the active list.',
         },
         started: {
           type: 'success',
@@ -154,24 +156,56 @@ export const useChoreActions = ({
         notifyFn({ title: notification.title, message: notification.message })
       }
     },
-    [chores, filteredChores, setChores, setFilteredChores, queryClient, showSuccess, showError, showWarning, showUndo, refetchChores],
+    [
+      chores,
+      filteredChores,
+      setChores,
+      setFilteredChores,
+      queryClient,
+      showSuccess,
+      showError,
+      showWarning,
+      showUndo,
+      refetchChores,
+    ],
   )
 
   const handleChoreAction = useCallback(
     async (action, chore, extraData = {}) => {
+      if (
+        ['complete', 'completeWithNote', 'completeWithPastDate'].includes(
+          action,
+        ) &&
+        hasIncompleteSubtasks(chore)
+      ) {
+        showWarning({
+          title: t('subtasks.parentIncompleteTitle'),
+          message: t('subtasks.parentIncompleteMessage'),
+        })
+        return false
+      }
+
       switch (action) {
         case 'complete':
           try {
             const response = await MarkChoreComplete(
               chore.id,
-              impersonatedUser ? { completedBy: impersonatedUser.userId } : null,
+              impersonatedUser
+                ? { completedBy: impersonatedUser.userId }
+                : null,
               null,
               null,
             )
             if (response.ok) {
               const data = await response.json()
               updateChoreInState(data.res, 'completed')
+              return true
             }
+            showWarning({
+              title: t('subtasks.parentIncompleteTitle'),
+              message: t('subtasks.parentIncompleteMessage'),
+            })
+            return false
           } catch (error) {
             if (error?.queued) {
               showError({
@@ -184,40 +218,38 @@ export const useChoreActions = ({
                 message: error,
               })
             }
+            return false
           }
-          break
 
         case 'start':
-          startChore.mutate(chore.id, {
-            onSuccess: async res => {
-              const data = await res.json()
-              const newChore = { ...chore, status: data.res.status }
-              updateChoreInState(newChore, 'started')
-            },
-            onError: error => {
-              showError({
-                title: 'Failed to start',
-                message: error.message || 'Unable to start chore',
-              })
-            },
-          })
-          break
+          try {
+            const res = await startChore.mutateAsync(chore.id)
+            const data = await res.json()
+            const newChore = { ...chore, status: data.res.status }
+            updateChoreInState(newChore, 'started')
+            return true
+          } catch (error) {
+            showError({
+              title: t('notifications.startFailedTitle'),
+              message: error.message || t('notifications.startFailedMessage'),
+            })
+            return false
+          }
 
         case 'pause':
-          pauseChore.mutate(chore.id, {
-            onSuccess: async res => {
-              const data = await res.json()
-              const newChore = { ...chore, status: data.res.status }
-              updateChoreInState(newChore, 'paused')
-            },
-            onError: error => {
-              showError({
-                title: 'Failed to pause',
-                message: error.message || 'Unable to pause chore',
-              })
-            },
-          })
-          break
+          try {
+            const res = await pauseChore.mutateAsync(chore.id)
+            const data = await res.json()
+            const newChore = { ...chore, status: data.res.status }
+            updateChoreInState(newChore, 'paused')
+            return true
+          } catch (error) {
+            showError({
+              title: t('notifications.pauseFailedTitle'),
+              message: error.message || t('notifications.pauseFailedMessage'),
+            })
+            return false
+          }
 
         case 'reset':
           setConfirmModelConfig({
@@ -336,8 +368,7 @@ export const useChoreActions = ({
                 },
               })
             })
-          } catch (error) {
-          }
+          } catch (error) {}
           break
 
         case 'skip':
@@ -518,6 +549,16 @@ export const useChoreActions = ({
   const handleBulkComplete = useCallback(async () => {
     const selectedData = getSelectedChoresData()
     if (selectedData.length === 0) return
+    const blockedTasks = selectedData.filter(hasIncompleteSubtasks)
+    if (blockedTasks.length > 0) {
+      showWarning({
+        title: t('subtasks.parentIncompleteTitle'),
+        message: t('subtasks.bulkIncompleteMessage', {
+          count: blockedTasks.length,
+        }),
+      })
+      return
+    }
 
     setConfirmModelConfig({
       isOpen: true,
@@ -533,7 +574,7 @@ export const useChoreActions = ({
 
             for (const chore of selectedData) {
               try {
-                await MarkChoreComplete(
+                const response = await MarkChoreComplete(
                   chore.id,
                   impersonatedUser
                     ? { completedBy: impersonatedUser.userId }
@@ -541,6 +582,7 @@ export const useChoreActions = ({
                   null,
                   null,
                 )
+                if (!response.ok) throw new Error(await response.text())
                 completedTasks.push(chore)
               } catch (error) {
                 failedTasks.push(chore)
@@ -573,7 +615,17 @@ export const useChoreActions = ({
         setConfirmModelConfig({})
       },
     })
-  }, [getSelectedChoresData, impersonatedUser, showSuccess, showError, refetchChores, clearSelection, setConfirmModelConfig])
+  }, [
+    getSelectedChoresData,
+    impersonatedUser,
+    showSuccess,
+    showError,
+    showWarning,
+    refetchChores,
+    clearSelection,
+    setConfirmModelConfig,
+    t,
+  ])
 
   const handleBulkArchive = useCallback(async () => {
     const selectedData = getSelectedChoresData()
@@ -608,8 +660,7 @@ export const useChoreActions = ({
                     },
                   })
                 })
-              } catch (error) {
-              }
+              } catch (error) {}
             }
             if (archivedTasks.length > 0) {
               showSuccess({
@@ -635,7 +686,17 @@ export const useChoreActions = ({
         setConfirmModelConfig({})
       },
     })
-  }, [getSelectedChoresData, archiveChore, setChores, setFilteredChores, showSuccess, showError, refetchChores, clearSelection, setConfirmModelConfig])
+  }, [
+    getSelectedChoresData,
+    archiveChore,
+    setChores,
+    setFilteredChores,
+    showSuccess,
+    showError,
+    refetchChores,
+    clearSelection,
+    setConfirmModelConfig,
+  ])
 
   const handleBulkDelete = useCallback(async () => {
     const selectedData = getSelectedChoresData()
@@ -695,7 +756,18 @@ export const useChoreActions = ({
         setConfirmModelConfig({})
       },
     })
-  }, [getSelectedChoresData, chores, filteredChores, setChores, setFilteredChores, showSuccess, showError, refetchChores, clearSelection, setConfirmModelConfig])
+  }, [
+    getSelectedChoresData,
+    chores,
+    filteredChores,
+    setChores,
+    setFilteredChores,
+    showSuccess,
+    showError,
+    refetchChores,
+    clearSelection,
+    setConfirmModelConfig,
+  ])
 
   const handleBulkSkip = useCallback(async () => {
     const selectedData = getSelectedChoresData()
@@ -765,7 +837,15 @@ export const useChoreActions = ({
         setConfirmModelConfig({})
       },
     })
-  }, [getSelectedChoresData, showSuccess, showError, showUndo, refetchChores, clearSelection, setConfirmModelConfig])
+  }, [
+    getSelectedChoresData,
+    showSuccess,
+    showError,
+    showUndo,
+    refetchChores,
+    clearSelection,
+    setConfirmModelConfig,
+  ])
 
   return {
     handleChoreAction,

@@ -17,9 +17,13 @@ import {
   ThumbDown,
 } from '@mui/icons-material'
 import { Box, Typography } from '@mui/joy'
+import { Fragment } from 'react'
 import { useNavigate } from 'react-router-dom'
+import useAppTranslation from '../../i18n/useAppTranslation'
 import ChoreCard from './ChoreCard'
 import CompactChoreCard from './CompactChoreCard'
+import SubtaskCard from './SubtaskCard'
+import { flattenSubtasks } from './subtaskModel'
 
 const ChoreListView = ({
   chores,
@@ -35,7 +39,10 @@ const ChoreListView = ({
   isOfficialInstance,
   toggleMultiSelectMode,
   showActions = true,
+  onSubtaskToggle,
+  showSubtasks = false,
 }) => {
+  const { t } = useAppTranslation('chores')
   const navigate = useNavigate()
   const renderChoreCard = (chore, key) => {
     const CardComponent = viewMode === 'compact' ? CompactChoreCard : ChoreCard
@@ -96,7 +103,7 @@ const ChoreListView = ({
                 >
                   <ThumbDown sx={{ fontSize: 20 }} />
                   <Typography level='body-xs' sx={{ mt: 0.5 }}>
-                    Reject
+                    {t('actions.reject')}
                   </Typography>
                 </Box>
               </SwipeAction>
@@ -117,7 +124,7 @@ const ChoreListView = ({
                 >
                   <HourglassEmpty sx={{ fontSize: 20 }} />
                   <Typography level='body-xs' sx={{ mt: 0.5 }}>
-                    Pending
+                    {t('actions.pending')}
                   </Typography>
                 </Box>
               </SwipeAction>
@@ -150,7 +157,9 @@ const ChoreListView = ({
                   <Check sx={{ fontSize: 20 }} />
                 )}
                 <Typography level='body-xs' sx={{ mt: 0.5 }}>
-                  {chore.status !== 1 ? 'Start' : 'Complete'}
+                  {chore.status !== 1
+                    ? t('actions.start')
+                    : t('actions.complete')}
                 </Typography>
               </Box>
             </SwipeAction>
@@ -173,7 +182,7 @@ const ChoreListView = ({
             >
               <Schedule sx={{ fontSize: 20 }} />
               <Typography level='body-xs' sx={{ mt: 0.5 }}>
-                Schedule
+                {t('actions.schedule')}
               </Typography>
             </Box>
           </SwipeAction>
@@ -193,7 +202,7 @@ const ChoreListView = ({
             >
               <Edit sx={{ fontSize: 20 }} />
               <Typography level='body-xs' sx={{ mt: 0.5 }}>
-                Edit
+                {t('actions.edit')}
               </Typography>
             </Box>
           </SwipeAction>
@@ -214,7 +223,7 @@ const ChoreListView = ({
               >
                 <Notifications sx={{ fontSize: 20 }} />
                 <Typography level='body-xs' sx={{ mt: 0.5 }}>
-                  Nudge
+                  {t('actions.nudge')}
                 </Typography>
               </Box>
             </SwipeAction>
@@ -235,7 +244,7 @@ const ChoreListView = ({
             >
               <Delete sx={{ fontSize: 20 }} />
               <Typography level='body-xs' sx={{ mt: 0.5 }}>
-                Delete
+                {t('actions.delete')}
               </Typography>
             </Box>
           </SwipeAction>
@@ -248,19 +257,30 @@ const ChoreListView = ({
     return (
       <SwipeableList type={ListType.IOS} fullSwipe={false}>
         {chores.map(chore => (
-          <SwipeableListItem
-            key={chore.id}
-            trailingActions={getTrailingActions(chore)}
-            onClick={() => {
-              if (isMultiSelectMode) {
-                toggleChoreSelection(chore.id)
-              } else {
-                navigate(`/chores/${chore.id}`)
-              }
-            }}
-          >
-            {renderChoreCard(chore)}
-          </SwipeableListItem>
+          <Fragment key={chore.id}>
+            <SwipeableListItem
+              trailingActions={getTrailingActions(chore)}
+              onClick={() => {
+                if (isMultiSelectMode) {
+                  toggleChoreSelection(chore.id)
+                } else {
+                  navigate(`/chores/${chore.id}`)
+                }
+              }}
+            >
+              {renderChoreCard(chore)}
+            </SwipeableListItem>
+            {showSubtasks &&
+              flattenSubtasks(chore.subTasks).map(subtask => (
+                <SwipeableListItem key={`subtask-${subtask.id}`}>
+                  <SubtaskCard
+                    chore={chore}
+                    onToggle={onSubtaskToggle}
+                    subtask={subtask}
+                  />
+                </SwipeableListItem>
+              ))}
+          </Fragment>
         ))}
       </SwipeableList>
     )

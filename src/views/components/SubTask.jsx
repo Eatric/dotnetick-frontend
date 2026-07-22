@@ -33,8 +33,11 @@ import {
 } from '@mui/joy'
 import { useState } from 'react'
 import { useImpersonateUser } from '../../contexts/ImpersonateUserContext'
+import useAppTranslation from '../../i18n/useAppTranslation'
 import { useUserProfile } from '../../queries/UserQueries'
+import { useNotification } from '../../service/NotificationProvider'
 import { CompleteSubTask } from '../../utils/Fetcher'
+import { hasIncompleteChildren } from '../Chores/subtaskModel'
 
 function SortableItem({
   task,
@@ -47,6 +50,8 @@ function SortableItem({
   level = 0,
   editMode,
   performers = [],
+  t,
+  locale,
 }) {
   const { attributes, listeners, setNodeRef, transform, transition } =
     useSortable({
@@ -210,7 +215,7 @@ function SortableItem({
                   fontSize: 'sm',
                 }}
               >
-                {new Date(task.completedAt).toLocaleString()}
+                {new Date(task.completedAt).toLocaleString(locale)}
                 {performers.find(p => p.userId === task.completedBy) ? (
                   <Chip>
                     {
@@ -232,7 +237,7 @@ function SortableItem({
                 color='primary'
                 size='sm'
                 onClick={handleAddSubtaskClick}
-                title='Add subtask'
+                title={t('subtasks.addNested')}
               >
                 <PlaylistAdd />
               </IconButton>
@@ -263,7 +268,7 @@ function SortableItem({
         >
           <Box sx={{ display: 'flex', width: '100%', gap: 1 }}>
             <Input
-              placeholder='Add new subtask...'
+              placeholder={t('subtasks.addNested')}
               value={newSubtask}
               onChange={e => setNewSubtask(e.target.value)}
               onKeyPress={handleKeyPress}
@@ -295,6 +300,8 @@ function SortableItem({
                 level={level + 1}
                 editMode={editMode}
                 performers={performers}
+                t={t}
+                locale={locale}
               />
             ))}
         </Box>
@@ -312,6 +319,8 @@ const SubTasks = ({
   shouldFocus = false,
 }) => {
   const [newTask, setNewTask] = useState('')
+  const { t, locale } = useAppTranslation('chores')
+  const { showError, showWarning } = useNotification()
   const { data: userProfile } = useUserProfile()
   const { impersonatedUser } = useImpersonateUser()
 
@@ -328,8 +337,16 @@ const SubTasks = ({
     }),
   )
 
-  const handleToggle = taskId => {
+  const handleToggle = async taskId => {
     const updatedTask = tasks.find(task => task.id === taskId)
+    if (!updatedTask.completedAt && hasIncompleteChildren(updatedTask, tasks)) {
+      showWarning({
+        title: t('subtasks.incompleteChildrenTitle'),
+        message: t('subtasks.incompleteChildrenMessage'),
+      })
+      return
+    }
+
     const newCompletedAt = updatedTask.completedAt
       ? null
       : new Date().toISOString()
@@ -345,32 +362,22 @@ const SubTasks = ({
         : task,
     )
 
-    // If completing a task, also complete all child tasks
-    if (newCompletedAt) {
-      const completeChildren = parentId => {
-        const children = updatedTasks.filter(t => t.parentId === parentId)
-        children.forEach(child => {
-          const index = updatedTasks.findIndex(t => t.id === child.id)
-          if (index !== -1) {
-            updatedTasks[index] = {
-              ...updatedTasks[index],
-              completedAt: newCompletedAt,
-            }
-            completeChildren(child.id) // Recursively complete grandchildren
-          }
-        })
-      }
-      completeChildren(taskId)
-    }
-
-    CompleteSubTask(taskId, Number(choreId), newCompletedAt).then(res => {
-      if (res.status !== 200) {
-        console.log('Error updating task')
-        return
-      }
-    })
-
     setTasks(updatedTasks)
+
+    try {
+      const response = await CompleteSubTask(
+        taskId,
+        Number(choreId),
+        newCompletedAt,
+      )
+      if (!response.ok) throw new Error(await response.text())
+    } catch (error) {
+      setTasks(tasks)
+      showError({
+        title: t('subtasks.updateFailedTitle'),
+        message: t('subtasks.updateFailedMessage'),
+      })
+    }
   }
 
   const handleDelete = taskId => {
@@ -499,13 +506,15 @@ const SubTasks = ({
                   setTasks={setTasks}
                   editMode={editMode}
                   performers={performers}
+                  t={t}
+                  locale={locale}
                 />
               ))}
             {editMode && (
               <ListItem sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                 <Input
                   autoFocus={shouldFocus}
-                  placeholder='Add new task...'
+                  placeholder={t('subtasks.add')}
                   value={newTask}
                   onChange={e => setNewTask(e.target.value)}
                   onKeyPress={handleKeyPress}

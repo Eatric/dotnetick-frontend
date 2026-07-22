@@ -4,6 +4,7 @@ import {
   PointerSensor,
   TouchSensor,
   closestCorners,
+  pointerWithin,
   useDraggable,
   useDroppable,
   useSensor,
@@ -11,11 +12,14 @@ import {
 } from '@dnd-kit/core'
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { CheckCircle, Lock } from '@mui/icons-material'
-import { Box, Chip, Sheet, Typography } from '@mui/joy'
+import { CheckCircle, DragIndicator, Lock } from '@mui/icons-material'
+import { Box, Chip, IconButton, Sheet, Typography } from '@mui/joy'
 import PropTypes from 'prop-types'
+import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import useAppTranslation from '../../i18n/useAppTranslation'
 import CompactChoreCard from './CompactChoreCard'
+import SubtaskCard from './SubtaskCard'
 import {
   COMPLETE_DROP_ID,
   KANBAN_COLUMN_IDS,
@@ -23,7 +27,9 @@ import {
   getKanbanAction,
   getKanbanColumnId,
   groupChoresByStatus,
+  parseKanbanColumnId,
 } from './kanbanModel'
+import { flattenSubtasks } from './subtaskModel'
 
 const COLUMN_TRANSLATION_KEYS = {
   [KANBAN_STATUS.planned]: 'kanban.planned',
@@ -32,7 +38,12 @@ const COLUMN_TRANSLATION_KEYS = {
   [KANBAN_STATUS.pendingApproval]: 'kanban.pendingApproval',
 }
 
-const DraggableChore = ({ chore, children }) => {
+const kanbanCollisionDetection = args => {
+  const pointerCollisions = pointerWithin(args)
+  return pointerCollisions.length > 0 ? pointerCollisions : closestCorners(args)
+}
+
+const DraggableChore = ({ chore, children, dragLabel, onOpen }) => {
   const disabled = chore.status === KANBAN_STATUS.pendingApproval
   const { attributes, listeners, setNodeRef, transform, isDragging } =
     useDraggable({
@@ -44,18 +55,33 @@ const DraggableChore = ({ chore, children }) => {
   return (
     <Box
       ref={setNodeRef}
-      {...attributes}
-      {...listeners}
       sx={{
-        cursor: disabled ? 'default' : 'grab',
+        alignItems: 'stretch',
+        display: 'flex',
+        gap: 0.5,
         opacity: isDragging ? 0.45 : 1,
-        touchAction: 'pan-y',
         transform: CSS.Translate.toString(transform),
         transition: isDragging ? undefined : 'transform 120ms ease',
-        '&:active': { cursor: disabled ? 'default' : 'grabbing' },
       }}
     >
-      {children}
+      {!disabled && (
+        <IconButton
+          {...attributes}
+          {...listeners}
+          aria-label={dragLabel}
+          color='neutral'
+          size='sm'
+          sx={{ cursor: 'grab', touchAction: 'none', width: 28 }}
+        >
+          <DragIndicator />
+        </IconButton>
+      )}
+      <Box
+        onClick={() => onOpen(chore.id)}
+        sx={{ cursor: 'pointer', flex: 1, minWidth: 0 }}
+      >
+        {children}
+      </Box>
     </Box>
   )
 }
@@ -63,12 +89,15 @@ const DraggableChore = ({ chore, children }) => {
 DraggableChore.propTypes = {
   chore: PropTypes.object.isRequired,
   children: PropTypes.node.isRequired,
+  dragLabel: PropTypes.string.isRequired,
+  onOpen: PropTypes.func.isRequired,
 }
 
 const KanbanColumn = ({ chores, status, title, children }) => {
   const readOnly = status === KANBAN_STATUS.pendingApproval
   const { isOver, setNodeRef } = useDroppable({
     id: getKanbanColumnId(status),
+    data: { status },
     disabled: readOnly,
   })
 
@@ -81,7 +110,7 @@ const KanbanColumn = ({ chores, status, title, children }) => {
         borderColor: isOver ? 'primary.outlinedBorder' : 'divider',
         borderRadius: 6,
         display: 'flex',
-        flex: '0 0 300px',
+        flex: { xs: '0 0 280px', md: '1 1 0' },
         flexDirection: 'column',
         maxHeight: 'calc(100vh - 240px)',
         minHeight: 220,
@@ -165,9 +194,17 @@ const KanbanView = ({
   membersData,
   handleChoreAction,
   handleLabelFiltering,
+  onSubtaskToggle,
+  showSubtasks,
 }) => {
   const { t } = useAppTranslation('chores')
-  const groups = groupChoresByStatus(chores)
+  const navigate = useNavigate()
+  const [optimisticStatuses, setOptimisticStatuses] = useState({})
+  const displayedChores = chores.map(chore => ({
+    ...chore,
+    status: optimisticStatuses[chore.id] ?? chore.status,
+  }))
+  const groups = groupChoresByStatus(displayedChores)
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
     useSensor(TouchSensor, {
@@ -178,27 +215,59 @@ const KanbanView = ({
     }),
   )
 
-  const handleDragEnd = ({ active, over }) => {
+  useEffect(() => {
+    setOptimisticStatuses(current => {
+      const next = { ...current }
+      let changed = false
+      for (const chore of chores) {
+        if (next[chore.id] === chore.status) {
+          delete next[chore.id]
+          changed = true
+        }
+      }
+      return changed ? next : current
+    })
+  }, [chores])
+
+  const handleDragEnd = async ({ active, over }) => {
     const chore = active.data.current?.chore
     if (!chore || !over) return
 
     const action = getKanbanAction(chore.status, String(over.id))
-    if (action) handleChoreAction(action, chore)
+    if (!action) return
+
+    const targetStatus = parseKanbanColumnId(String(over.id))
+    if (targetStatus !== null && action !== 'reset') {
+      setOptimisticStatuses(current => ({
+        ...current,
+        [chore.id]: targetStatus,
+      }))
+    }
+
+    const succeeded = await handleChoreAction(action, chore)
+    if (succeeded === false) {
+      setOptimisticStatuses(current => {
+        const next = { ...current }
+        delete next[chore.id]
+        return next
+      })
+    }
   }
 
   return (
     <DndContext
-      collisionDetection={closestCorners}
+      collisionDetection={kanbanCollisionDetection}
       onDragEnd={handleDragEnd}
       sensors={sensors}
     >
       <Box
         aria-label={t('kanban.switchTo')}
         sx={{
-          display: 'flex',
+          display: { xs: 'flex', md: 'grid' },
           gap: 1.5,
+          gridTemplateColumns: { md: 'repeat(4, minmax(0, 1fr))' },
           maxWidth: '100%',
-          overflowX: 'auto',
+          overflowX: { xs: 'auto', md: 'visible' },
           pb: 1,
           scrollSnapType: { xs: 'x proximity', md: 'none' },
           '& > *': { scrollSnapAlign: 'start' },
@@ -217,15 +286,33 @@ const KanbanView = ({
               </Typography>
             ) : (
               groups[status].map(chore => (
-                <DraggableChore chore={chore} key={chore.id}>
-                  <CompactChoreCard
+                <Box
+                  key={chore.id}
+                  sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}
+                >
+                  <DraggableChore
                     chore={chore}
-                    onAction={handleChoreAction}
-                    onChipClick={handleLabelFiltering}
-                    performers={membersData?.res || []}
-                    sx={{ border: '1px solid', borderColor: 'divider' }}
-                  />
-                </DraggableChore>
+                    dragLabel={t('kanban.dragHandle', { name: chore.name })}
+                    onOpen={id => navigate(`/chores/${id}`)}
+                  >
+                    <CompactChoreCard
+                      chore={chore}
+                      onAction={handleChoreAction}
+                      onChipClick={handleLabelFiltering}
+                      performers={membersData?.res || []}
+                      sx={{ border: '1px solid', borderColor: 'divider' }}
+                    />
+                  </DraggableChore>
+                  {showSubtasks &&
+                    flattenSubtasks(chore.subTasks).map(subtask => (
+                      <SubtaskCard
+                        chore={chore}
+                        key={subtask.id}
+                        onToggle={onSubtaskToggle}
+                        subtask={subtask}
+                      />
+                    ))}
+                </Box>
               ))
             )}
           </KanbanColumn>
@@ -241,6 +328,8 @@ KanbanView.propTypes = {
   membersData: PropTypes.object,
   handleChoreAction: PropTypes.func.isRequired,
   handleLabelFiltering: PropTypes.func.isRequired,
+  onSubtaskToggle: PropTypes.func.isRequired,
+  showSubtasks: PropTypes.bool.isRequired,
 }
 
 export default KanbanView

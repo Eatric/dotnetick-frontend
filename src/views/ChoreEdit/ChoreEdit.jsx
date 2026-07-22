@@ -27,6 +27,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import DurationInput from '../../components/common/DurationInput'
 import KeyboardShortcutHint from '../../components/common/KeyboardShortcutHint'
 import NotificationTemplate from '../../components/NotificationTemplate.jsx'
+import useAppTranslation from '../../i18n/useAppTranslation'
 import {
   useArchiveChore,
   useChore,
@@ -67,6 +68,7 @@ const REPEAT_ON_TYPE = ['interval', 'days_of_the_week', 'day_of_the_month']
 const NO_DUE_DATE_REQUIRED_TYPE = ['no_repeat', 'once']
 const NO_DUE_DATE_ALLOWED_TYPE = ['trigger']
 const ChoreEdit = () => {
+  const { t } = useAppTranslation('chores')
   const { data: userProfile, isLoading: isUserProfileLoading } =
     useUserProfile()
 
@@ -157,7 +159,7 @@ const ChoreEdit = () => {
     const errors = {}
 
     if (name.trim() === '') {
-      errors.name = 'Name is required'
+      errors.name = t('edit.nameRequired')
     }
     if (assignStrategy !== 'no_assignee') {
       if (assignees.length === 0) {
@@ -221,7 +223,7 @@ const ChoreEdit = () => {
         <ListItem key={key}>{errors[key]}</ListItem>
       ))
       showError({
-        title: 'Please resolve the following errors:',
+        title: t('notifications.errorsTitle'),
         message: <List>{errorList}</List>,
       })
       return false
@@ -362,16 +364,16 @@ const ChoreEdit = () => {
     SaveFunction(chore)
       .then(() => {
         showSuccess({
-          title: 'Chore Saved',
-          message: 'Your task has been saved successfully!',
+          title: t('notifications.saveSuccessTitle'),
+          message: t('notifications.saveSuccessMessage'),
         })
         Navigate('/chores')
       })
       .catch(error => {
         console.error('Failed to save chore:', error)
         showError({
-          title: 'Save Failed',
-          message: 'Failed to save chore, please try again.',
+          title: t('notifications.saveFailedTitle'),
+          message: t('notifications.saveFailedMessage'),
         })
       })
   }
@@ -602,10 +604,10 @@ const ChoreEdit = () => {
   const handleDelete = () => {
     setConfirmModelConfig({
       isOpen: true,
-      title: 'Delete Chore',
-      confirmText: 'Delete',
-      cancelText: 'Cancel',
-      message: 'Are you sure you want to delete this chore?',
+      title: t('notifications.deleteTitle'),
+      confirmText: t('edit.delete'),
+      cancelText: t('edit.cancel'),
+      message: t('notifications.deleteConfirm'),
       onClose: isConfirmed => {
         if (isConfirmed === true) {
           deleteChores.mutate([choreId], {
@@ -614,7 +616,7 @@ const ChoreEdit = () => {
             },
             onError: error => {
               showError({
-                title: 'Delete Failed',
+                title: t('notifications.deleteFailedTitle'),
                 message: `Failed to delete chore: ${error.message}`,
               })
             },
@@ -647,10 +649,8 @@ const ChoreEdit = () => {
 
         <Box mb={3}>
           <FormControl error={errors.name}>
-            <Typography level='h4'>Name</Typography>
-            <Typography level='body-md'>
-              What is the name of this task?
-            </Typography>
+            <Typography level='h4'>{t('edit.nameTitle')}</Typography>
+            <Typography level='body-md'>{t('edit.nameHelp')}</Typography>
             <Input value={name} onChange={e => setName(e.target.value)} />
             <FormHelperText error>{errors.name}</FormHelperText>
           </FormControl>
@@ -658,8 +658,8 @@ const ChoreEdit = () => {
 
         <Box mb={3}>
           <FormControl error={errors.description}>
-            <Typography level='h4'>Description</Typography>
-            <Typography level='body-md'>What is this task about?</Typography>
+            <Typography level='h4'>{t('edit.descriptionTitle')}</Typography>
+            <Typography level='body-md'>{t('edit.descriptionHelp')}</Typography>
             <RichTextEditor
               value={description}
               onChange={setDescription}
@@ -671,8 +671,8 @@ const ChoreEdit = () => {
         </Box>
 
         <Box mb={3}>
-          <Typography level='h4'>Priority</Typography>
-          <Typography level='body-md'>How important is this task?</Typography>
+          <Typography level='h4'>{t('edit.priorityTitle')}</Typography>
+          <Typography level='body-md'>{t('edit.priorityHelp')}</Typography>
 
           {/* Priority Chip Selection */}
           <Box
@@ -718,7 +718,7 @@ const ChoreEdit = () => {
                 minHeight: 34,
               }}
             >
-              No Priority
+              {t('edit.noPriority')}
             </Chip>
           </Box>
         </Box>
@@ -726,10 +726,8 @@ const ChoreEdit = () => {
         {/* Project Selection - Show only if there are multiple projects */}
         {projects.length >= 1 && (
           <Box mb={3}>
-            <Typography level='h4'>Project</Typography>
-            <Typography level='body-md'>
-              Which project does this task belong to?
-            </Typography>
+            <Typography level='h4'>{t('edit.projectTitle')}</Typography>
+            <Typography level='body-md'>{t('edit.projectHelp')}</Typography>
             <Select
               value={projectId}
               onChange={(event, newValue) => setProjectId(newValue)}
@@ -763,7 +761,7 @@ const ChoreEdit = () => {
                       )
                     })()}
                   </Avatar>
-                  Default Project
+                  {t('edit.defaultProject')}
                 </Box>
               </Option>
               {projects.map(project => (
@@ -804,10 +802,8 @@ const ChoreEdit = () => {
         )}
 
         <Box mb={3}>
-          <Typography level='h4'>Labels</Typography>
-          <Typography level='body-md'>
-            Things to remember about this task or to tag it
-          </Typography>
+          <Typography level='h4'>{t('edit.labelsTitle')}</Typography>
+          <Typography level='body-md'>{t('edit.labelsHelp')}</Typography>
           <Select
             multiple
             onChange={(event, newValue) => {
@@ -867,13 +863,14 @@ const ChoreEdit = () => {
               }}
             >
               <Add />
-              Add New Label
+              {t('edit.addLabel')}
             </MenuItem>
           </Select>
         </Box>
 
         <Box>
-          <Typography level='h4'>Sub Tasks</Typography>
+          <Typography level='h4'>{t('edit.subtasksTitle')}</Typography>
+          <Typography level='body-md'>{t('edit.subtasksHelp')}</Typography>
           {/* <FormControl sx={{ mt: 1 }}>
             <Checkbox
               onChange={e => {
@@ -909,8 +906,10 @@ const ChoreEdit = () => {
       {/* Section 2: Assignment & Responsibility */}
       <Box mb={4}>
         <Box mb={3}>
-          <Typography level='h4'>Assignees</Typography>
-          <Typography level='body-md'>Who can do this task?</Typography>
+          <Typography level='h4'>{t('edit.assigneesTitle')}</Typography>
+          <Typography level='body-md'>
+            {t('edit.assigneesDescription')}
+          </Typography>
           <Card>
             <List
               orientation='horizontal'
@@ -932,7 +931,7 @@ const ChoreEdit = () => {
                   overlay
                   disableIcon
                   variant='soft'
-                  label='Anyone'
+                  label={t('edit.public')}
                 />
               </ListItem>
 
@@ -988,7 +987,7 @@ const ChoreEdit = () => {
                   setShowSaveAssigneeDefault(false)
                 }}
               >
-                Remember for Future Tasks
+                {t('edit.remember')}
               </Button>
             </Box>
           )}
@@ -997,15 +996,17 @@ const ChoreEdit = () => {
         {assignees.length > 1 && (
           <>
             <Box mb={3}>
-              <Typography level='h4'>Currently Assigned To</Typography>
+              <Typography level='h4'>
+                {t('edit.currentlyAssignedTitle')}
+              </Typography>
               <Typography level='body-md'>
-                Who is assigned the next due?
+                {t('edit.currentlyAssignedDescription')}
               </Typography>
               <Select
                 placeholder={
                   assignees.length === 0
-                    ? 'No Assignees yet can perform this task'
-                    : 'Select an assignee for this task'
+                    ? t('edit.noAssignees')
+                    : t('edit.selectAssignee')
                 }
                 disabled={assignees.length === 0}
                 value={assignedTo > -1 ? assignedTo : null}
@@ -1027,9 +1028,11 @@ const ChoreEdit = () => {
             </Box>
 
             <Box>
-              <Typography level='h4'>Assignment Strategy</Typography>
+              <Typography level='h4'>
+                {t('edit.assignmentStrategyTitle')}
+              </Typography>
               <Typography level='body-md'>
-                How to pick the next assignee for the following task?
+                {t('edit.assignmentStrategyDescription')}
               </Typography>
               <Card>
                 <List
@@ -1048,10 +1051,7 @@ const ChoreEdit = () => {
                         overlay
                         disableIcon
                         variant='soft'
-                        label={item
-                          .split('_')
-                          .map(x => x.charAt(0).toUpperCase() + x.slice(1))
-                          .join(' ')}
+                        label={t(`edit.strategies.${item}`)}
                       />
                     </ListItem>
                   ))}
@@ -1091,11 +1091,13 @@ const ChoreEdit = () => {
 
         <Box mt={3} mb={3}>
           <Typography level='h4'>
-            {REPEAT_ON_TYPE.includes(frequencyType) ? 'Start Date' : 'Due Date'}
+            {REPEAT_ON_TYPE.includes(frequencyType)
+              ? t('edit.startDate')
+              : t('edit.dueDate')}
           </Typography>
           {frequencyType === 'trigger' && !dueDate && (
             <Typography level='body-sm'>
-              Due Date will be set when the trigger of the thing is met
+              {t('edit.dueDateWhenTriggered')}
             </Typography>
           )}
 
@@ -1121,10 +1123,10 @@ const ChoreEdit = () => {
                 defaultChecked={dueDate !== null}
                 checked={dueDate !== null}
                 overlay
-                label='Give this task a due date'
+                label={t('edit.giveDueDate')}
               />
               <FormHelperText>
-                Task needs to be completed by a specific time
+                {t('edit.dueDateSpecificDescription')}
               </FormHelperText>
             </FormControl>
           )}
@@ -1133,8 +1135,8 @@ const ChoreEdit = () => {
               <FormControl error={Boolean(errors.dueDate)} sx={{ mt: 2 }}>
                 <Typography level='body-md'>
                   {REPEAT_ON_TYPE.includes(frequencyType)
-                    ? 'When does this task start?'
-                    : 'When is the next first time this task is due?'}
+                    ? t('edit.startHelp')
+                    : t('edit.nextDueHelp')}
                 </Typography>
                 <Input
                   type='date'
@@ -1150,19 +1152,17 @@ const ChoreEdit = () => {
                   checked={useCustomTime}
                   onChange={e => handleUseCustomTimeChange(e.target.checked)}
                   overlay
-                  label='Set a specific time'
+                  label={t('edit.setSpecificTime')}
                 />
                 <FormHelperText>
-                  {useCustomTime
-                    ? 'Task will be due at the specified time'
-                    : 'Task will be due at the end of the day (11:59 PM)'}
+                  {useCustomTime ? t('edit.specificTime') : t('edit.endOfDay')}
                 </FormHelperText>
               </FormControl>
 
               {useCustomTime && (
                 <Box sx={{ mt: 2, ml: 4 }}>
                   <Typography level='body-sm' mb={1}>
-                    Time:
+                    {t('edit.time')}:
                   </Typography>
                   <Input
                     type='time'
@@ -1178,9 +1178,9 @@ const ChoreEdit = () => {
 
         {dueDate && (
           <Box mb={3}>
-            <Typography level='h4'>Task Window</Typography>
+            <Typography level='h4'>{t('edit.taskWindowTitle')}</Typography>
             <Typography level='body-md'>
-              Define when this task can be completed and when it expires
+              {t('edit.taskWindowDescription')}
             </Typography>
 
             {/* Available From (Completion Window) */}
@@ -1195,10 +1195,10 @@ const ChoreEdit = () => {
                   }
                 }}
                 overlay
-                label='Set earliest completion time'
+                label={t('edit.taskWindowEarliest')}
               />
               <FormHelperText>
-                Task becomes available to complete X hours before the due date
+                {t('edit.taskWindowEarliestDescription')}
               </FormHelperText>
             </FormControl>
 
@@ -1210,7 +1210,7 @@ const ChoreEdit = () => {
                     ml: 4,
                   }}
                 >
-                  <Typography level='body-sm'>Hours:</Typography>
+                  <Typography level='body-sm'>{t('edit.hours')}:</Typography>
                   <Input
                     type='number'
                     value={completionWindow}
@@ -1221,7 +1221,7 @@ const ChoreEdit = () => {
                         max: 24 * 7,
                       },
                     }}
-                    placeholder='Hours'
+                    placeholder={t('edit.hours')}
                     onChange={e => {
                       setCompletionWindow(parseInt(e.target.value))
                     }}
@@ -1268,7 +1268,9 @@ const ChoreEdit = () => {
                   size='sm'
                   minValue={0}
                 />
-                <Typography level='body-sm'>after due date</Typography>
+                <Typography level='body-sm'>
+                  {t('edit.afterDueDate')}
+                </Typography>
               </Box>
             )}
           </Box>
@@ -1276,9 +1278,9 @@ const ChoreEdit = () => {
 
         {!['once', 'no_repeat'].includes(frequencyType) && (
           <Box>
-            <Typography level='h4'>Scheduling Preferences</Typography>
+            <Typography level='h4'>{t('edit.schedulingTitle')}</Typography>
             <Typography level='body-md'>
-              How to reschedule the next due date?
+              {t('edit.schedulingDescription')}
             </Typography>
             <RadioGroup name='tiers' sx={{ gap: 1, '& > div': { p: 1 } }}>
               <FormControl>
@@ -1286,11 +1288,10 @@ const ChoreEdit = () => {
                   overlay
                   checked={!isRolling}
                   onClick={() => setIsRolling(false)}
-                  label='Reschedule from due date'
+                  label={t('edit.rescheduleDue')}
                 />
                 <FormHelperText>
-                  the next task will be scheduled from the original due date,
-                  even if the previous task was completed late
+                  {t('edit.rescheduleDueDescription')}
                 </FormHelperText>
               </FormControl>
               <FormControl>
@@ -1301,11 +1302,10 @@ const ChoreEdit = () => {
                     setIsRolling(true)
                     setDeadlineOffset(-1)
                   }}
-                  label='Reschedule from completion date'
+                  label={t('edit.rescheduleCompletion')}
                 />
                 <FormHelperText>
-                  the next task will be scheduled from the actual completion
-                  date of the previous task
+                  {t('edit.rescheduleCompletionDescription')}
                 </FormHelperText>
               </FormControl>
             </RadioGroup>
@@ -1314,11 +1314,10 @@ const ChoreEdit = () => {
         {/* Section 3.1: Notifications */}
 
         <Box mb={3}>
-          <Typography level='h4'>Notifications</Typography>
+          <Typography level='h4'>{t('edit.notificationsTitle')}</Typography>
           {!isPlusAccount(userProfile) && (
             <Typography level='body-sm' color='warning' sx={{ mb: 1 }}>
-              Task notifications are not available in the Basic plan. Upgrade to
-              Plus to receive reminders when tasks are due or completed.
+              {t('edit.notificationBasicUnavailable')}
             </Typography>
           )}
 
@@ -1334,14 +1333,14 @@ const ChoreEdit = () => {
               checked={isNotificable}
               disabled={!isPlusAccount(userProfile)}
               overlay
-              label='Notify for this task'
+              label={t('edit.notificationLabel')}
             />
             <FormHelperText
               sx={{
                 opacity: !isPlusAccount(userProfile) ? 0.5 : 1,
               }}
             >
-              When should receive notifications for this task
+              {t('edit.notificationHelp')}
             </FormHelperText>
           </FormControl>
         </Box>
@@ -1356,7 +1355,7 @@ const ChoreEdit = () => {
           >
             <Card variant='outlined'>
               <Typography level='h4' mb={2}>
-                Notification Schedule
+                {t('edit.notificationSchedule')}
               </Typography>
               <Box sx={{ p: 0.5 }}>
                 <NotificationTemplate
@@ -1374,16 +1373,16 @@ const ChoreEdit = () => {
               </Box>
 
               <Typography level='h4' mt={3} mb={2}>
-                Who to Notify
+                {t('edit.notificationsTitle')}
               </Typography>
               <FormControl>
                 <Checkbox
                   overlay
                   disabled={true}
                   checked={true}
-                  label='All Assignees'
+                  label={t('edit.allAssignees')}
                 />
-                <FormHelperText>Notify all assignees</FormHelperText>
+                <FormHelperText>{t('edit.notifyAllAssignees')}</FormHelperText>
               </FormControl>
 
               <FormControl>
@@ -1404,9 +1403,11 @@ const ChoreEdit = () => {
                       ? notificationMetadata?.circleGroup
                       : false
                   }
-                  label='Specific Group'
+                  label={t('edit.notificationGroup')}
                 />
-                <FormHelperText>Notify a specific group</FormHelperText>
+                <FormHelperText>
+                  {t('edit.notificationGroupDescription')}
+                </FormHelperText>
               </FormControl>
 
               {notificationMetadata?.circleGroup && (
@@ -1416,11 +1417,13 @@ const ChoreEdit = () => {
                     ml: 4,
                   }}
                 >
-                  <Typography level='body-sm'>Telegram Group ID:</Typography>
+                  <Typography level='body-sm'>
+                    {t('edit.telegramGroupId')}:
+                  </Typography>
                   <Input
                     type='number'
                     value={notificationMetadata?.circleGroupID}
-                    placeholder='Telegram Group ID'
+                    placeholder={t('edit.telegramGroupId')}
                     onChange={e => {
                       setNotificationMetadata({
                         ...notificationMetadata,
@@ -1445,11 +1448,11 @@ const ChoreEdit = () => {
             pb: 1,
           }}
         >
-          Task Settings:
+          {t('edit.taskSettingsTitle')}
         </Typography>
 
         <Box mb={3}>
-          <Typography level='h4'>Points System</Typography>
+          <Typography level='h4'>{t('edit.pointsTitle')}</Typography>
           <FormControl sx={{ mt: 1 }}>
             <Checkbox
               onChange={e => {
@@ -1461,12 +1464,9 @@ const ChoreEdit = () => {
               }}
               checked={points > -1}
               overlay
-              label='Assign points for completion'
+              label={t('edit.pointsLabel')}
             />
-            <FormHelperText>
-              Assign points to this task and user will earn points when they
-              completed it
-            </FormHelperText>
+            <FormHelperText>{t('edit.pointsDescription')}</FormHelperText>
           </FormControl>
           {points != -1 && (
             <Card variant='outlined' sx={{ mt: 2 }}>
@@ -1476,7 +1476,9 @@ const ChoreEdit = () => {
                   ml: 4,
                 }}
               >
-                <Typography level='body-sm'>Points:</Typography>
+                <Typography level='body-sm'>
+                  {t('edit.pointsValue')}:
+                </Typography>
                 <Input
                   type='number'
                   value={points}
@@ -1487,7 +1489,7 @@ const ChoreEdit = () => {
                       max: 1000,
                     },
                   }}
-                  placeholder='Points'
+                  placeholder={t('edit.pointsValue')}
                   onChange={e => {
                     setPoints(parseInt(e.target.value))
                   }}
@@ -1498,7 +1500,7 @@ const ChoreEdit = () => {
         </Box>
 
         <Box mb={3}>
-          <Typography level='h4'>Approval Requirement</Typography>
+          <Typography level='h4'>{t('edit.approvalTitle')}</Typography>
           <FormControl sx={{ mt: 1 }}>
             <Checkbox
               onChange={e => {
@@ -1506,18 +1508,17 @@ const ChoreEdit = () => {
               }}
               checked={requireApproval}
               overlay
-              label='Require admin approval'
+              label={t('edit.approvalLabel')}
             />
-            <FormHelperText>
-              This task will need approval from an admin before being marked as
-              complete
-            </FormHelperText>
+            <FormHelperText>{t('edit.approvalDescription')}</FormHelperText>
           </FormControl>
         </Box>
 
         <Box>
-          <Typography level='h4'>Privacy Settings</Typography>
-          <Typography level='body-md'>Who can see this task?</Typography>
+          <Typography level='h4'>{t('edit.privacyTitle')}</Typography>
+          <Typography level='body-md'>
+            {t('edit.privacyDescription')}
+          </Typography>
           <RadioGroup
             name='isPrivate'
             value={isPrivate}
@@ -1531,20 +1532,20 @@ const ChoreEdit = () => {
             }}
           >
             <FormControl>
-              <Radio overlay value={false} label='Public' />
-              <FormHelperText>Everyone in your circle</FormHelperText>
+              <Radio overlay value={false} label={t('edit.public')} />
+              <FormHelperText>{t('edit.publicDescription')}</FormHelperText>
             </FormControl>
             <FormControl>
               <Radio
                 overlay
                 disabled={assignees.length === 0}
                 value={true}
-                label='Limited'
+                label={t('edit.limited')}
               />
               <FormHelperText>
-                You and others that are assigned to the task
+                {t('edit.limitedDescription')}
                 {assignees.length === 0
-                  ? ' (No assignees selected, Limited option is disabled)'
+                  ? ` (${t('edit.noAssigneesLimited')})`
                   : ''}
               </FormHelperText>
             </FormControl>
@@ -1572,7 +1573,7 @@ const ChoreEdit = () => {
                   setShowSavePrivacyDefault(false)
                 }}
               >
-                Remember for Future Tasks
+                {t('edit.remember')}
               </Button>
             </Box>
           )}
@@ -1589,7 +1590,12 @@ const ChoreEdit = () => {
             }}
           >
             <Typography level='body1'>
-              Created by{' '}
+              {t('edit.createdBy', {
+                name: '',
+                date: '',
+              })
+                .replace(/\s+/g, ' ')
+                .trim()}{' '}
               <Chip variant='solid'>
                 {membersData.res.find(f => f.userId === createdBy)?.displayName}
               </Chip>{' '}
@@ -1600,7 +1606,12 @@ const ChoreEdit = () => {
                 <Divider sx={{ my: 1 }} />
 
                 <Typography level='body1'>
-                  Updated by{' '}
+                  {t('edit.updatedBy', {
+                    name: '',
+                    date: '',
+                  })
+                    .replace(/\s+/g, ' ')
+                    .trim()}{' '}
                   <Chip variant='solid'>
                     {
                       membersData.res.find(f => f.userId === updatedBy)
@@ -1647,7 +1658,7 @@ const ChoreEdit = () => {
                   archiveChore.mutate(choreId)
                 }}
               >
-                Archive
+                {t('edit.archive')}
               </Button>
             ) : (
               <Button
@@ -1657,7 +1668,7 @@ const ChoreEdit = () => {
                   unarchiveChore.mutate(choreId)
                 }}
               >
-                Unarchive
+                {t('edit.unarchive')}
               </Button>
             )}
             <Button
@@ -1668,7 +1679,7 @@ const ChoreEdit = () => {
                 handleDelete()
               }}
             >
-              Delete
+              {t('edit.delete')}
             </Button>
           </>
         )}
@@ -1679,13 +1690,13 @@ const ChoreEdit = () => {
             window.history.back()
           }}
         >
-          Cancel
+          {t('edit.cancel')}
           {showKeyboardShortcuts && (
             <KeyboardShortcutHint shortcut='Esc' sx={{ ml: 1 }} />
           )}
         </Button>
         <Button color='primary' variant='solid' onClick={HandleSaveChore}>
-          {choreId > 0 ? 'Save' : 'Create'}
+          {choreId > 0 ? t('edit.save') : t('edit.create')}
           {showKeyboardShortcuts && (
             <KeyboardShortcutHint shortcut='Enter' sx={{ ml: 1 }} />
           )}

@@ -66,6 +66,7 @@ import {
 } from '../../utils/Fetcher'
 import Priorities from '../../utils/Priorities'
 import { getSafeBottomPadding } from '../../utils/SafeAreaUtils.js'
+import useAppTranslation from '../../i18n/useAppTranslation.js'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
 import NoteViewerModal from '../Modals/Inputs/NoteViewerModal'
 import LoadingComponent from '../components/Loading.jsx'
@@ -75,6 +76,7 @@ import TimePassedCard from './TimePassedCard.jsx'
 import TimerSplitButton from './TimerSplitButton.jsx'
 
 const ChoreView = () => {
+  const { t } = useAppTranslation('chores')
   const [chore, setChore] = useState({})
   const navigate = useNavigate()
   const [performers, setPerformers] = useState([])
@@ -982,7 +984,7 @@ const ChoreView = () => {
                         flex: 1,
                       }}
                     >
-                      Approve
+                      {t('view.approve')}
                     </Button>
                     <Button
                       fullWidth
@@ -994,7 +996,7 @@ const ChoreView = () => {
                         flex: 1,
                       }}
                     >
-                      <Box>Reject</Box>
+                      <Box>{t('view.reject')}</Box>
                     </Button>
                   </>
                 ) : (
@@ -1005,7 +1007,7 @@ const ChoreView = () => {
                     color='neutral'
                     startDecorator={<HourglassEmpty />}
                   >
-                    <Box>Pending Approval</Box>
+                    <Box>{t('view.pendingApproval')}</Box>
                   </Button>
                 )
               ) : (
@@ -1026,7 +1028,7 @@ const ChoreView = () => {
                       flex: 4,
                     }}
                   >
-                    <Box>Mark as done</Box>
+                    <Box>{t('view.markDone')}</Box>
                   </Button>
 
                   <Button
@@ -1035,12 +1037,12 @@ const ChoreView = () => {
                     onClick={() => {
                       setConfirmModelConfig({
                         isOpen: true,
-                        title: 'Skip Task',
+                        title: t('view.skipTitle'),
 
-                        message: 'Are you sure you want to skip this task?',
+                        message: t('view.skipConfirm'),
 
-                        confirmText: 'Skip',
-                        cancelText: 'Cancel',
+                        confirmText: t('actions.skip'),
+                        cancelText: t('edit.cancel'),
                         onClose: confirmed => {
                           if (confirmed) {
                             handleSkippingTask()
@@ -1059,7 +1061,7 @@ const ChoreView = () => {
                       flex: 1,
                     }}
                   >
-                    <Box>Skip</Box>
+                    <Box>{t('actions.skip')}</Box>
                   </Button>
                 </>
               )}
@@ -1069,7 +1071,7 @@ const ChoreView = () => {
                 level='body-sm'
                 sx={{ color: 'warning.plainColor', textAlign: 'center', mb: 1 }}
               >
-                Available to complete starting{' '}
+                {t('view.availableFrom')}{' '}
                 {moment(chore.nextDueDate)
                   .subtract(chore.completionWindow, 'hours')
                   .format('MM/DD/YYYY hh:mm A')}

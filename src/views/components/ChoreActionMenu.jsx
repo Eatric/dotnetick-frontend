@@ -23,6 +23,7 @@ import {
 import { Divider, IconButton, Menu, MenuItem, Tooltip } from '@mui/joy'
 import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import useAppTranslation from '../../i18n/useAppTranslation'
 import { isOfficialDonetickInstanceSync } from '../../utils/FeatureToggle'
 
 const ChoreActionMenu = ({
@@ -41,6 +42,7 @@ const ChoreActionMenu = ({
   sx = {},
   variant = 'soft',
 }) => {
+  const { t } = useAppTranslation('chores')
   const [anchorEl, setAnchorEl] = React.useState(null)
   const [isOfficialInstance, setIsOfficialInstance] = useState(false)
   const menuRef = React.useRef(null)
@@ -198,6 +200,7 @@ const ChoreActionMenu = ({
   return (
     <>
       <IconButton
+        aria-label={t('actionMenu.more')}
         variant={variant}
         color='success'
         onClick={handleMenuOpen}
@@ -235,7 +238,7 @@ const ChoreActionMenu = ({
           }}
         >
           <NoteAdd />
-          Complete with note
+          {t('actionMenu.completeWithNote')}
         </MenuItem>
         <MenuItem
           onClick={e => {
@@ -245,7 +248,7 @@ const ChoreActionMenu = ({
           }}
         >
           <Update />
-          Complete in past
+          {t('actionMenu.completeInPast')}
         </MenuItem>
         <MenuItem
           onClick={e => {
@@ -254,7 +257,7 @@ const ChoreActionMenu = ({
           }}
         >
           <SwitchAccessShortcut />
-          Skip to next due date
+          {t('actionMenu.skip')}
         </MenuItem>
         <MenuItem
           onClick={e => {
@@ -264,7 +267,7 @@ const ChoreActionMenu = ({
           }}
         >
           <RecordVoiceOver />
-          Delegate to someone else
+          {t('actionMenu.delegate')}
         </MenuItem>
         {isOfficialInstance && (
           <MenuItem
@@ -275,7 +278,7 @@ const ChoreActionMenu = ({
             }}
           >
             <Notifications />
-            Send nudge
+            {t('actionMenu.sendNudge')}
           </MenuItem>
         )}
         <Divider />
@@ -286,7 +289,7 @@ const ChoreActionMenu = ({
           }}
         >
           <ManageSearch />
-          History
+          {t('actionMenu.history')}
         </MenuItem>
         <Divider />
         <MenuItem
@@ -302,7 +305,7 @@ const ChoreActionMenu = ({
           }}
           onClick={e => e.stopPropagation()}
         >
-          <Tooltip title='Today' placement='top'>
+          <Tooltip title={t('actionMenu.today')} placement='top'>
             <IconButton
               size='sm'
               onClick={e => {
@@ -313,7 +316,7 @@ const ChoreActionMenu = ({
               <Today />
             </IconButton>
           </Tooltip>
-          <Tooltip title='Tomorrow' placement='top'>
+          <Tooltip title={t('actionMenu.tomorrow')} placement='top'>
             <IconButton
               size='sm'
               onClick={e => {
@@ -335,7 +338,7 @@ const ChoreActionMenu = ({
               <WbTwilight />
             </IconButton>
           </Tooltip> */}
-          <Tooltip title='Weekend' placement='top'>
+          <Tooltip title={t('actionMenu.weekend')} placement='top'>
             <IconButton
               size='sm'
               onClick={e => {
@@ -346,7 +349,7 @@ const ChoreActionMenu = ({
               <Weekend />
             </IconButton>
           </Tooltip>
-          <Tooltip title='Next week' placement='top'>
+          <Tooltip title={t('actionMenu.nextWeek')} placement='top'>
             <IconButton
               size='sm'
               onClick={e => {
@@ -357,7 +360,7 @@ const ChoreActionMenu = ({
               <NextWeek />
             </IconButton>
           </Tooltip>
-          <Tooltip title='Remove due date' placement='top'>
+          <Tooltip title={t('actionMenu.removeDueDate')} placement='top'>
             <IconButton
               size='sm'
               color='neutral'
@@ -379,7 +382,7 @@ const ChoreActionMenu = ({
           }}
         >
           <MoreTime />
-          Change due date
+          {t('actionMenu.changeDueDate')}
         </MenuItem>
         <MenuItem
           onClick={e => {
@@ -389,7 +392,7 @@ const ChoreActionMenu = ({
           }}
         >
           <Nfc />
-          Write to NFC
+          {t('actionMenu.writeNfc')}
         </MenuItem>
         <MenuItem
           onClick={e => {
@@ -398,7 +401,7 @@ const ChoreActionMenu = ({
           }}
         >
           <Edit />
-          Edit
+          {t('actions.edit')}
         </MenuItem>
         <MenuItem
           onClick={e => {
@@ -407,7 +410,7 @@ const ChoreActionMenu = ({
           }}
         >
           <CopyAll />
-          Clone
+          {t('actionMenu.clone')}
         </MenuItem>
         <MenuItem
           onClick={e => {
@@ -416,7 +419,7 @@ const ChoreActionMenu = ({
           }}
         >
           <ViewCarousel />
-          View
+          {t('actionMenu.view')}
         </MenuItem>
         <MenuItem
           onClick={e => {
@@ -426,7 +429,7 @@ const ChoreActionMenu = ({
           color='neutral'
         >
           {chore.isActive ? <Archive /> : <Unarchive />}
-          {chore.isActive ? 'Archive' : 'Unarchive'}
+          {chore.isActive ? t('actions.archive') : t('edit.unarchive')}
         </MenuItem>
         <Divider />
         <MenuItem
@@ -437,7 +440,7 @@ const ChoreActionMenu = ({
           color='danger'
         >
           <Delete />
-          Delete
+          {t('actions.delete')}
         </MenuItem>
       </Menu>
     </>

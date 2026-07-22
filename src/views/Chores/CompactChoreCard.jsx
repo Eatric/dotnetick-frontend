@@ -9,8 +9,8 @@ import {
   Webhook,
 } from '@mui/icons-material'
 import { Box, Checkbox, Chip, IconButton, Typography } from '@mui/joy'
-import { useNavigate } from 'react-router-dom'
 import { useImpersonateUser } from '../../contexts/ImpersonateUserContext.jsx'
+import useAppTranslation from '../../i18n/useAppTranslation'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries.jsx'
 import {
   getDueDateChipColor,
@@ -38,8 +38,7 @@ const CompactChoreCard = ({
   onSelectionToggle,
   onlyClickable = false,
 }) => {
-  const navigate = useNavigate()
-
+  const { t } = useAppTranslation('chores')
   const { data: userProfile } = useUserProfile()
   const { data: circleMembersData } = useCircleMembers()
 
@@ -89,12 +88,12 @@ const CompactChoreCard = ({
       if (assignee) parts.push(assignee)
     }
     if (chore.assignedTo === null) {
-      parts.push('Anyone')
+      parts.push(t('due.anyone'))
     }
 
     // Points
     if (chore.points > 0) {
-      parts.push(`${chore.points}pts`)
+      parts.push(t('due.points', { count: chore.points }))
     }
 
     return parts.join(' • ')

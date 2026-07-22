@@ -1,5 +1,6 @@
 import {
   Add,
+  AccountTree,
   Bolt,
   CalendarMonth,
   CancelRounded,
@@ -36,6 +37,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useChores } from '../../queries/ChoreQueries'
 import { useNotification } from '../../service/NotificationProvider'
 import Priorities from '../../utils/Priorities'
+import { CompleteSubTask } from '../../utils/Fetcher'
 import LoadingComponent from '../components/Loading'
 import { useLabels } from '../Labels/LabelQueries'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
@@ -82,6 +84,7 @@ import NotificationAccessSnackbar from './NotificationAccessSnackbar'
 import Sidepanel from './Sidepanel'
 import { INSIGHT_FILTER_DEFS } from './SmartInsightsCard'
 import SortAndGrouping from './SortAndGrouping'
+import { hasIncompleteChildren } from './subtaskModel'
 
 const MyChores = () => {
   const { t } = useAppTranslation('chores')
@@ -129,6 +132,9 @@ const MyChores = () => {
   const [anchorEl, setAnchorEl] = useState(null)
   const [viewMode, setViewMode] = useState(
     localStorage.getItem('choreCardViewMode') || 'default',
+  )
+  const [showSubtasks, setShowSubtasks] = useState(
+    localStorage.getItem('showSubtasksInTaskList') === 'true',
   )
   const [selectedCalendarDate, setSelectedCalendarDate] = useState(new Date())
   const menuRef = useRef(null)
@@ -696,6 +702,61 @@ const MyChores = () => {
     }
   }
 
+  const toggleSubtaskVisibility = () => {
+    setShowSubtasks(current => {
+      const next = !current
+      localStorage.setItem('showSubtasksInTaskList', String(next))
+      return next
+    })
+  }
+
+  const handleSubtaskToggle = async (chore, subtask) => {
+    if (
+      !subtask.completedAt &&
+      hasIncompleteChildren(subtask, chore.subTasks || [])
+    ) {
+      showWarning({
+        title: t('subtasks.incompleteChildrenTitle'),
+        message: t('subtasks.incompleteChildrenMessage'),
+      })
+      return false
+    }
+
+    const completedAt = subtask.completedAt ? null : new Date().toISOString()
+    const applySubtaskState = updater => {
+      const update = items =>
+        items.map(item =>
+          item.id === chore.id
+            ? { ...item, subTasks: item.subTasks?.map(updater) }
+            : item,
+        )
+      setChores(update)
+      setFilteredChores(update)
+    }
+
+    applySubtaskState(item =>
+      item.id === subtask.id ? { ...item, completedAt } : item,
+    )
+
+    try {
+      const response = await CompleteSubTask(subtask.id, chore.id, completedAt)
+      if (!response.ok) throw new Error(await response.text())
+      queryClient.invalidateQueries({ queryKey: ['chores'] })
+      return true
+    } catch (error) {
+      applySubtaskState(item =>
+        item.id === subtask.id
+          ? { ...item, completedAt: subtask.completedAt }
+          : item,
+      )
+      showError({
+        title: t('subtasks.updateFailedTitle'),
+        message: t('subtasks.updateFailedMessage'),
+      })
+      return false
+    }
+  }
+
   // const renderChoreCard = (chore, key) => {
   //   const CardComponent = viewMode === 'compact' ? CompactChoreCard : ChoreCard
   //   return (
@@ -905,7 +966,7 @@ const MyChores = () => {
           />
 
           <SortAndGrouping
-            title='Group by'
+            title={t('filters.groupBy')}
             k={'icon-menu-group-by'}
             icon={<Sort />}
             selectedItem={selectedChoreSection}
@@ -976,6 +1037,19 @@ const MyChores = () => {
             )}
           </IconButton>
 
+          <IconButton
+            color={showSubtasks ? 'primary' : 'neutral'}
+            onClick={toggleSubtaskVisibility}
+            size='sm'
+            title={
+              showSubtasks ? t('subtasks.hideInList') : t('subtasks.showInList')
+            }
+            variant={showSubtasks ? 'soft' : 'outlined'}
+            sx={{ borderRadius: '50%', height: 32, width: 32 }}
+          >
+            <AccountTree />
+          </IconButton>
+
           {/* Multi-select Toggle Button */}
           <Box sx={{ position: 'relative', display: 'inline-flex' }}>
             <IconButton
@@ -990,8 +1064,8 @@ const MyChores = () => {
               onClick={toggleMultiSelectMode}
               title={
                 isMultiSelectMode
-                  ? 'Exit Multi-select Mode (Ctrl+S)'
-                  : 'Enable Multi-select Mode (Ctrl+S)'
+                  ? t('multiSelect.disable')
+                  : t('multiSelect.enable')
               }
             >
               {isMultiSelectMode ? <CheckBox /> : <CheckBoxOutlineBlank />}
@@ -1023,7 +1097,7 @@ const MyChores = () => {
           <div className='flex gap-4'>
             <div className='grid flex-1 grid-cols-3 gap-4'>
               <IconButtonWithMenu
-                label={' Priority'}
+                label={` ${t('filters.priority')}`}
                 k={'icon-menu-priority-filter'}
                 icon={<PriorityHigh />}
                 options={Priorities}
@@ -1037,7 +1111,7 @@ const MyChores = () => {
 
               <IconButtonWithMenu
                 k={'icon-menu-labels-filter'}
-                label={' Labels'}
+                label={` ${t('filters.labels')}`}
                 icon={<Style />}
                 options={userLabels}
                 selectedItem={searchFilter}
@@ -1064,7 +1138,7 @@ const MyChores = () => {
                   borderRadius: 24,
                 }}
               >
-                {' Other'}
+                {` ${t('filters.other')}`}
               </Button>
 
               <List
@@ -1140,7 +1214,7 @@ const MyChores = () => {
                           updateFilterUrl(null, null)
                         }}
                       >
-                        Cancel All Filters
+                        {t('filters.cancelAll')}
                       </MenuItem>
                     ))}
                 </Menu>
@@ -1249,7 +1323,7 @@ const MyChores = () => {
               updateFilterUrl(null, null)
             }}
           >
-            Additional Filter: {searchFilter}
+            {t('filters.additional', { name: searchFilter })}
           </Chip>
         )}
         {/* Show "Nothing scheduled" when appropriate based on current view mode */}
@@ -1276,7 +1350,7 @@ const MyChores = () => {
                 }}
               />
               <Typography level='title-md' gutterBottom>
-                Nothing scheduled
+                {t('empty.nothingScheduled')}
               </Typography>
               {chores.length > 0 && (
                 <>
@@ -1292,7 +1366,7 @@ const MyChores = () => {
                     variant='outlined'
                     color='neutral'
                   >
-                    Reset filters
+                    {t('empty.resetFilters')}
                   </Button>
                 </>
               )}
@@ -1311,6 +1385,8 @@ const MyChores = () => {
               isMultiSelectMode={isMultiSelectMode}
               selectedChores={selectedChores}
               toggleChoreSelection={toggleChoreSelection}
+              onSubtaskToggle={handleSubtaskToggle}
+              showSubtasks={showSubtasks}
             />
           )}
         {viewMode === 'kanban' && (
@@ -1319,6 +1395,8 @@ const MyChores = () => {
             handleChoreAction={handleChoreAction}
             handleLabelFiltering={handleLabelFiltering}
             membersData={membersData}
+            onSubtaskToggle={handleSubtaskToggle}
+            showSubtasks={showSubtasks}
           />
         )}
         {viewMode === 'calendar' && (
@@ -1483,7 +1561,7 @@ const MyChores = () => {
                         color: 'text.tertiary',
                       }}
                     >
-                      No tasks scheduled for this date
+                      {t('calendar.noTasks')}
                     </Typography>
                   ) : (
                     <ChoreListView
@@ -1496,6 +1574,8 @@ const MyChores = () => {
                       isMultiSelectMode={isMultiSelectMode}
                       selectedChores={selectedChores}
                       toggleChoreSelection={toggleChoreSelection}
+                      onSubtaskToggle={handleSubtaskToggle}
+                      showSubtasks={showSubtasks}
                     />
                   )}
                 </Box>
@@ -1580,6 +1660,8 @@ const MyChores = () => {
                         isMultiSelectMode={isMultiSelectMode}
                         selectedChores={selectedChores}
                         toggleChoreSelection={toggleChoreSelection}
+                        onSubtaskToggle={handleSubtaskToggle}
+                        showSubtasks={showSubtasks}
                       />
                     </AccordionDetails>
                   </Accordion>

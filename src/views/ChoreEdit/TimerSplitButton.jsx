@@ -7,6 +7,7 @@ import {
 } from '@mui/icons-material'
 import { Box, ButtonGroup, IconButton, Menu, MenuItem } from '@mui/joy'
 import { useEffect, useRef, useState } from 'react'
+import useAppTranslation from '../../i18n/useAppTranslation'
 
 const TimerSplitButton = ({
   chore,
@@ -17,6 +18,7 @@ const TimerSplitButton = ({
   disabled = false,
   fullWidth = false,
 }) => {
+  const { t } = useAppTranslation('chores')
   const [anchorEl, setAnchorEl] = useState(null)
   const isMenuOpen = Boolean(anchorEl)
   const menuRef = useRef(null)
@@ -109,7 +111,7 @@ const TimerSplitButton = ({
           }}
         >
           {chore.status === 1 ? <Pause /> : <PlayArrow />}
-          {chore.status === 1 ? 'Pause' : 'Resume'}
+          {chore.status === 1 ? t('view.timer.pause') : t('view.timer.resume')}
         </IconButton>
 
         {/* Dropdown arrow button */}
@@ -143,7 +145,7 @@ const TimerSplitButton = ({
       >
         <MenuItem onClick={handleShowDetails}>
           <Info sx={{ mr: 1 }} />
-          Timer Details
+          {t('view.timer.details')}
         </MenuItem>
         {/* <MenuItem onClick={handleResetTimer}>
           <RestartAlt sx={{ mr: 1 }} />
@@ -151,7 +153,7 @@ const TimerSplitButton = ({
         </MenuItem> */}
         <MenuItem onClick={handleClearAllTime} color='danger'>
           <DeleteSweep sx={{ mr: 1 }} />
-          Clear & Reset
+          {t('view.timer.clearAndReset')}
         </MenuItem>
       </Menu>
     </Box>

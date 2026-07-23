@@ -532,12 +532,43 @@
     "addNote": "Add a note",
     "additionalNotes": "Additional notes:",
     "approve": "Approve",
+    "archived": "Archived",
+    "cards": {
+      "assignment": "Assignment",
+      "details": "Details",
+      "schedule": "Schedule"
+    },
+    "notifications": {
+      "completedMessage": "Your task has been marked as complete",
+      "completedTitle": "Task completed",
+      "completionUndone": "Task completion has been undone.",
+      "skipUndone": "Task skip has been undone.",
+      "skippedMessage": "Task skipped",
+      "undoFailedMessage": "Unable to undo the action. Please try again.",
+      "undoFailedTitle": "Undo failed",
+      "undoSuccessTitle": "Undo successful"
+    },
     "reject": "Reject",
     "pendingApproval": "Pending approval",
     "markDone": "Mark as done",
     "notePlaceholder": "Add a note about the completion...",
+    "previousNote": "Previous note",
+    "setCustomCompletionTime": "Set custom completion time",
     "skipTitle": "Skip task",
     "skipConfirm": "Are you sure you want to skip this task?",
+    "taskActions": "Task actions",
+    "timer": {
+      "clearAction": "Clear all time",
+      "clearAndReset": "Clear & reset",
+      "clearConfirm": "This will permanently delete all timers for this task and set it back to not started.",
+      "clearTitle": "Clear all time records",
+      "details": "Timer details",
+      "pause": "Pause",
+      "resetAction": "Reset timer",
+      "resetConfirm": "Are you sure you want to reset the timer? This will clear all time records since you started the task.",
+      "resetTitle": "Reset timer",
+      "resume": "Resume"
+    },
     "availableFrom": "Available to complete starting"
   },
   "repeat": {

@@ -8,8 +8,10 @@ import {
 import { Box, Card, Chip, Typography } from '@mui/joy'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import useAppTranslation from '../../i18n/useAppTranslation'
 
 const TimePassedCard = ({ chore, handleAction, onShowDetails }) => {
+  const { t, locale } = useAppTranslation('chores')
   const navigate = useNavigate()
   const [time, setTime] = useState(0)
   const [shouldAnimate, setShouldAnimate] = useState(false)
@@ -160,7 +162,7 @@ const TimePassedCard = ({ chore, handleAction, onShowDetails }) => {
               handleAction('pause')
             }}
           >
-            Pause
+            {t('view.timer.pause')}
           </Chip>
         ) : (
           <Chip
@@ -172,7 +174,7 @@ const TimePassedCard = ({ chore, handleAction, onShowDetails }) => {
               handleAction('resume')
             }}
           >
-            Resume
+            {t('view.timer.resume')}
           </Chip>
         )}
 
@@ -187,7 +189,7 @@ const TimePassedCard = ({ chore, handleAction, onShowDetails }) => {
                 size='md'
                 startDecorator={<Flag sx={{ fontSize: 14 }} />}
               >
-                {new Date(chore.startTime).toLocaleTimeString([], {
+                {new Date(chore.startTime).toLocaleTimeString(locale, {
                   hour: '2-digit',
                   minute: '2-digit',
                 })}
@@ -202,7 +204,7 @@ const TimePassedCard = ({ chore, handleAction, onShowDetails }) => {
                 size='md'
                 startDecorator={<Schedule sx={{ fontSize: 14 }} />}
               >
-                {new Date(chore.timerUpdatedAt).toLocaleTimeString([], {
+                {new Date(chore.timerUpdatedAt).toLocaleTimeString(locale, {
                   hour: '2-digit',
                   minute: '2-digit',
                 })}
@@ -219,7 +221,7 @@ const TimePassedCard = ({ chore, handleAction, onShowDetails }) => {
             size='md'
             startDecorator={<Schedule sx={{ fontSize: 14 }} />}
           >
-            {new Date(chore.timerUpdatedAt).toLocaleTimeString([], {
+            {new Date(chore.timerUpdatedAt).toLocaleTimeString(locale, {
               hour: '2-digit',
               minute: '2-digit',
             })}

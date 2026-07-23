@@ -42,6 +42,8 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 
 import { useImpersonateUser } from '../../contexts/ImpersonateUserContext.jsx'
+import { formatDateTime, formatRelativeTime } from '../../i18n/formatters.js'
+import useAppTranslation from '../../i18n/useAppTranslation.js'
 import { useChoreDetails } from '../../queries/ChoreQueries.jsx'
 import {
   useChoreTimer,
@@ -66,7 +68,6 @@ import {
 } from '../../utils/Fetcher'
 import Priorities from '../../utils/Priorities'
 import { getSafeBottomPadding } from '../../utils/SafeAreaUtils.js'
-import useAppTranslation from '../../i18n/useAppTranslation.js'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
 import NoteViewerModal from '../Modals/Inputs/NoteViewerModal'
 import LoadingComponent from '../components/Loading.jsx'
@@ -76,7 +77,7 @@ import TimePassedCard from './TimePassedCard.jsx'
 import TimerSplitButton from './TimerSplitButton.jsx'
 
 const ChoreView = () => {
-  const { t } = useAppTranslation('chores')
+  const { t, locale } = useAppTranslation('chores')
   const [chore, setChore] = useState({})
   const navigate = useNavigate()
   const [performers, setPerformers] = useState([])
@@ -108,6 +109,9 @@ const ChoreView = () => {
   const deleteTimeSession = useDeleteTimeSession()
   const resetChoreTimer = useResetChoreTimer()
   const { data: choreTimer } = useChoreTimer(choreId)
+  const getPersonName = userId =>
+    performers.find(p => p.userId === userId)?.displayName ||
+    t('due.notAvailable')
 
   useEffect(() => {
     if (!choreData || !choreData.res || !circleMembersData) {
@@ -145,50 +149,62 @@ const ChoreView = () => {
       {
         size: 6,
         icon: <PeopleAlt />,
-        title: 'Assignment',
-        text: `Assigned: ${
-          performers.find(p => p.userId === chore.assignedTo)?.displayName ||
-          'N/A'
-        }`,
-        subtext: ` Last: ${
-          chore.lastCompletedDate && chore.lastCompletedBy
-            ? performers.find(p => p.userId === chore.lastCompletedBy)
-                ?.displayName
-            : 'N/A'
-        }`,
+        title: t('view.cards.assignment'),
+        text: t('due.assigned', {
+          value: chore.assignedTo
+            ? getPersonName(chore.assignedTo)
+            : t('due.notAvailable'),
+        }),
+        subtext: t('due.last', {
+          value:
+            chore.lastCompletedDate && chore.lastCompletedBy
+              ? getPersonName(chore.lastCompletedBy)
+              : t('due.notAvailable'),
+        }),
       },
       {
         size: 6,
         icon: <CalendarMonth />,
-        title: 'Schedule',
-        text: `Due: ${
-          chore.nextDueDate ? moment(chore.nextDueDate).fromNow() : 'N/A'
-        }`,
-        subtext: `Last: ${
-          chore.lastCompletedDate
-            ? moment(chore.lastCompletedDate).fromNow()
-            : 'N/A'
-        }`,
+        title: t('view.cards.schedule'),
+        text: t('due.dueRelative', {
+          value: chore.nextDueDate
+            ? formatRelativeTime(chore.nextDueDate, {}, locale)
+            : t('due.notAvailable'),
+        }),
+        subtext: t('due.last', {
+          value: chore.lastCompletedDate
+            ? formatRelativeTime(chore.lastCompletedDate, {}, locale)
+            : t('due.notAvailable'),
+        }),
 
         subtext2:
           chore.deadlineOffset > 0 && chore.nextDueDate
-            ? `Deadline: ${moment(chore.nextDueDate).add(chore.deadlineOffset, 'seconds').fromNow()}`
+            ? t('due.deadline', {
+                value: formatRelativeTime(
+                  moment(chore.nextDueDate)
+                    .add(chore.deadlineOffset, 'seconds')
+                    .toDate(),
+                  {},
+                  locale,
+                ),
+              })
             : null,
       },
       {
         size: 6,
         icon: <Checklist />,
-        title: 'Statistics',
-        text: `Completed: ${chore.totalCompletedCount || 0} times`,
+        title: t('due.statistics'),
+        text: t('due.timesCompleted', {
+          count: chore.totalCompletedCount || 0,
+        }),
       },
       {
         size: 6,
         icon: <Person />,
-        title: 'Details',
-        subtext: `Created By: ${
-          performers.find(p => p.userId === chore.createdBy)?.displayName ||
-          'N/A'
-        }`,
+        title: t('view.cards.details'),
+        subtext: t('due.createdBy', {
+          value: getPersonName(chore.createdBy),
+        }),
       },
     ]
     setInfoCards(cards)
@@ -227,8 +243,8 @@ const ChoreView = () => {
       .then(() => {
         // Show undo notification
         showSuccess({
-          title: 'Task Completed',
-          message: 'Your task has been marked as complete',
+          title: t('view.notifications.completedTitle'),
+          message: t('view.notifications.completedMessage'),
           undoAction: async () => {
             try {
               const undoResponse = await UndoChoreAction(choreId)
@@ -241,16 +257,16 @@ const ChoreView = () => {
                   queryClient.invalidateQueries(['chores'])
                 }
                 showUndo({
-                  title: 'Undo Successful',
-                  message: 'Task completion has been undone.',
+                  title: t('view.notifications.undoSuccessTitle'),
+                  message: t('view.notifications.completionUndone'),
                 })
               } else {
-                throw new Error('Failed to undo')
+                throw new Error(t('view.notifications.undoFailedMessage'))
               }
             } catch (error) {
               showError({
-                title: 'Undo Failed',
-                message: 'Unable to undo the action. Please try again.',
+                title: t('view.notifications.undoFailedTitle'),
+                message: t('view.notifications.undoFailedMessage'),
               })
             }
           },
@@ -268,7 +284,7 @@ const ChoreView = () => {
 
           // Show undo notification
           showSuccess({
-            message: 'Task skipped',
+            message: t('view.notifications.skippedMessage'),
             undoAction: async () => {
               try {
                 const undoResponse = await UndoChoreAction(choreId)
@@ -281,16 +297,16 @@ const ChoreView = () => {
                     queryClient.invalidateQueries(['chores'])
                   }
                   showUndo({
-                    title: 'Undo Successful',
-                    message: 'Task skip has been undone.',
+                    title: t('view.notifications.undoSuccessTitle'),
+                    message: t('view.notifications.skipUndone'),
                   })
                 } else {
-                  throw new Error('Failed to undo')
+                  throw new Error(t('view.notifications.undoFailedMessage'))
                 }
               } catch (error) {
                 showError({
-                  title: 'Undo Failed',
-                  message: 'Unable to undo the action. Please try again.',
+                  title: t('view.notifications.undoFailedTitle'),
+                  message: t('view.notifications.undoFailedMessage'),
                 })
               }
             },
@@ -326,11 +342,10 @@ const ChoreView = () => {
   const handleResetTimer = () => {
     setTimerActionConfig({
       isOpen: true,
-      title: 'Reset Timer',
-      message:
-        'Are you sure you want to reset the timer? This will clear all time records since you started the task.',
-      confirmText: 'Reset Timer',
-      cancelText: 'Cancel',
+      title: t('view.timer.resetTitle'),
+      message: t('view.timer.resetConfirm'),
+      confirmText: t('view.timer.resetAction'),
+      cancelText: t('edit.cancel'),
       onClose: confirmed => {
         if (confirmed) {
           resetChoreTimer.mutate(choreId, {
@@ -351,11 +366,10 @@ const ChoreView = () => {
   const handleClearAllTime = () => {
     setTimerActionConfig({
       isOpen: true,
-      title: 'Clear All Time Records',
-      message:
-        'This will permanently delete all timers for this task and set it back to "not started".',
-      confirmText: 'Clear All Time',
-      cancelText: 'Cancel',
+      title: t('view.timer.clearTitle'),
+      message: t('view.timer.clearConfirm'),
+      confirmText: t('view.timer.clearAction'),
+      cancelText: t('edit.cancel'),
       onClose: async confirmed => {
         if (confirmed) {
           if (choreTimer?.res?.id) {
@@ -475,13 +489,15 @@ const ChoreView = () => {
             color='warning'
             sx={{ mb: 1 }}
           >
-            Archived
+            {t('view.archived')}
           </Chip>
         )}
         <Chip startDecorator={<CalendarMonth />} size='md' sx={{ mb: 1 }}>
           {chore.nextDueDate
-            ? `Due at ${moment(chore.nextDueDate).format('MM/DD/YYYY hh:mm A')}`
-            : 'N/A'}
+            ? t('due.dueAt', {
+                value: formatDateTime(chore.nextDueDate, {}, locale),
+              })
+            : t('due.notAvailable')}
         </Chip>
         <Box
           sx={{
@@ -630,7 +646,7 @@ const ChoreView = () => {
               variant='plain'
             >
               {chorePriority ? chorePriority.icon : <LowPriority />}
-              {chorePriority ? chorePriority.name : 'No Priority'}
+              {chorePriority ? chorePriority.name : t('edit.noPriority')}
             </MenuButton>
             <Menu>
               {Priorities.map((priority, index) => (
@@ -657,13 +673,13 @@ const ChoreView = () => {
                 }}
                 onClick={() => {
                   handleUpdatePriority({
-                    name: 'No Priority',
+                    name: t('edit.noPriority'),
                     value: 0,
                   })
                   setChorePriority(null)
                 }}
               >
-                No Priority
+                {t('edit.noPriority')}
               </MenuItem>
             </Menu>
           </Dropdown>
@@ -685,7 +701,7 @@ const ChoreView = () => {
             }}
           >
             <History />
-            History
+            {t('due.history')}
           </Button>
           <Button
             size='sm'
@@ -705,14 +721,14 @@ const ChoreView = () => {
             }}
           >
             <Edit />
-            Edit
+            {t('actions.edit')}
           </Button>
         </Box>
 
         {chore.description && (
           <>
             <Typography level='title-md' sx={{ mb: 1 }}>
-              Description :
+              {t('edit.descriptionTitle')}:
             </Typography>
 
             <Sheet
@@ -726,7 +742,7 @@ const ChoreView = () => {
               onClick={() => {
                 setNoteViewerConfig({
                   isOpen: true,
-                  title: 'Description',
+                  title: t('edit.descriptionTitle'),
                   content: chore.description,
                   onClose: () => setNoteViewerConfig({ isOpen: false }),
                 })
@@ -758,7 +774,7 @@ const ChoreView = () => {
         {chore.notes && (
           <>
             <Typography level='title-md' sx={{ mb: 1 }}>
-              Previous note:
+              {t('view.previousNote')}:
             </Typography>
             <Sheet
               variant='plain'
@@ -771,7 +787,7 @@ const ChoreView = () => {
               onClick={() => {
                 setNoteViewerConfig({
                   isOpen: true,
-                  title: 'Previous Note',
+                  title: t('view.previousNote'),
                   content: chore.notes,
                   onClose: () => setNoteViewerConfig({ isOpen: false }),
                 })
@@ -802,7 +818,7 @@ const ChoreView = () => {
         {chore.subTasks && chore.subTasks.length > 0 && (
           <Box sx={{ p: 0, m: 0, mb: 2 }}>
             <Typography level='title-md' sx={{ mb: 1 }}>
-              Subtasks :
+              {t('edit.subtasksTitle')}:
             </Typography>
             <Sheet
               variant='plain'
@@ -840,7 +856,7 @@ const ChoreView = () => {
         variant='soft'
       >
         <Typography level='body-md' sx={{ mb: 1 }}>
-          Task Actions
+          {t('view.taskActions')}
         </Typography>
 
         <FormControl size='sm'>
@@ -912,7 +928,7 @@ const ChoreView = () => {
                   alignItems: 'center',
                 }}
               >
-                Set custom completion time
+                {t('view.setCustomCompletionTime')}
               </Typography>
             }
           />
@@ -946,7 +962,7 @@ const ChoreView = () => {
               color='primary'
               startDecorator={<Unarchive />}
             >
-              Unarchive
+              {t('edit.unarchive')}
             </Button>
           </Box>
         ) : (
@@ -1119,7 +1135,7 @@ const ChoreView = () => {
                   flex: 1,
                 }}
               >
-                Start
+                {t('actions.start')}
               </Button>
             )}
           </Box>

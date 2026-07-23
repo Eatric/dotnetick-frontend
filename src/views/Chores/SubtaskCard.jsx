@@ -4,20 +4,28 @@ import PropTypes from 'prop-types'
 import { Link as RouterLink } from 'react-router-dom'
 import useAppTranslation from '../../i18n/useAppTranslation'
 
-const SubtaskCard = ({ chore, onToggle, subtask }) => {
+const SubtaskCard = ({ chore, density = 'kanban', onToggle, subtask }) => {
   const { t } = useAppTranslation('chores')
+  const isListDensity = density !== 'kanban'
 
   return (
     <Sheet
       variant='outlined'
       sx={{
         alignItems: 'center',
-        borderRadius: 6,
+        bgcolor: isListDensity ? 'background.surface' : undefined,
+        borderColor: isListDensity ? 'neutral.outlinedBorder' : undefined,
+        borderLeft: isListDensity ? '3px solid' : undefined,
+        borderLeftColor: isListDensity ? 'primary.400' : undefined,
+        borderRadius: 8,
         display: 'flex',
         gap: 1,
-        ml: Math.min(subtask.depth || 0, 3) * 1.5,
-        minHeight: 50,
-        p: 1,
+        ml: isListDensity
+          ? Math.min(subtask.depth || 0, 3) * 2
+          : Math.min(subtask.depth || 0, 3) * 1.5,
+        minHeight: isListDensity ? 56 : 50,
+        p: isListDensity ? 1.25 : 1,
+        width: '100%',
       }}
     >
       <Checkbox
@@ -57,6 +65,7 @@ const SubtaskCard = ({ chore, onToggle, subtask }) => {
 
 SubtaskCard.propTypes = {
   chore: PropTypes.object.isRequired,
+  density: PropTypes.oneOf(['kanban', 'list', 'compact']),
   onToggle: PropTypes.func.isRequired,
   subtask: PropTypes.object.isRequired,
 }

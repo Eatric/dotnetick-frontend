@@ -1,14 +1,15 @@
 import { Card, IconButton, Typography } from '@mui/joy'
+import useAppTranslation from '../i18n/useAppTranslation'
 
 const SummaryCard = () => {
+  const { t } = useAppTranslation('chores')
+
   return (
     <Card>
       <div className='flex justify-between'>
         <div>
-          <Typography level='h2'>Summary</Typography>
-          <Typography level='body-xs'>
-            This is a summary of your chores
-          </Typography>
+          <Typography level='h2'>{t('summary.title')}</Typography>
+          <Typography level='body-xs'>{t('summary.description')}</Typography>
         </div>
         <IconButton>
           <MoreVert />
@@ -16,11 +17,11 @@ const SummaryCard = () => {
       </div>
       <div className='flex justify-between'>
         <div>
-          <Typography level='h3'>Due Today</Typography>
+          <Typography level='h3'>{t('summary.dueToday')}</Typography>
           <Typography level='h1'>3</Typography>
         </div>
         <div>
-          <Typography level='h3'>Overdue</Typography>
+          <Typography level='h3'>{t('summary.overdue')}</Typography>
           <Typography level='h1'>1</Typography>
         </div>
       </div>

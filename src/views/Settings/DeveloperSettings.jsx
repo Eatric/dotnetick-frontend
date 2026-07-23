@@ -3,12 +3,14 @@ import { Box, Button, Card, Chip, Divider, Typography } from '@mui/joy'
 import { useEffect, useState } from 'react'
 import { LocalNotifications } from '@capacitor/local-notifications'
 import { useSSEContext } from '../../hooks/useSSEContext'
+import useAppTranslation from '../../i18n/useAppTranslation'
 import { useNotification } from '../../service/NotificationProvider'
 import { apiClient } from '../../utils/ApiClient'
 import { RefreshToken } from '../../utils/Fetcher'
 import { getRefreshTokenExpiry, isNative } from '../../utils/TokenStorage'
 
 const DeveloperSettings = () => {
+  const { t, locale } = useAppTranslation(['settings', 'common'])
   const {
     isConnected,
     isConnecting,
@@ -54,12 +56,8 @@ const DeveloperSettings = () => {
           const pending = await LocalNotifications.getPending()
           // Sort by schedule time (earliest first)
           const sorted = pending.notifications.sort((a, b) => {
-            const timeA = a.schedule?.at
-              ? new Date(a.schedule.at).getTime()
-              : 0
-            const timeB = b.schedule?.at
-              ? new Date(b.schedule.at).getTime()
-              : 0
+            const timeA = a.schedule?.at ? new Date(a.schedule.at).getTime() : 0
+            const timeB = b.schedule?.at ? new Date(b.schedule.at).getTime() : 0
             return timeA - timeB
           })
           setScheduledNotifications(sorted)
@@ -112,8 +110,8 @@ const DeveloperSettings = () => {
   }, [accessTokenExpiry, refreshTokenExpiry, getDebugInfo])
 
   const formatTimeLeft = milliseconds => {
-    if (milliseconds === null) return 'N/A'
-    if (milliseconds === 0) return 'Expired'
+    if (milliseconds === null) return t('developer.notAvailable')
+    if (milliseconds === 0) return t('developer.expired')
 
     const totalSeconds = Math.floor(milliseconds / 1000)
     const days = Math.floor(totalSeconds / 86400)
@@ -145,7 +143,7 @@ const DeveloperSettings = () => {
       if (result.success) {
         showNotification({
           type: 'success',
-          message: 'Token refreshed successfully',
+          message: t('developer.notifications.tokenRefreshed'),
         })
 
         // Reload token expiry data
@@ -159,13 +157,17 @@ const DeveloperSettings = () => {
       } else {
         showNotification({
           type: 'error',
-          message: `Token refresh failed: ${result.error}`,
+          message: t('developer.notifications.tokenRefreshFailed', {
+            error: result.error,
+          }),
         })
       }
     } catch (error) {
       showNotification({
         type: 'error',
-        message: `Token refresh error: ${error.message}`,
+        message: t('developer.notifications.tokenRefreshError', {
+          message: error.message,
+        }),
       })
     } finally {
       setIsRefreshing(false)
@@ -181,7 +183,7 @@ const DeveloperSettings = () => {
         const data = await response.json()
         showNotification({
           type: 'success',
-          message: 'Refresh token endpoint called successfully',
+          message: t('developer.notifications.endpointCalled'),
         })
 
         // Reload token expiry data
@@ -198,13 +200,18 @@ const DeveloperSettings = () => {
         const error = await response.text()
         showNotification({
           type: 'error',
-          message: `Refresh token endpoint failed: ${response.status} ${error}`,
+          message: t('developer.notifications.endpointFailed', {
+            status: response.status,
+            error,
+          }),
         })
       }
     } catch (error) {
       showNotification({
         type: 'error',
-        message: `Refresh token endpoint error: ${error.message}`,
+        message: t('developer.notifications.endpointError', {
+          message: error.message,
+        }),
       })
     } finally {
       setIsRefreshingDirect(false)
@@ -226,13 +233,17 @@ const DeveloperSettings = () => {
       setScheduledNotifications(sorted)
       showNotification({
         type: 'success',
-        message: `Loaded ${sorted.length} scheduled notifications`,
+        message: t('developer.notifications.loadedScheduled', {
+          count: sorted.length,
+        }),
       })
     } catch (error) {
       console.error('Error loading scheduled notifications:', error)
       showNotification({
         type: 'error',
-        message: `Error loading notifications: ${error.message}`,
+        message: t('developer.notifications.loadScheduledFailed', {
+          message: error.message,
+        }),
       })
     } finally {
       setIsLoadingNotifications(false)
@@ -254,13 +265,9 @@ const DeveloperSettings = () => {
 
   return (
     <div className='grid gap-4 py-4' id='developer'>
-      <Typography level='h3'>Developer Settings</Typography>
+      <Typography level='h3'>{t('overview.cards.developer.title')}</Typography>
       <Divider />
-      <Typography level='body-md'>
-        View technical information about your authentication tokens and session
-        state. This information is useful for debugging and development
-        purposes.
-      </Typography>
+      <Typography level='body-md'>{t('developer.description')}</Typography>
 
       <Card variant='outlined'>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -273,7 +280,9 @@ const DeveloperSettings = () => {
               gap: 1,
             }}
           >
-            <Typography level='title-lg'>Authentication Tokens</Typography>
+            <Typography level='title-lg'>
+              {t('developer.tokens.title')}
+            </Typography>
             <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
               <Button
                 size='sm'
@@ -283,7 +292,7 @@ const DeveloperSettings = () => {
                 loading={isRefreshing}
                 disabled={isRefreshing || isRefreshingDirect}
               >
-                Refresh Token
+                {t('developer.tokens.refresh')}
               </Button>
               <Button
                 size='sm'
@@ -294,14 +303,14 @@ const DeveloperSettings = () => {
                 loading={isRefreshingDirect}
                 disabled={isRefreshing || isRefreshingDirect}
               >
-                Call Refresh Endpoint
+                {t('developer.tokens.callEndpoint')}
               </Button>
             </Box>
           </Box>
 
           <Box>
             <Typography level='title-sm' mb={1}>
-              Access Token
+              {t('developer.tokens.access')}
             </Typography>
             <Box
               sx={{
@@ -311,14 +320,18 @@ const DeveloperSettings = () => {
                 flexWrap: 'wrap',
               }}
             >
-              <Typography level='body-sm'>Time Left:</Typography>
+              <Typography level='body-sm'>
+                {t('developer.tokens.timeLeft')}
+              </Typography>
               <Chip color={getExpiryStatus(timeLeft.access)} variant='soft'>
                 {formatTimeLeft(timeLeft.access)}
               </Chip>
             </Box>
             {accessTokenExpiry && (
               <Typography level='body-xs' sx={{ mt: 0.5 }} color='neutral'>
-                Expires: {new Date(accessTokenExpiry).toLocaleString()}
+                {t('developer.tokens.expires', {
+                  date: new Date(accessTokenExpiry).toLocaleString(locale),
+                })}
               </Typography>
             )}
           </Box>
@@ -327,7 +340,7 @@ const DeveloperSettings = () => {
 
           <Box>
             <Typography level='title-sm' mb={1}>
-              Refresh Token
+              {t('developer.tokens.refreshToken')}
             </Typography>
             {isNativePlatform ? (
               <>
@@ -339,7 +352,9 @@ const DeveloperSettings = () => {
                     flexWrap: 'wrap',
                   }}
                 >
-                  <Typography level='body-sm'>Time Left:</Typography>
+                  <Typography level='body-sm'>
+                    {t('developer.tokens.timeLeft')}
+                  </Typography>
                   <Chip
                     color={getExpiryStatus(timeLeft.refresh)}
                     variant='soft'
@@ -349,13 +364,15 @@ const DeveloperSettings = () => {
                 </Box>
                 {refreshTokenExpiry && (
                   <Typography level='body-xs' sx={{ mt: 0.5 }} color='neutral'>
-                    Expires: {new Date(refreshTokenExpiry).toLocaleString()}
+                    {t('developer.tokens.expires', {
+                      date: new Date(refreshTokenExpiry).toLocaleString(locale),
+                    })}
                   </Typography>
                 )}
               </>
             ) : (
               <Typography level='body-sm' color='neutral'>
-                Refresh tokens are managed via HTTP-only cookies on web platform
+                {t('developer.tokens.cookieManaged')}
               </Typography>
             )}
           </Box>
@@ -364,13 +381,17 @@ const DeveloperSettings = () => {
 
       <Card variant='outlined'>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <Typography level='title-lg'>Platform Information</Typography>
+          <Typography level='title-lg'>
+            {t('developer.platform.title')}
+          </Typography>
 
           <Box>
             <Typography level='body-sm'>
-              Platform:{' '}
+              {t('developer.platform.platform')}{' '}
               <Chip variant='soft' size='sm'>
-                {isNativePlatform ? 'Native' : 'Web'}
+                {isNativePlatform
+                  ? t('developer.platform.native')
+                  : t('developer.platform.web')}
               </Chip>
             </Typography>
           </Box>
@@ -390,7 +411,7 @@ const DeveloperSettings = () => {
               }}
             >
               <Typography level='title-lg'>
-                Scheduled Local Notifications
+                {t('developer.scheduled.title')}
               </Typography>
               <Button
                 size='sm'
@@ -400,7 +421,7 @@ const DeveloperSettings = () => {
                 loading={isLoadingNotifications}
                 disabled={isLoadingNotifications}
               >
-                Refresh
+                {t('common:actions.refresh')}
               </Button>
             </Box>
 
@@ -408,12 +429,12 @@ const DeveloperSettings = () => {
 
             {scheduledNotifications.length === 0 ? (
               <Typography level='body-sm' color='neutral'>
-                No scheduled notifications
+                {t('developer.scheduled.empty')}
               </Typography>
             ) : (
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                 <Typography level='body-sm'>
-                  Total scheduled:{' '}
+                  {t('developer.scheduled.total')}{' '}
                   <Chip variant='soft' size='sm'>
                     {scheduledNotifications.length}
                   </Chip>
@@ -436,9 +457,7 @@ const DeveloperSettings = () => {
                       ? new Date(scheduleTime)
                       : null
                     const now = new Date()
-                    const timeUntil = scheduledDate
-                      ? scheduledDate - now
-                      : null
+                    const timeUntil = scheduledDate ? scheduledDate - now : null
 
                     return (
                       <Card
@@ -454,10 +473,12 @@ const DeveloperSettings = () => {
                           }}
                         >
                           <Typography level='title-sm'>
-                            {notification.title || 'No title'}
+                            {notification.title ||
+                              t('developer.scheduled.noTitle')}
                           </Typography>
                           <Typography level='body-xs' color='neutral'>
-                            {notification.body || 'No body'}
+                            {notification.body ||
+                              t('developer.scheduled.noBody')}
                           </Typography>
 
                           <Box
@@ -480,16 +501,18 @@ const DeveloperSettings = () => {
                                 >
                                   {timeUntil && timeUntil > 0
                                     ? formatTimeLeft(timeUntil)
-                                    : 'Past due'}
+                                    : t('developer.scheduled.pastDue')}
                                 </Chip>
                                 <Typography level='body-xs' color='neutral'>
-                                  {scheduledDate.toLocaleString()}
+                                  {scheduledDate.toLocaleString(locale)}
                                 </Typography>
                               </>
                             )}
                             {notification.extra?.choreId && (
                               <Chip size='sm' variant='outlined'>
-                                Chore ID: {notification.extra.choreId}
+                                {t('developer.scheduled.choreId', {
+                                  id: notification.extra.choreId,
+                                })}
                               </Chip>
                             )}
                           </Box>
@@ -506,11 +529,11 @@ const DeveloperSettings = () => {
 
       <Card variant='outlined'>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <Typography level='title-lg'>Server-Sent Events (SSE)</Typography>
+          <Typography level='title-lg'>{t('developer.sse.title')}</Typography>
 
           <Box>
             <Typography level='title-sm' mb={1}>
-              Connection Status
+              {t('developer.sse.connectionStatus')}
             </Typography>
             <Box
               sx={{

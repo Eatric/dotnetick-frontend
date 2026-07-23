@@ -13,6 +13,7 @@ import {
 import moment from 'moment'
 import { useEffect, useState } from 'react'
 import { useResponsiveModal } from '../../../hooks/useResponsiveModal'
+import useAppTranslation from '../../../i18n/useAppTranslation'
 import { useNotification } from '../../../service/NotificationProvider'
 import {
   useChoreTimer,
@@ -23,6 +24,7 @@ import ConfirmationModal from './ConfirmationModal'
 
 const TimerEditModal = ({ isOpen, onClose, choreId, onTimerUpdate }) => {
   const { ResponsiveModal } = useResponsiveModal()
+  const { t } = useAppTranslation('chores')
 
   const [timerData, setTimerData] = useState(null)
   const [loading, setLoading] = useState(false)
@@ -56,7 +58,6 @@ const TimerEditModal = ({ isOpen, onClose, choreId, onTimerUpdate }) => {
       if (interval) clearInterval(interval)
     }
   }, [isOpen, timerData])
-
 
   const formatTime = seconds => {
     const hours = Math.floor(seconds / 3600)
@@ -304,17 +305,17 @@ const TimerEditModal = ({ isOpen, onClose, choreId, onTimerUpdate }) => {
         size='lg'
         fullWidth={true}
       >
-        <Typography level='h4'>Timer Details</Typography>
+        <Typography level='h4'>{t('timerEdit.title')}</Typography>
 
         {loading && (
           <Alert color='neutral' sx={{ mb: 2 }}>
-            Loading timer data...
+            {t('timerEdit.loading')}
           </Alert>
         )}
 
         {!loading && !timerData && (
           <Alert color='warning' sx={{ mb: 2 }}>
-            No timer data found for this chore.
+            {t('timerEdit.empty')}
           </Alert>
         )}
 

@@ -4,8 +4,10 @@ import { Preferences } from '@capacitor/preferences'
 import { Button, Snackbar, Stack, Typography } from '@mui/joy'
 import { useEffect, useState } from 'react'
 import { registerPushNotifications } from '../../CapacitorListener'
+import useAppTranslation from '../../i18n/useAppTranslation'
 
 const NotificationAccessSnackbar = () => {
+  const { t } = useAppTranslation(['chores', 'common'])
   const [open, setOpen] = useState(false)
 
   // Define the function outside of useEffect
@@ -48,10 +50,11 @@ const NotificationAccessSnackbar = () => {
       })}
     >
       <div>
-        <Typography level='title-lg'>Need Notification?</Typography>
+        <Typography level='title-lg'>
+          {t('notificationAccess.title')}
+        </Typography>
         <Typography sx={{ mt: 1, mb: 2 }}>
-          You need to enable permission to receive notifications, do you want to
-          enable it?
+          {t('notificationAccess.description')}
         </Typography>
         <Stack direction='row' spacing={1}>
           <Button
@@ -69,7 +72,7 @@ const NotificationAccessSnackbar = () => {
               } catch (error) {
                 console.error('Error setting up notifications:', error)
               }
-              
+
               await Preferences.set({
                 key: 'notificationPreferences',
                 value: JSON.stringify(notificationPreferences),
@@ -77,7 +80,7 @@ const NotificationAccessSnackbar = () => {
               setOpen(false)
             }}
           >
-            Yes
+            {t('common:actions.yes')}
           </Button>
           <Button
             variant='outlined'
@@ -91,7 +94,7 @@ const NotificationAccessSnackbar = () => {
               setOpen(false)
             }}
           >
-            No, Keep it Disabled
+            {t('notificationAccess.keepDisabled')}
           </Button>
         </Stack>
       </div>

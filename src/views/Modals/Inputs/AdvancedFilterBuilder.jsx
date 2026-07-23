@@ -14,10 +14,52 @@ import {
 } from '@mui/joy'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useResponsiveModal } from '../../../hooks/useResponsiveModal'
+import useAppTranslation from '../../../i18n/useAppTranslation'
 import { FILTER_COLORS } from '../../../utils/Colors'
 import { applyFilter } from '../../../utils/FilterEngine'
 import Priorities from '../../../utils/Priorities'
 import { useFilters } from '../../Filters/FilterQueries'
+
+const STATUS_KEYS = {
+  0: 'active',
+  1: 'started',
+  2: 'inProgress',
+  3: 'pendingApproval',
+}
+
+const FIELD_KEYS = [
+  'assignee',
+  'createdBy',
+  'priority',
+  'label',
+  'project',
+  'status',
+  'dueDate',
+  'points',
+]
+
+const DUE_DATE_OPERATOR_KEYS = [
+  'isOverdue',
+  'isDueToday',
+  'isDueTomorrow',
+  'isDueThisWeek',
+  'isDueThisMonth',
+  'hasNoDueDate',
+  'hasDueDate',
+]
+
+const POINT_OPERATOR_KEYS = [
+  'equals',
+  'greaterThan',
+  'lessThan',
+  'greaterThanOrEqual',
+  'lessThanOrEqual',
+]
+
+const getColorKey = name =>
+  name
+    .replace(/\s+(.)/g, (_, char) => char.toUpperCase())
+    .replace(/^./, char => char.toLowerCase())
 
 const AdvancedFilterBuilder = ({
   isOpen,
@@ -30,6 +72,7 @@ const AdvancedFilterBuilder = ({
   userProfile = null,
   editingFilter = null,
 }) => {
+  const { t } = useAppTranslation('chores')
   const { ResponsiveModal } = useResponsiveModal()
   const listContainerRef = useRef(null)
   const conditionRefs = useRef([])
@@ -41,6 +84,15 @@ const AdvancedFilterBuilder = ({
   ])
   const [error, setError] = useState('')
   const { data: existedFilters = [] } = useFilters()
+  const getPriorityLabel = value => {
+    const priority = Priorities.find(p => p.value === value)
+    if (value === 0) return t('edit.noPriority')
+    return priority?.name || t('advancedFilter.fields.priority')
+  }
+  const getColorLabel = color =>
+    t(`advancedFilter.colors.${getColorKey(color.name)}`, {
+      defaultValue: color.name,
+    })
 
   const filterNameExists = (name, excludeId = null) => {
     return existedFilters.some(
@@ -151,13 +203,13 @@ const AdvancedFilterBuilder = ({
 
   const handleSave = () => {
     if (!filterName.trim()) {
-      setError('Please enter a filter name')
+      setError(t('advancedFilter.errors.missingName'))
       return
     }
 
     // Check for duplicate name, excluding current filter if editing
     if (filterNameExists(filterName.trim(), editingFilter?.id)) {
-      setError('A filter with this name already exists')
+      setError(t('advancedFilter.errors.duplicateName'))
       return
     }
 
@@ -167,7 +219,7 @@ const AdvancedFilterBuilder = ({
     })
 
     if (conditions.length === 0 || validConditions.length === 0) {
-      setError('Please add at least one filter condition')
+      setError(t('advancedFilter.errors.missingCondition'))
       return
     }
 
@@ -198,7 +250,7 @@ const AdvancedFilterBuilder = ({
             onChange={(_, newValue) =>
               updateCondition(index, 'value', newValue)
             }
-            placeholder='Select assignees'
+            placeholder={t('advancedFilter.placeholder.assignee')}
             sx={{ width: '100%' }}
             slotProps={{
               listbox: {
@@ -215,7 +267,9 @@ const AdvancedFilterBuilder = ({
                   )
                   return (
                     <Chip key={`${value}-${idx}`} size='sm'>
-                      {member?.displayName || member?.username || 'Unknown'}
+                      {member?.displayName ||
+                        member?.username ||
+                        t('advancedFilter.unknown')}
                     </Chip>
                   )
                 })}
@@ -241,7 +295,7 @@ const AdvancedFilterBuilder = ({
             onChange={(_, newValue) =>
               updateCondition(index, 'value', newValue)
             }
-            placeholder='Select creators'
+            placeholder={t('advancedFilter.placeholder.createdBy')}
             sx={{ width: '100%' }}
             slotProps={{
               listbox: {
@@ -259,7 +313,9 @@ const AdvancedFilterBuilder = ({
                   )
                   return (
                     <Chip key={`${value}-${idx}`} size='sm'>
-                      {member?.displayName || member?.username || 'Unknown'}
+                      {member?.displayName ||
+                        member?.username ||
+                        t('advancedFilter.unknown')}
                     </Chip>
                   )
                 })}
@@ -285,7 +341,7 @@ const AdvancedFilterBuilder = ({
             onChange={(_, newValue) =>
               updateCondition(index, 'value', newValue)
             }
-            placeholder='Select priorities'
+            placeholder={t('advancedFilter.placeholder.priority')}
             sx={{ width: '100%' }}
             slotProps={{
               listbox: {
@@ -297,10 +353,9 @@ const AdvancedFilterBuilder = ({
               <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
                 {selected.map((selectedElement, idx) => {
                   const value = selectedElement.value
-                  const priority = Priorities.find(p => p.value === value)
                   return (
                     <Chip key={`priority-${value}-${idx}`} size='sm'>
-                      {priority?.name || `Priority ${value}`}
+                      {getPriorityLabel(value)}
                     </Chip>
                   )
                 })}
@@ -312,7 +367,7 @@ const AdvancedFilterBuilder = ({
                 key={`priority-opt-${priority.value}-${idx}`}
                 value={priority.value}
               >
-                {priority.name}
+                {getPriorityLabel(priority.value)}
               </Option>
             ))}
           </Select>
@@ -326,7 +381,7 @@ const AdvancedFilterBuilder = ({
             onChange={(_, newValue) =>
               updateCondition(index, 'value', newValue)
             }
-            placeholder='Select labels'
+            placeholder={t('advancedFilter.placeholder.label')}
             sx={{ width: '100%' }}
             slotProps={{
               listbox: {
@@ -342,7 +397,7 @@ const AdvancedFilterBuilder = ({
                   const label = labels.find(l => String(l.id) === String(value))
                   return (
                     <Chip key={`label-chip-${value}-${idx}`} size='sm'>
-                      {label?.name || 'Unknown'}
+                      {label?.name || t('advancedFilter.unknown')}
                     </Chip>
                   )
                 })}
@@ -365,7 +420,7 @@ const AdvancedFilterBuilder = ({
             onChange={(_, newValue) =>
               updateCondition(index, 'value', newValue)
             }
-            placeholder='Select projects'
+            placeholder={t('advancedFilter.placeholder.project')}
             sx={{ width: '100%' }}
             slotProps={{
               listbox: {
@@ -380,7 +435,7 @@ const AdvancedFilterBuilder = ({
                   if (value === 'default')
                     return (
                       <Chip key={`default-${idx}`} size='sm'>
-                        Default
+                        {t('advancedFilter.defaultProject')}
                       </Chip>
                     )
                   const project = projects.find(
@@ -388,14 +443,16 @@ const AdvancedFilterBuilder = ({
                   )
                   return (
                     <Chip key={`project-chip-${value}-${idx}`} size='sm'>
-                      {project?.name || 'Unknown'}
+                      {project?.name || t('advancedFilter.unknown')}
                     </Chip>
                   )
                 })}
               </Box>
             )}
           >
-            <Option value='default'>Default Project</Option>
+            <Option value='default'>
+              {t('advancedFilter.defaultProject')}
+            </Option>
             {projects
               .filter(p => p.id !== 'default')
               .map((project, idx) => (
@@ -417,7 +474,7 @@ const AdvancedFilterBuilder = ({
             onChange={(_, newValue) =>
               updateCondition(index, 'value', newValue)
             }
-            placeholder='Select statuses'
+            placeholder={t('advancedFilter.placeholder.status')}
             sx={{ width: '100%' }}
             slotProps={{
               listbox: {
@@ -429,25 +486,22 @@ const AdvancedFilterBuilder = ({
               <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
                 {selected.map((selectedElement, idx) => {
                   const value = selectedElement.value
-                  const statusLabels = {
-                    0: 'Active',
-                    1: 'Started',
-                    2: 'In Progress',
-                    3: 'Pending Approval',
-                  }
                   return (
                     <Chip key={`status-chip-${value}-${idx}`} size='sm'>
-                      {statusLabels[value] || 'Unknown'}
+                      {STATUS_KEYS[value]
+                        ? t(`advancedFilter.statuses.${STATUS_KEYS[value]}`)
+                        : t('advancedFilter.unknown')}
                     </Chip>
                   )
                 })}
               </Box>
             )}
           >
-            <Option value={0}>Active</Option>
-            <Option value={1}>Started</Option>
-            <Option value={2}>In Progress</Option>
-            <Option value={3}>Pending Approval</Option>
+            {Object.entries(STATUS_KEYS).map(([value, key]) => (
+              <Option key={value} value={Number(value)}>
+                {t(`advancedFilter.statuses.${key}`)}
+              </Option>
+            ))}
           </Select>
         )
 
@@ -466,13 +520,11 @@ const AdvancedFilterBuilder = ({
               },
             }}
           >
-            <Option value='isOverdue'>Is Overdue</Option>
-            <Option value='isDueToday'>Is Due Today</Option>
-            <Option value='isDueTomorrow'>Is Due Tomorrow</Option>
-            <Option value='isDueThisWeek'>Is Due This Week</Option>
-            <Option value='isDueThisMonth'>Is Due This Month</Option>
-            <Option value='hasNoDueDate'>Has No Due Date</Option>
-            <Option value='hasDueDate'>Has Due Date</Option>
+            {DUE_DATE_OPERATOR_KEYS.map(key => (
+              <Option key={key} value={key}>
+                {t(`advancedFilter.operators.${key}`)}
+              </Option>
+            ))}
           </Select>
         )
 
@@ -492,11 +544,11 @@ const AdvancedFilterBuilder = ({
                 },
               }}
             >
-              <Option value='equals'>Equals</Option>
-              <Option value='greaterThan'>Greater Than</Option>
-              <Option value='lessThan'>Less Than</Option>
-              <Option value='greaterThanOrEqual'>Greater Than or Equal</Option>
-              <Option value='lessThanOrEqual'>Less Than or Equal</Option>
+              {POINT_OPERATOR_KEYS.map(key => (
+                <Option key={key} value={key}>
+                  {t(`advancedFilter.operators.${key}`)}
+                </Option>
+              ))}
             </Select>
             <Input
               type='number'
@@ -525,14 +577,18 @@ const AdvancedFilterBuilder = ({
       onClose={onClose}
       size='lg'
       fullWidth={true}
-      title={editingFilter ? 'Edit Filter' : 'Create Advanced Filter'}
+      title={
+        editingFilter
+          ? t('advancedFilter.editTitle')
+          : t('advancedFilter.createTitle')
+      }
       footer={
         <Box sx={{ display: 'flex', gap: 1, justifyContent: 'flex-end' }}>
           <Button variant='outlined' color='neutral' onClick={onClose}>
-            Cancel
+            {t('advancedFilter.cancel')}
           </Button>
           <Button variant='solid' color='primary' onClick={handleSave}>
-            Save
+            {t('advancedFilter.save')}
           </Button>
         </Box>
       }
@@ -547,10 +603,10 @@ const AdvancedFilterBuilder = ({
       >
         <Box>
           <Typography level='body-sm' sx={{ mb: 1 }}>
-            Filter Name
+            {t('advancedFilter.name')}
           </Typography>
           <Input
-            placeholder='e.g. Important Tasks due soon, Tasks for John, etc.'
+            placeholder={t('advancedFilter.namePlaceholder')}
             value={filterName}
             onChange={e => {
               setFilterName(e.target.value)
@@ -568,10 +624,10 @@ const AdvancedFilterBuilder = ({
 
         <Box>
           <Typography level='body-sm' sx={{ mb: 1 }}>
-            Description (Optional)
+            {t('advancedFilter.description')}
           </Typography>
           <Textarea
-            placeholder='Optional description for this filter...'
+            placeholder={t('advancedFilter.descriptionPlaceholder')}
             value={filterDescription}
             onChange={e => setFilterDescription(e.target.value)}
             minRows={2}
@@ -581,7 +637,7 @@ const AdvancedFilterBuilder = ({
 
         <Box>
           <Typography level='body-sm' sx={{ mb: 1 }}>
-            Color
+            {t('advancedFilter.color')}
           </Typography>
           <Select
             value={filterColor}
@@ -605,7 +661,9 @@ const AdvancedFilterBuilder = ({
                   />
                 }
               >
-                {selected.label}
+                {getColorLabel(
+                  FILTER_COLORS.find(color => color.value === selected.value),
+                )}
               </Typography>
             )}
           >
@@ -620,7 +678,7 @@ const AdvancedFilterBuilder = ({
                       background: color.value,
                     }}
                   />
-                  <Typography>{color.name}</Typography>
+                  <Typography>{getColorLabel(color)}</Typography>
                 </Box>
               </Option>
             ))}
@@ -636,7 +694,7 @@ const AdvancedFilterBuilder = ({
           }}
         >
           <Typography level='body-sm' sx={{ mb: 1 }}>
-            Filter Conditions (All must match)
+            {t('advancedFilter.allMustMatch')}
           </Typography>
 
           <List
@@ -673,7 +731,9 @@ const AdvancedFilterBuilder = ({
                   }}
                 >
                   <Typography level='body-xs' color='neutral'>
-                    Condition {index + 1}
+                    {t('advancedFilter.conditionNumber', {
+                      count: index + 1,
+                    })}
                   </Typography>
                   <IconButton
                     size='sm'
@@ -688,7 +748,7 @@ const AdvancedFilterBuilder = ({
 
                 <Box sx={{ width: '100%' }}>
                   <Typography level='body-xs' sx={{ mb: 0.5 }}>
-                    Field
+                    {t('advancedFilter.field')}
                   </Typography>
                   <Select
                     value={condition.type}
@@ -703,22 +763,19 @@ const AdvancedFilterBuilder = ({
                       },
                     }}
                   >
-                    <Option value='assignee'>Assignee</Option>
-                    <Option value='createdBy'>Created By</Option>
-                    <Option value='priority'>Priority</Option>
-                    <Option value='label'>Label</Option>
-                    <Option value='project'>Project</Option>
-                    <Option value='status'>Status</Option>
-                    <Option value='dueDate'>Due Date</Option>
-                    <Option value='points'>Points</Option>
+                    {FIELD_KEYS.map(key => (
+                      <Option key={key} value={key}>
+                        {t(`advancedFilter.fields.${key}`)}
+                      </Option>
+                    ))}
                   </Select>
                 </Box>
 
                 <Box sx={{ width: '100%' }}>
                   <Typography level='body-xs' sx={{ mb: 0.5 }}>
                     {condition.type === 'dueDate' || condition.type === 'points'
-                      ? 'Condition'
-                      : 'Value'}
+                      ? t('advancedFilter.condition')
+                      : t('advancedFilter.value')}
                   </Typography>
                   {renderValueSelector(condition, index)}
                 </Box>
@@ -733,7 +790,7 @@ const AdvancedFilterBuilder = ({
             onClick={addCondition}
             sx={{ mt: 1 }}
           >
-            Add Condition
+            {t('advancedFilter.addCondition')}
           </Button>
         </Box>
 
@@ -746,14 +803,18 @@ const AdvancedFilterBuilder = ({
               mb: 1,
             }}
           >
-            <Typography level='body-sm'>Preview</Typography>
+            <Typography level='body-sm'>
+              {t('advancedFilter.preview')}
+            </Typography>
             <Box sx={{ display: 'flex', gap: 1 }}>
               <Chip size='sm' variant='soft' color='neutral'>
-                {previewCount} tasks
+                {t('advancedFilter.taskCount', { count: previewCount })}
               </Chip>
               {previewOverdueCount > 0 && (
                 <Chip size='sm' variant='solid' color='danger'>
-                  {previewOverdueCount} overdue
+                  {t('advancedFilter.overdueCount', {
+                    count: previewOverdueCount,
+                  })}
                 </Chip>
               )}
             </Box>
@@ -776,7 +837,7 @@ const AdvancedFilterBuilder = ({
                 color='neutral'
                 sx={{ textAlign: 'center', py: 2 }}
               >
-                No tasks match these filters
+                {t('advancedFilter.noMatches')}
               </Typography>
             ) : (
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
@@ -798,7 +859,9 @@ const AdvancedFilterBuilder = ({
                     color='neutral'
                     sx={{ textAlign: 'center', mt: 0.5 }}
                   >
-                    ...and {previewCount - 3} more
+                    {t('advancedFilter.previewMore', {
+                      count: previewCount - 3,
+                    })}
                   </Typography>
                 )}
               </Box>

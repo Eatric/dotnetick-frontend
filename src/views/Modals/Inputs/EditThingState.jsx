@@ -1,16 +1,18 @@
 import {
-    Box,
-    Button,
-    FormControl,
-    FormHelperText,
-    Input,
-    Typography,
+  Box,
+  Button,
+  FormControl,
+  FormHelperText,
+  Input,
+  Typography,
 } from '@mui/joy'
 import { useState } from 'react'
 import { useResponsiveModal } from '../../../hooks/useResponsiveModal'
+import useAppTranslation from '../../../i18n/useAppTranslation'
 
 function EditThingStateModal({ isOpen, onClose, onSave, currentThing }) {
   const { ResponsiveModal } = useResponsiveModal()
+  const { t } = useAppTranslation(['things', 'common'])
 
   const [state, setState] = useState(currentThing?.state || '')
   const [errors, setErrors] = useState({})
@@ -19,7 +21,7 @@ function EditThingStateModal({ isOpen, onClose, onSave, currentThing }) {
     const newErrors = {}
 
     if (state.trim() === '') {
-      newErrors.state = 'State is required'
+      newErrors.state = t('modals.thing.errors.stateRequired')
     }
 
     setErrors(newErrors)
@@ -45,12 +47,12 @@ function EditThingStateModal({ isOpen, onClose, onSave, currentThing }) {
       onClose={onClose}
       size='lg'
       fullWidth={true}
-      title='Update state'
+      title={t('modals.thing.updateStateTitle')}
     >
       <FormControl>
-        <Typography>Value</Typography>
+        <Typography>{t('modals.thing.value')}</Typography>
         <Input
-          placeholder='Thing value'
+          placeholder={t('modals.thing.valuePlaceholder')}
           value={state || ''}
           onChange={e => setState(e.target.value)}
           sx={{ minWidth: 300 }}
@@ -60,10 +62,14 @@ function EditThingStateModal({ isOpen, onClose, onSave, currentThing }) {
 
       <Box display={'flex'} justifyContent={'space-around'} mt={1}>
         <Button size='lg' onClick={handleSave} fullWidth sx={{ mr: 1 }}>
-          {currentThing?.id ? 'Update' : 'Create'}
+          {currentThing?.id
+            ? t('common:actions.update')
+            : t('common:actions.create')}
         </Button>
         <Button size='lg' onClick={onClose} variant='outlined'>
-          {currentThing?.id ? 'Cancel' : 'Close'}
+          {currentThing?.id
+            ? t('common:actions.cancel')
+            : t('common:actions.close')}
         </Button>
       </Box>
     </ResponsiveModal>

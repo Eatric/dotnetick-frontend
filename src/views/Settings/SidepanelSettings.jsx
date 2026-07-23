@@ -26,6 +26,7 @@ import {
   Typography,
 } from '@mui/joy'
 import { useEffect, useState } from 'react'
+import useAppTranslation from '../../i18n/useAppTranslation'
 import {
   DEFAULT_SIDEPANEL_CONFIG,
   getSidepanelConfig,
@@ -34,6 +35,7 @@ import {
 import SettingsLayout from './SettingsLayout'
 
 const SidepanelSettings = () => {
+  const { t } = useAppTranslation(['settings', 'common'])
   const [config, setConfig] = useState(getSidepanelConfig())
 
   const getIcon = iconName => {
@@ -93,15 +95,14 @@ const SidepanelSettings = () => {
   }
 
   return (
-    <SettingsLayout title='Sidepanel Customization'>
+    <SettingsLayout title={t('overview.cards.sidepanel.title')}>
       <div className='grid gap-4'>
         <Box>
           <Typography level='h4' sx={{ mb: 2 }}>
-            Sidepanel Settings
+            {t('sidepanel.title')}
           </Typography>
           <Typography level='body-md' sx={{ mb: 3 }}>
-            Customize which cards appear in the sidepanel and their order. Drag
-            and drop to reorder, or toggle visibility for each card.
+            {t('sidepanel.description')}
           </Typography>
 
           <DragDropContext onDragEnd={handleDragEnd}>
@@ -176,7 +177,9 @@ const SidepanelSettings = () => {
                                   level='title-sm'
                                   sx={{ fontWeight: 600 }}
                                 >
-                                  {item.name}
+                                  {t(`sidepanel.cards.${item.id}.name`, {
+                                    defaultValue: item.name,
+                                  })}
                                 </Typography>
                                 <Typography
                                   level='body-xs'
@@ -184,7 +187,10 @@ const SidepanelSettings = () => {
                                     color: 'var(--joy-palette-text-tertiary)',
                                   }}
                                 >
-                                  - {item.description}
+                                  -{' '}
+                                  {t(`sidepanel.cards.${item.id}.description`, {
+                                    defaultValue: item.description,
+                                  })}
                                 </Typography>
                               </Box>
                             </ListItemContent>
@@ -226,10 +232,10 @@ const SidepanelSettings = () => {
               onClick={resetToDefaults}
               size='sm'
             >
-              Reset to Defaults
+              {t('sidepanel.reset')}
             </Button>
             <FormHelperText sx={{ mt: 1 }}>
-              This will restore all cards to their default visibility and order.
+              {t('sidepanel.resetHelper')}
             </FormHelperText>
           </Box>
         </Box>

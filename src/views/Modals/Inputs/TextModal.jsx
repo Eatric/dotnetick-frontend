@@ -1,6 +1,7 @@
 import { Box, Button, Textarea } from '@mui/joy'
 import { useState } from 'react'
 import { useResponsiveModal } from '../../../hooks/useResponsiveModal'
+import useAppTranslation from '../../../i18n/useAppTranslation'
 
 function TextModal({
   isOpen,
@@ -12,6 +13,7 @@ function TextModal({
   cancelText,
 }) {
   const { ResponsiveModal } = useResponsiveModal()
+  const { t } = useAppTranslation('common')
 
   const [text, setText] = useState(current)
 
@@ -29,7 +31,7 @@ function TextModal({
       title={title}
     >
       <Textarea
-        placeholder='Type in here…'
+        placeholder={t('autocomplete.placeholder')}
         value={text}
         onChange={e => setText(e.target.value)}
         minRows={2}
@@ -39,10 +41,10 @@ function TextModal({
 
       <Box display={'flex'} justifyContent={'space-around'} mt={1}>
         <Button size='lg' onClick={handleSave} fullWidth sx={{ mr: 1 }}>
-          {okText ? okText : 'Save'}
+          {okText ? okText : t('actions.save')}
         </Button>
         <Button size='lg' onClick={onClose} variant='outlined'>
-          {cancelText ? cancelText : 'Cancel'}
+          {cancelText ? cancelText : t('actions.cancel')}
         </Button>
       </Box>
     </ResponsiveModal>

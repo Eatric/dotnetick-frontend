@@ -26,11 +26,40 @@
     "nudge": "Nudge",
     "pending": "Pending",
     "reject": "Reject",
+    "restore": "Restore",
     "schedule": "Schedule",
     "skip": "Skip",
     "start": "Start"
   },
   "createButton": "Create new task (Cmd+C)",
+  "overview": {
+    "changeDueDate": "Change due date",
+    "columns": {
+      "action": "Action",
+      "assignee": "Assignee",
+      "chore": "Task",
+      "due": "Due",
+      "status": "Status"
+    },
+    "newChore": "New task",
+    "noDueDate": "No due date",
+    "selectPerformer": "Please select a performer",
+    "status": {
+      "due": "Due",
+      "noDueDate": "No due date",
+      "overdue": "Overdue",
+      "soon": "Soon"
+    },
+    "title": "Tasks overview",
+    "unassigned": "Unassigned"
+  },
+  "archived": {
+    "deleteSelectedTitle": "Delete selected tasks (E)",
+    "restoreSelectedTitle": "Restore selected tasks (R)",
+    "searchPlaceholder": "Search archived tasks",
+    "switchCards": "Switch to Card view",
+    "switchCompact": "Switch to Compact view"
+  },
   "actionMenu": {
     "changeDueDate": "Change due date",
     "clone": "Clone",
@@ -49,8 +78,156 @@
     "weekend": "Weekend",
     "writeNfc": "Write to NFC"
   },
+  "actionModals": {
+    "changeDueDate": "Change due date",
+    "completeInPast": "Save task that you completed in the past",
+    "completeNote": "Add note to attach to this completion:",
+    "delegate": "Delegate to someone else",
+    "selectPerformer": "Select a performer"
+  },
+  "activities": {
+    "by": "by {name}",
+    "completed": "Completed",
+    "done": "Done",
+    "justNow": "Just now",
+    "late": "Late",
+    "loading": "Loading activities...",
+    "noRecent": "No recent activities",
+    "noteTitle": "Note - {name}",
+    "pendingApproval": "Pending approval",
+    "points": "{count} pts",
+    "recent": "Recent Activities",
+    "rejected": "Rejected",
+    "showMore": "Show more",
+    "skipped": "Skipped",
+    "started": "Started",
+    "unknown": "Unknown",
+    "unknownTask": "Unknown task"
+  },
+  "addTask": {
+    "assignees": "Assignees",
+    "cancel": "Cancel",
+    "create": "Create",
+    "description": "Description",
+    "dueDate": "Due date",
+    "dueDateHint": "Specify dates with phrases like <tomorrow>tomorrow</tomorrow>, <nextWeek>next week</nextWeek>, <monday>Monday</monday>, or <date>August 1st at 12pm</date>.",
+    "dueDateTitle": "Due date:",
+    "editNotifications": "Edit notifications",
+    "frequencyHint": "Set recurring tasks with terms like <daily>daily</daily>, <weekly>weekly</weekly>, <monthly>monthly</monthly>, <yearly>yearly</yearly>, or patterns such as <pattern>every Tuesday and Thursday</pattern>.",
+    "frequencyTitle": "Frequency:",
+    "helpDescription": "This feature lets you create a task simply by typing a sentence. It tries to parse the sentence to identify the task's due date, priority, and frequency.",
+    "helpExamples": "Examples:",
+    "inputLabel": "Task in a sentence:",
+    "notificationSchedule": "Notification schedule",
+    "placeholder": "Type your full text here...",
+    "priorityHint": "For highest priority use one of the keywords <p1>P1</p1>, <urgent>Urgent</urgent>, <important>Important</important>, or <asap>ASAP</asap>. For lower priorities, use <p2>P2</p2>, <p3>P3</p3>, or <p4>P4</p4>.",
+    "priorityTitle": "Priority:",
+    "subtasks": "Subtasks",
+    "title": "Create new task",
+    "titleField": "Title"
+  },
+  "advancedFilter": {
+    "addCondition": "Add condition",
+    "allMustMatch": "Filter conditions (all must match)",
+    "cancel": "Cancel",
+    "color": "Color",
+    "colors": {
+      "amber": "Amber",
+      "ash": "Ash",
+      "blush": "Blush",
+      "charcoal": "Charcoal",
+      "cobalt": "Cobalt",
+      "coral": "Coral",
+      "emerald": "Emerald",
+      "grape": "Grape",
+      "lavender": "Lavender",
+      "lime": "Lime",
+      "mint": "Mint",
+      "mustard": "Mustard",
+      "ocean": "Ocean",
+      "peach": "Peach",
+      "periwinkle": "Periwinkle",
+      "rose": "Rose",
+      "ruby": "Ruby",
+      "salmon": "Salmon",
+      "sand": "Sand",
+      "sienna": "Sienna",
+      "skyBlue": "Sky blue",
+      "sunshine": "Sunshine",
+      "teal": "Teal",
+      "turquoise": "Turquoise"
+    },
+    "condition": "Condition",
+    "conditionNumber": "Condition {count}",
+    "createTitle": "Create advanced filter",
+    "defaultProject": "Default project",
+    "description": "Description (optional)",
+    "descriptionPlaceholder": "Optional description for this filter...",
+    "editTitle": "Edit filter",
+    "errors": {
+      "duplicateName": "A filter with this name already exists",
+      "missingCondition": "Please add at least one filter condition",
+      "missingName": "Please enter a filter name"
+    },
+    "field": "Field",
+    "fields": {
+      "assignee": "Assignee",
+      "createdBy": "Created by",
+      "dueDate": "Due date",
+      "label": "Label",
+      "points": "Points",
+      "priority": "Priority",
+      "project": "Project",
+      "status": "Status"
+    },
+    "name": "Filter name",
+    "namePlaceholder": "e.g. Important tasks due soon, tasks for John, etc.",
+    "noMatches": "No tasks match these filters",
+    "operators": {
+      "equals": "Equals",
+      "greaterThan": "Greater than",
+      "greaterThanOrEqual": "Greater than or equal",
+      "hasDueDate": "Has due date",
+      "hasNoDueDate": "Has no due date",
+      "isDueThisMonth": "Is due this month",
+      "isDueThisWeek": "Is due this week",
+      "isDueToday": "Is due today",
+      "isDueTomorrow": "Is due tomorrow",
+      "isOverdue": "Is overdue",
+      "lessThan": "Less than",
+      "lessThanOrEqual": "Less than or equal"
+    },
+    "overdueCount": "{count} overdue",
+    "placeholder": {
+      "assignee": "Select assignees",
+      "createdBy": "Select creators",
+      "label": "Select labels",
+      "priority": "Select priorities",
+      "project": "Select projects",
+      "status": "Select statuses"
+    },
+    "preview": "Preview",
+    "previewMore": "...and {count} more",
+    "save": "Save",
+    "statuses": {
+      "active": "Active",
+      "pendingApproval": "Pending approval",
+      "started": "Started",
+      "inProgress": "In progress"
+    },
+    "taskCount": "{count} tasks",
+    "unknown": "Unknown",
+    "value": "Value"
+  },
   "calendar": {
+    "assignedToOther": "Assigned to another user",
+    "highPriority": "High priority",
+    "lowPriority": "Low priority",
+    "mediumPriority": "Medium priority",
     "noTasks": "No tasks scheduled for this date",
+    "lowestPriority": "Lowest priority",
+    "overview": "Calendar overview",
+    "taskCount": "{count} task(s)",
     "tasksFor": "Tasks for {date}"
   },
   "edit": {
@@ -179,9 +356,60 @@
     "switchCompact": "Switch to Compact view",
     "switchTo": "Switch to Kanban view"
   },
+  "labels": {
+    "addAction": "Add label",
+    "addTitle": "Add label",
+    "color": "Color",
+    "editTitle": "Edit label",
+    "errors": {
+      "colorRequired": "Please select a color",
+      "nameExists": "Label with this name already exists",
+      "nameRequired": "Name cannot be empty",
+      "saveMessage": "Unable to save label. Please try again.",
+      "saveTitle": "Failed to save label"
+    },
+    "name": "Name",
+    "saveChanges": "Save changes"
+  },
   "multiSelect": {
+    "archiveSelected": "Archive selected tasks (X)",
+    "clear": "Clear",
+    "clearTitle": "Clear multi-select (Esc)",
+    "close": "Close",
+    "closeTitle": "Close multi-select (Esc)",
+    "completeSelected": "Complete selected tasks (Enter)",
+    "deleteSelected": "Delete selected tasks (Shift+X)",
     "disable": "Exit multi-select mode (Ctrl+S)",
-    "enable": "Enable multi-select mode (Ctrl+S)"
+    "enable": "Enable multi-select mode (Ctrl+S)",
+    "selectAll": "All",
+    "selectAllTitle": "Select all visible tasks (Ctrl+A)",
+    "selected": "{count} task(s) selected",
+    "skipSelected": "Skip selected tasks (/)",
+    "help": {
+      "actions": "Actions",
+      "clearOrExit": "Clear selection or exit multi-select mode",
+      "deleteSelected": "Delete selected tasks",
+      "gotIt": "Got it!",
+      "interface": "Interface",
+      "markCompleted": "Mark selected tasks as completed",
+      "quickAdd": "Quick add new task",
+      "selection": "Selection",
+      "selectVisible": "Select all visible tasks",
+      "showShortcuts": "Show keyboard shortcuts",
+      "subtitle": "Use these keyboard shortcuts to work more efficiently with multiple tasks:",
+      "title": "Multi-select mode"
+    }
+  },
+  "nudge": {
+    "description": "Send a gentle reminder to the assignee about this task. You can customize the message and choose who gets notified.",
+    "messageLabel": "Custom message (optional)",
+    "messagePlaceholder": "Add a personal message with your nudge...",
+    "notifyAll": "Notify all assignees",
+    "notifyAllHelper": "If enabled, all members who can see this task will be notified. Otherwise, only the assigned person will receive the nudge.",
+    "selfHostedWarning": "This feature is available on Donetick Cloud. Because this is a self-hosted instance, nudges require a Google Cloud account, Firebase Cloud Messaging (FCM), and a custom Android or iOS app build.",
+    "selfHostedWarningTitle": "Heads up!",
+    "send": "Send nudge",
+    "title": "Send nudge"
   },
   "notifications": {
     "deleteConfirm": "Are you sure you want to delete this task?",
@@ -196,6 +424,11 @@
     "saveSuccessTitle": "Task saved",
     "startFailedMessage": "Unable to start task",
     "startFailedTitle": "Failed to start"
+  },
+  "notificationAccess": {
+    "description": "You need to enable permission to receive notifications. Do you want to enable it?",
+    "keepDisabled": "No, keep it disabled",
+    "title": "Need notifications?"
   },
   "subtasks": {
     "add": "Add subtask",
@@ -212,11 +445,97 @@
     "updateFailedMessage": "The previous subtask state was restored.",
     "updateFailedTitle": "Failed to update subtask"
   },
+  "timer": {
+    "activePercent": "Active: {percent}",
+    "activeWork": "Active work",
+    "breakTime": "Break time",
+    "ended": "Ended: {time}",
+    "liveSession": "Live session",
+    "noTimeline": "No activity timeline available. Start working to see your activity pattern.",
+    "now": "Now: {time}",
+    "ongoing": "(ongoing)",
+    "pauseTimer": "Pause timer",
+    "sessionBreakdown": "Session breakdown",
+    "sessionTitle": "Session {index}: {duration} {status}",
+    "startTimer": "Start timer",
+    "started": "Started: {time}"
+  },
+  "timerEdit": {
+    "empty": "No timer data found for this task.",
+    "loading": "Loading timer data...",
+    "title": "Timer details"
+  },
+  "sort": {
+    "assignedTo": "Assigned to:",
+    "assignedToMe": "Assigned to me",
+    "assignedToOthers": "Assigned to others",
+    "buildAdvancedFilter": "Build advanced filter rules",
+    "createFilter": "Create filter",
+    "groupBy": "Group by",
+    "items": {
+      "default": "Smart",
+      "due_date": "Due date",
+      "labels": "Labels",
+      "priority": "Priority"
+    },
+    "quickFilters": "Quick filters",
+    "sortAndGroupTitle": "Sort and group (Ctrl+G)"
+  },
+  "summary": {
+    "description": "This is a summary of your chores",
+    "dueToday": "Due today",
+    "overdue": "Overdue",
+    "title": "Summary"
+  },
+  "sidepanel": {
+    "assignee": {
+      "empty": "No assigned tasks found",
+      "inProgress": "In progress",
+      "loading": "Loading tasks by assignee...",
+      "overdue": "Overdue",
+      "pendingReview": "Pending review",
+      "scheduled": "Scheduled",
+      "title": "Tasks by assignee"
+    },
+    "insights": {
+      "active": "Active",
+      "clickActiveToClear": "Click active filter to clear",
+      "descriptions": {
+        "due-today": "{count} task(s) due by end of day",
+        "due-this-week": "{count} task(s) due in the next 7 days",
+        "high-priority": "{count} task(s) require immediate attention",
+        "no-due-date": "{count} task(s) need a deadline",
+        "overdue": "{count} task(s) overdue",
+        "pending-approval": "{count} task(s) await approval"
+      },
+      "quickActions": "Quick actions based on your tasks",
+      "title": "Smart insights",
+      "titles": {
+        "due-today": "Due today",
+        "due-this-week": "Due this week",
+        "high-priority": "High priority",
+        "no-due-date": "No due date",
+        "overdue": "Overdue",
+        "pending-approval": "Pending approval"
+      }
+    }
+  },
+  "userSwitcher": {
+    "cancel": "Cancel",
+    "changeUser": "Change user",
+    "chooseUser": "Choose user",
+    "description": "Tasks will be filtered to show only assignments for the selected user.",
+    "switchToUser": "Switch to user view",
+    "title": "View tasks as"
+  },
   "view": {
+    "addNote": "Add a note",
+    "additionalNotes": "Additional notes:",
     "approve": "Approve",
     "reject": "Reject",
     "pendingApproval": "Pending approval",
     "markDone": "Mark as done",
+    "notePlaceholder": "Add a note about the completion...",
     "skipTitle": "Skip task",
     "skipConfirm": "Are you sure you want to skip this task?",
     "availableFrom": "Available to complete starting"
@@ -246,7 +565,11 @@
     "previewMonthly": "Every {occurrences} {days} of the month at {time}",
     "onDay": "on day",
     "ofSelectedMonths": "of the selected month(s)",
+    "plusFeature": "Plus Feature",
     "repeatOn": "Repeat on",
+    "triggerBasicUnavailable": "Thing-based triggers are not available in the Basic plan. Upgrade to Plus to automatically trigger tasks when device states change.",
+    "triggerThing": "Trigger this task based on a thing state",
+    "triggerThingHelper": "Is this something that should be done when a thing state changes?",
     "frequencyTypes": {
       "daily": "Daily",
       "weekly": "Weekly",

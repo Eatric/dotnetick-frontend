@@ -23,6 +23,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import RealTimeSettings from '../../components/RealTimeSettings'
 import SubscriptionModal from '../../components/SubscriptionModal'
+import useAppTranslation from '../../i18n/useAppTranslation'
 import Logo from '../../Logo'
 import { useUserProfile } from '../../queries/UserQueries'
 import { useNotification } from '../../service/NotificationProvider'
@@ -54,6 +55,7 @@ import StorageSettings from './StorageSettings'
 import ThemeToggle from './ThemeToggle'
 
 const Settings = () => {
+  const { t } = useAppTranslation(['settings', 'common'])
   const { data: userProfile } = useUserProfile()
   const queryClient = useQueryClient()
   const { showNotification } = useNotification()
@@ -236,7 +238,7 @@ const Settings = () => {
     <Container>
       <ProfileSettings />
       <div className='grid gap-4 py-4' id='circle'>
-        <Typography level='h3'>Circle settings</Typography>
+        <Typography level='h3'>{t('overview.cards.circle.title')}</Typography>
         <Divider />
         <Typography level='body-md'>
           Your account is automatically connected to a Circle when you create or
@@ -323,7 +325,7 @@ const Settings = () => {
           )}
         </Typography>
 
-        <Typography level='title-md'>Circle Members</Typography>
+        <Typography level='title-md'>{t('circle.membersTitle')}</Typography>
         {circleMembers.map(member => (
           <Card key={member.id} className='p-4'>
             <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -481,7 +483,7 @@ const Settings = () => {
             mb: 1,
           }}
         >
-          <Typography level='title-md'>Circle Member Requests</Typography>
+          <Typography level='title-md'>{t('circle.requestsTitle')}</Typography>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             {lastRefresh && (
               <Typography level='body-sm' color='neutral'>
@@ -545,7 +547,7 @@ const Settings = () => {
             </Button>
           </Card>
         ))}
-        <Divider> or </Divider>
+        <Divider>{t('common:actions.or')}</Divider>
 
         <Typography level='body-md'>
           if want to join someone else's Circle? Ask them for their unique
@@ -555,7 +557,7 @@ const Settings = () => {
         <Typography level='title-sm' mb={-1}>
           Enter Circle code:
           <Input
-            placeholder='Enter code'
+            placeholder={t('circle.join.codePlaceholder')}
             value={circleInviteCode}
             onChange={e => setCircleInviteCode(e.target.value)}
             size='lg'
@@ -623,7 +625,7 @@ const Settings = () => {
                   }
                 }}
                 variant='soft'
-                label='Enable Webhook'
+                label={t('advanced.enableWebhook')}
                 disabled={!isPlusAccount(userProfile)}
                 overlay
               />
@@ -643,7 +645,9 @@ const Settings = () => {
 
             {webhookURL !== null && (
               <Box>
-                <Typography level='title-sm'>Webhook URL</Typography>
+                <Typography level='title-sm'>
+                  {t('advanced.webhookUrl')}
+                </Typography>
                 <Input
                   value={webhookURL ? webhookURL : ''}
                   onChange={e => setWebhookURL(e.target.value)}
@@ -691,7 +695,7 @@ const Settings = () => {
       </div>
 
       <div className='grid gap-4 py-4' id='account'>
-        <Typography level='h3'>Account Settings</Typography>
+        <Typography level='h3'>{t('overview.cards.account.title')}</Typography>
         <Divider />
         <Typography level='body-md'>
           Change your account settings, type or update your password
@@ -896,7 +900,9 @@ const Settings = () => {
       <APITokenSettings />
       <StorageSettings />
       <div className='grid gap-4 py-4' id='sidepanel'>
-        <Typography level='h3'>Sidepanel Customization</Typography>
+        <Typography level='h3'>
+          {t('overview.cards.sidepanel.title')}
+        </Typography>
         <Divider />
         <Typography level='body-md'>
           Customize the layout and visibility of cards in the sidepanel. the
@@ -907,7 +913,7 @@ const Settings = () => {
       </div>
 
       <div className='grid gap-4 py-4' id='theme'>
-        <Typography level='h3'>Theme preferences</Typography>
+        <Typography level='h3'>{t('overview.cards.theme.title')}</Typography>
         <Divider />
         <Typography level='body-md'>
           Choose how the site looks to you. Select a single theme, or sync with

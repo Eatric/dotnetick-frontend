@@ -1701,7 +1701,7 @@ const MyChores = () => {
             onClick={() => {
               Navigate(`/chores/create`)
             }}
-            title='Create new chore (Cmd+C)'
+            title={t('createButton')}
           >
             <Add />
             <KeyboardShortcutHint

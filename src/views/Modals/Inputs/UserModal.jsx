@@ -1,7 +1,9 @@
 import { Avatar, Box, Button, List, ListItem, Typography } from '@mui/joy'
 import { useResponsiveModal } from '../../../hooks/useResponsiveModal'
+import useAppTranslation from '../../../i18n/useAppTranslation'
 
 const UserModal = ({ isOpen, performers = [], onSelect, onClose }) => {
+  const { t } = useAppTranslation('common')
   const { ResponsiveModal } = useResponsiveModal()
 
   return (
@@ -10,7 +12,7 @@ const UserModal = ({ isOpen, performers = [], onSelect, onClose }) => {
       onClose={onClose}
       size='lg'
       fullWidth={true}
-      title='Select User'
+      title={t('users.select')}
     >
       <List sx={{ mb: 2 }}>
         {performers.map(user => (
@@ -40,7 +42,7 @@ const UserModal = ({ isOpen, performers = [], onSelect, onClose }) => {
       </List>
       <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1 }}>
         <Button size='lg' variant='outlined' color='neutral' onClick={onClose}>
-          Cancel
+          {t('actions.cancel')}
         </Button>
       </Box>
     </ResponsiveModal>

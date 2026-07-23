@@ -1,1 +1,54 @@
-{}
+{
+  "history": {
+    "backToThings": "Go back to things",
+    "before": "{duration} before",
+    "changeHistory": "Change history",
+    "dataVisualization": "Data visualization",
+    "emptyDescription": "It looks like there is no history for this thing yet.",
+    "emptyTitle": "No history found",
+    "every": "Every {duration}",
+    "intervalDecreasing": "Interval decreasing",
+    "intervalIncreasing": "Interval increasing",
+    "intervalStable": "Interval stable",
+    "lastUpdated": "Last updated",
+    "lastValue": "Last value",
+    "loadMore": "Load more",
+    "loading": "Loading...",
+    "noMore": "No more history",
+    "overview": "Things overview",
+    "updateFrequency": "Update frequency",
+    "updated": "Updated",
+    "updateTrend": "Update trend"
+  },
+  "modals": {
+    "iconPicker": {
+      "available": "Available icons",
+      "title": "Choose project icon"
+    },
+    "thing": {
+      "boolean": {
+        "false": "False",
+        "true": "True"
+      },
+      "createTitle": "Create thing",
+      "editTitle": "Edit thing",
+      "errors": {
+        "nameRequired": "Name is required",
+        "stateBoolean": "State must be true or false",
+        "stateNumber": "State must be a number",
+        "stateRequired": "State is required"
+      },
+      "name": "Name",
+      "namePlaceholder": "Thing name",
+      "type": "Type",
+      "types": {
+        "boolean": "Boolean",
+        "number": "Number",
+        "text": "Text"
+      },
+      "updateStateTitle": "Update state",
+      "value": "Value",
+      "valuePlaceholder": "Thing value"
+    }
+  }
+}

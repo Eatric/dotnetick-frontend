@@ -1,19 +1,21 @@
 import {
-    Box,
-    Button,
-    FormControl,
-    FormHelperText,
-    Input,
-    Option,
-    Select,
-    Textarea,
-    Typography,
+  Box,
+  Button,
+  FormControl,
+  FormHelperText,
+  Input,
+  Option,
+  Select,
+  Textarea,
+  Typography,
 } from '@mui/joy'
 import { useEffect, useState } from 'react'
 import { useResponsiveModal } from '../../../hooks/useResponsiveModal'
+import useAppTranslation from '../../../i18n/useAppTranslation'
 
 function CreateThingModal({ isOpen, onClose, onSave, currentThing }) {
   const { ResponsiveModal } = useResponsiveModal()
+  const { t } = useAppTranslation(['things', 'common'])
 
   const [name, setName] = useState(currentThing?.name || '')
   const [type, setType] = useState(currentThing?.type || 'number')
@@ -34,17 +36,17 @@ function CreateThingModal({ isOpen, onClose, onSave, currentThing }) {
   const isValid = () => {
     const newErrors = {}
     if (!name || name.trim() === '') {
-      newErrors.name = 'Name is required'
+      newErrors.name = t('modals.thing.errors.nameRequired')
     }
 
     if (type === 'number' && isNaN(state)) {
-      newErrors.state = 'State must be a number'
+      newErrors.state = t('modals.thing.errors.stateNumber')
     }
     if (type === 'boolean' && !['true', 'false'].includes(state)) {
-      newErrors.state = 'State must be true or false'
+      newErrors.state = t('modals.thing.errors.stateBoolean')
     }
     if ((type === 'text' && !state) || state.trim() === '') {
-      newErrors.state = 'State is required'
+      newErrors.state = t('modals.thing.errors.stateRequired')
     }
 
     setErrors(newErrors)
@@ -65,12 +67,16 @@ function CreateThingModal({ isOpen, onClose, onSave, currentThing }) {
       onClose={onClose}
       size='lg'
       fullWidth={true}
-      title={`${currentThing?.id ? 'Edit' : 'Create'} Thing`}
+      title={
+        currentThing?.id
+          ? t('modals.thing.editTitle')
+          : t('modals.thing.createTitle')
+      }
     >
       <FormControl>
-        <Typography>Name</Typography>
+        <Typography>{t('modals.thing.name')}</Typography>
         <Textarea
-          placeholder='Thing name'
+          placeholder={t('modals.thing.namePlaceholder')}
           value={name}
           onChange={e => setName(e.target.value)}
           sx={{ minWidth: 300 }}
@@ -78,11 +84,11 @@ function CreateThingModal({ isOpen, onClose, onSave, currentThing }) {
         <FormHelperText color='danger'>{errors.name}</FormHelperText>
       </FormControl>
       <FormControl>
-        <Typography>Type</Typography>
+        <Typography>{t('modals.thing.type')}</Typography>
         <Select value={type} sx={{ minWidth: 300 }}>
           {['text', 'number', 'boolean'].map(type => (
             <Option value={type} key={type} onClick={() => setType(type)}>
-              {type.charAt(0).toUpperCase() + type.slice(1)}
+              {t(`modals.thing.types.${type}`)}
             </Option>
           ))}
         </Select>
@@ -91,9 +97,9 @@ function CreateThingModal({ isOpen, onClose, onSave, currentThing }) {
       </FormControl>
       {type === 'text' && (
         <FormControl>
-          <Typography>Value</Typography>
+          <Typography>{t('modals.thing.value')}</Typography>
           <Input
-            placeholder='Thing value'
+            placeholder={t('modals.thing.valuePlaceholder')}
             value={state || ''}
             onChange={e => setState(e.target.value)}
             sx={{ minWidth: 300 }}
@@ -103,9 +109,9 @@ function CreateThingModal({ isOpen, onClose, onSave, currentThing }) {
       )}
       {type === 'number' && (
         <FormControl>
-          <Typography>Value</Typography>
+          <Typography>{t('modals.thing.value')}</Typography>
           <Input
-            placeholder='Thing value'
+            placeholder={t('modals.thing.valuePlaceholder')}
             type='number'
             value={state || ''}
             onChange={e => {
@@ -117,11 +123,11 @@ function CreateThingModal({ isOpen, onClose, onSave, currentThing }) {
       )}
       {type === 'boolean' && (
         <FormControl>
-          <Typography>Value</Typography>
+          <Typography>{t('modals.thing.value')}</Typography>
           <Select sx={{ minWidth: 300 }} value={state}>
             {['true', 'false'].map(value => (
               <Option value={value} key={value} onClick={() => setState(value)}>
-                {value.charAt(0).toUpperCase() + value.slice(1)}
+                {t(`modals.thing.boolean.${value}`)}
               </Option>
             ))}
           </Select>
@@ -130,10 +136,14 @@ function CreateThingModal({ isOpen, onClose, onSave, currentThing }) {
 
       <Box display={'flex'} justifyContent={'space-around'} mt={1}>
         <Button size='lg' onClick={handleSave} fullWidth sx={{ mr: 1 }}>
-          {currentThing?.id ? 'Update' : 'Create'}
+          {currentThing?.id
+            ? t('common:actions.update')
+            : t('common:actions.create')}
         </Button>
         <Button size='lg' onClick={onClose} variant='outlined'>
-          {currentThing?.id ? 'Cancel' : 'Close'}
+          {currentThing?.id
+            ? t('common:actions.cancel')
+            : t('common:actions.close')}
         </Button>
       </Box>
     </ResponsiveModal>

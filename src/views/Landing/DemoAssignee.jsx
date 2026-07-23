@@ -10,13 +10,17 @@ import {
   Typography,
 } from '@mui/joy'
 import { useState } from 'react'
+import useAppTranslation from '../../i18n/useAppTranslation'
+
 const ASSIGN_STRATEGIES = [
   'random',
   'least_assigned',
   'least_completed',
   'keep_last_assigned',
 ]
+
 const DemoAssignee = () => {
+  const { t } = useAppTranslation(['landing'])
   const [assignStrategy, setAssignStrategy] = useState('random')
   const [assignees, setAssignees] = useState([
     {
@@ -52,8 +56,8 @@ const DemoAssignee = () => {
           data-aos-anchor='[data-aos-create-chore-assignee]'
           data-aos='fade-right'
         >
-          <Typography level='h4'>Assignees:</Typography>
-          <Typography level='h5'>Who can do this chore?</Typography>
+          <Typography level='h4'>{t('demoAssignee.assigneesTitle')}</Typography>
+          <Typography level='h5'>{t('demoAssignee.assigneesHelp')}</Typography>
           <Card>
             <List
               orientation='horizontal'
@@ -93,16 +97,14 @@ const DemoAssignee = () => {
           data-aos-anchor='[data-aos-create-chore-assignee]'
           data-aos='fade-right'
         >
-          <Typography level='h4'>Assigned:</Typography>
-          <Typography level='h5'>
-            Who is assigned the next due chore?
-          </Typography>
+          <Typography level='h4'>{t('demoAssignee.assignedTitle')}</Typography>
+          <Typography level='h5'>{t('demoAssignee.assignedHelp')}</Typography>
 
           <Select
             placeholder={
               assignees.length === 0
-                ? 'No Assignees yet can perform this chore'
-                : 'Select an assignee for this chore'
+                ? t('demoAssignee.noAssigneesPlaceholder')
+                : t('demoAssignee.assigneePlaceholder')
             }
             disabled={assignees.length === 0}
             value={assignedTo > -1 ? assignedTo : null}
@@ -128,9 +130,11 @@ const DemoAssignee = () => {
           data-aos-anchor='[data-aos-create-chore-assignee]'
           data-aos='fade-right'
         >
-          <Typography level='h4'>Picking Mode:</Typography>
+          <Typography level='h4'>
+            {t('demoAssignee.pickingModeTitle')}
+          </Typography>
           <Typography level='h5'>
-            How to pick the next assignee for the following chore?
+            {t('demoAssignee.pickingModeHelp')}
           </Typography>
 
           <Card>
@@ -151,10 +155,7 @@ const DemoAssignee = () => {
                     overlay
                     disableIcon
                     variant='soft'
-                    label={item
-                      .split('_')
-                      .map(x => x.charAt(0).toUpperCase() + x.slice(1))
-                      .join(' ')}
+                    label={t(`demoAssignee.strategies.${item}`)}
                   />
                 </ListItem>
               ))}
@@ -173,15 +174,10 @@ const DemoAssignee = () => {
           data-aos='fade-left'
         >
           <Typography level='h3' textAlign='center' sx={{ mt: 2, mb: 4 }}>
-            Flexible Task Assignment
+            {t('demoAssignee.marketingTitle')}
           </Typography>
           <Typography level='body-lg' textAlign='center' sx={{ mb: 4 }}>
-            Whether you’re a solo user managing personal tasks or coordinating
-            chores with others, Donetick provides robust assignment options.
-            Assign tasks to different people and choose specific rotation
-            strategies, such as assigning tasks based on who completed the most
-            or least, randomly rotating assignments, or sticking with the last
-            assigned person.
+            {t('demoAssignee.marketingDescription')}
           </Typography>
         </Card>
       </Grid>

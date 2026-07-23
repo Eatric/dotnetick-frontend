@@ -32,6 +32,7 @@ import {
 } from '@mui/joy'
 import React, { useEffect, useState } from 'react'
 
+import useAppTranslation from '../../i18n/useAppTranslation'
 import { useChores, useChoresHistory } from '../../queries/ChoreQueries'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries.jsx'
 import { ChoresGrouper } from '../../utils/Chores'
@@ -50,6 +51,16 @@ const groupByDate = history => {
     aggregated[date].push(item)
   }
   return aggregated
+}
+
+const getUserLabel = (selectedUser, circleUsers, t) => {
+  if (selectedUser === undefined || selectedUser === 'all') {
+    return t('activities.allUsers')
+  }
+  return (
+    circleUsers.find(user => user.userId === selectedUser)?.displayName ||
+    t('activities.unknownUser')
+  )
 }
 
 const ChoreHistoryItem = ({ time, name, points, status, performer }) => {
@@ -366,6 +377,7 @@ const USER_FILTER = (history, userId) => {
 }
 
 const UserActivites = () => {
+  const { t } = useAppTranslation(['history', 'common'])
   const { data: userProfile } = useUserProfile()
 
   const [tabValue, setTabValue] = React.useState(7)
@@ -1030,33 +1042,32 @@ const UserActivites = () => {
           />
 
           <Typography level='h3' gutterBottom>
-            No activities found
+            {t('activities.emptyTitle')}
           </Typography>
           <Typography level='body1' sx={{ mb: 1 }}>
-            No activities found for{' '}
+            {t('activities.emptyFor')}{' '}
             <Typography
               component='span'
               sx={{ fontWeight: 600, color: 'primary.500' }}
             >
-              {selectedUser === undefined || selectedUser === 'all'
-                ? 'All Users'
-                : circleUsers.find(user => user.userId === selectedUser)
-                    ?.displayName || 'Unknown User'}
+              {getUserLabel(selectedUser, circleUsers, t)}
             </Typography>{' '}
-            in the{' '}
+            {t('activities.emptyInPeriod')}{' '}
             <Typography
               component='span'
               sx={{ fontWeight: 600, color: 'primary.500' }}
             >
-              {tabValue === 365 ? 'All Time' : `Last ${tabValue} Days`}
+              {tabValue === 365
+                ? t('activities.allTime')
+                : t('activities.lastDays', { count: tabValue })}
             </Typography>
             .
           </Typography>
           <Typography level='body-sm' sx={{ color: 'text.secondary', mb: 2 }}>
-            Try selecting a different time period or user filter above.
+            {t('activities.emptyHint')}
           </Typography>
           <Button variant='soft' sx={{ mt: 2 }}>
-            <Link to='/chores'>Go back to chores</Link>
+            <Link to='/chores'>{t('activities.backToChores')}</Link>
           </Button>
         </Container>
       ) : (

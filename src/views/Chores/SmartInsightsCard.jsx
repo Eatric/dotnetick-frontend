@@ -8,6 +8,7 @@ import {
 } from '@mui/icons-material'
 import { Box, Button, Chip, Sheet, Typography } from '@mui/joy'
 import { useMemo } from 'react'
+import useAppTranslation from '../../i18n/useAppTranslation'
 import { TASK_COLOR } from '../../utils/Colors'
 
 // Static insight filter definitions – used for URL restoration
@@ -62,6 +63,7 @@ const SmartInsightsCard = ({
   clearTempFilter,
   tempFilter,
 }) => {
+  const { t } = useAppTranslation('chores')
   // Detect all possible insights from chores
   const insights = useMemo(() => {
     if (!chores || chores.length === 0) return []
@@ -84,8 +86,10 @@ const SmartInsightsCard = ({
         id: 'overdue',
         priority: 1,
         count: overdueTasks.length,
-        title: 'Overdue',
-        description: `${overdueTasks.length} ${overdueTasks.length === 1 ? 'task is' : 'tasks are'} overdue`,
+        title: t('sidepanel.insights.titles.overdue'),
+        description: t('sidepanel.insights.descriptions.overdue', {
+          count: overdueTasks.length,
+        }),
         color: 'danger',
         bgColor: TASK_COLOR.OVERDUE,
         icon: <WatchLater />,
@@ -113,8 +117,10 @@ const SmartInsightsCard = ({
         id: 'due-today',
         priority: 2,
         count: dueTodayTasks.length,
-        title: 'Due Today',
-        description: `${dueTodayTasks.length} ${dueTodayTasks.length === 1 ? 'task' : 'tasks'} due by end of day`,
+        title: t('sidepanel.insights.titles.due-today'),
+        description: t('sidepanel.insights.descriptions.due-today', {
+          count: dueTodayTasks.length,
+        }),
         color: 'warning',
         bgColor: '#FFA500',
         icon: <EventNote />,
@@ -138,8 +144,10 @@ const SmartInsightsCard = ({
         id: 'pending-approval',
         priority: 3,
         count: pendingApprovalTasks.length,
-        title: 'Pending Approval',
-        description: `${pendingApprovalTasks.length} ${pendingApprovalTasks.length === 1 ? 'task awaits' : 'tasks await'} approval`,
+        title: t('sidepanel.insights.titles.pending-approval'),
+        description: t('sidepanel.insights.descriptions.pending-approval', {
+          count: pendingApprovalTasks.length,
+        }),
         color: 'neutral',
         bgColor: TASK_COLOR.PENDING_REVIEW,
         icon: <HourglassEmpty />,
@@ -167,8 +175,10 @@ const SmartInsightsCard = ({
         id: 'due-this-week',
         priority: 4,
         count: dueThisWeekTasks.length,
-        title: 'Due This Week',
-        description: `${dueThisWeekTasks.length} ${dueThisWeekTasks.length === 1 ? 'task' : 'tasks'} due in the next 7 days`,
+        title: t('sidepanel.insights.titles.due-this-week'),
+        description: t('sidepanel.insights.descriptions.due-this-week', {
+          count: dueThisWeekTasks.length,
+        }),
         color: 'primary',
         bgColor: TASK_COLOR.IN_PROGRESS,
         icon: <TrendingUp />,
@@ -194,8 +204,10 @@ const SmartInsightsCard = ({
         id: 'high-priority',
         priority: 5,
         count: highPriorityTasks.length,
-        title: 'High Priority',
-        description: `${highPriorityTasks.length} ${highPriorityTasks.length === 1 ? 'task requires' : 'tasks require'} immediate attention`,
+        title: t('sidepanel.insights.titles.high-priority'),
+        description: t('sidepanel.insights.descriptions.high-priority', {
+          count: highPriorityTasks.length,
+        }),
         color: 'warning',
         bgColor: '#FF6B6B',
         icon: <PriorityHigh />,
@@ -221,8 +233,10 @@ const SmartInsightsCard = ({
         id: 'no-due-date',
         priority: 6,
         count: noDueDateTasks.length,
-        title: 'No Due Date',
-        description: `${noDueDateTasks.length} ${noDueDateTasks.length === 1 ? 'task needs' : 'tasks need'} a deadline`,
+        title: t('sidepanel.insights.titles.no-due-date'),
+        description: t('sidepanel.insights.descriptions.no-due-date', {
+          count: noDueDateTasks.length,
+        }),
         color: 'neutral',
         bgColor: '#9E9E9E',
         icon: <EventBusy />,
@@ -241,7 +255,7 @@ const SmartInsightsCard = ({
 
     // Sort by priority and return top 3
     return detectedInsights.sort((a, b) => a.priority - b.priority).slice(0, 3)
-  }, [chores])
+  }, [chores, t])
 
   const handleInsightClick = insight => {
     // Toggle: if already active, clear it; otherwise apply it
@@ -295,18 +309,20 @@ const SmartInsightsCard = ({
         >
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <TrendingUp color='' />
-            <Typography level='title-md'>Smart Insights</Typography>
+            <Typography level='title-md'>
+              {t('sidepanel.insights.title')}
+            </Typography>
           </Box>
           {tempFilter && (
             <Chip size='sm' variant='solid' color='primary'>
-              Active
+              {t('sidepanel.insights.active')}
             </Chip>
           )}
         </Box>
         <Typography level='body-xs' sx={{ mt: 0.5, color: 'text.secondary' }}>
           {tempFilter
-            ? 'Click active filter to clear'
-            : 'Quick actions based on your tasks'}
+            ? t('sidepanel.insights.clickActiveToClear')
+            : t('sidepanel.insights.quickActions')}
         </Typography>
       </Box>
 

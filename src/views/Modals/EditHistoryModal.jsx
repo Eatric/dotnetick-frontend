@@ -3,9 +3,11 @@ import moment from 'moment'
 import { useEffect, useState } from 'react'
 
 import { useResponsiveModal } from '../../hooks/useResponsiveModal'
+import useAppTranslation from '../../i18n/useAppTranslation'
 import ConfirmationModal from './Inputs/ConfirmationModal'
 
 function EditHistoryModal({ config, historyRecord }) {
+  const { t } = useAppTranslation('history')
   const { ResponsiveModal } = useResponsiveModal()
 
   const [completedDate, setCompletedDate] = useState('')
@@ -39,7 +41,7 @@ function EditHistoryModal({ config, historyRecord }) {
       onClose={config?.onClose}
       size='lg'
       // fullWidth={true}
-      title='Edit History'
+      title={t('editModal.title')}
       footer={
         <Box display={'flex'} justifyContent={'space-around'} mt={1}>
           <Button
@@ -55,7 +57,7 @@ function EditHistoryModal({ config, historyRecord }) {
             fullWidth
             sx={{ mr: 1 }}
           >
-            Save
+            {t('editModal.save')}
           </Button>
           <Button
             fullWidth
@@ -63,12 +65,12 @@ function EditHistoryModal({ config, historyRecord }) {
             onClick={config.onClose}
             variant='outlined'
           >
-            Cancel
+            {t('editModal.cancel')}
           </Button>
         </Box>
       }
     >
-      <FormLabel>Due Date</FormLabel>
+      <FormLabel>{t('editModal.dueDate')}</FormLabel>
       <Input
         type='datetime-local'
         value={dueDate}
@@ -77,7 +79,7 @@ function EditHistoryModal({ config, historyRecord }) {
         }}
         sx={{ mb: 2 }}
       />
-      <FormLabel>Completed Date</FormLabel>
+      <FormLabel>{t('editModal.completedDate')}</FormLabel>
       <Input
         type='datetime-local'
         value={completedDate}
@@ -86,12 +88,12 @@ function EditHistoryModal({ config, historyRecord }) {
         }}
         sx={{ mb: 2 }}
       />
-      <FormLabel>Note</FormLabel>
+      <FormLabel>{t('editModal.note')}</FormLabel>
       <Input
         fullWidth
         multiline
-        label='Additional Notes'
-        placeholder='Additional Notes'
+        label={t('editModal.additionalNotes')}
+        placeholder={t('editModal.additionalNotes')}
         value={notes}
         onChange={e => {
           if (e.target.value.trim() === '') {
@@ -115,10 +117,10 @@ function EditHistoryModal({ config, historyRecord }) {
             }
             setIsDeleteModalOpen(false)
           },
-          title: 'Delete History',
-          message: 'Are you sure you want to delete this history?',
-          confirmText: 'Delete',
-          cancelText: 'Cancel',
+          title: t('editModal.deleteTitle'),
+          message: t('editModal.deleteConfirm'),
+          confirmText: t('actions.delete'),
+          cancelText: t('editModal.cancel'),
         }}
       />
     </ResponsiveModal>

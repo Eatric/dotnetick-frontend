@@ -4,8 +4,11 @@ import Card from '@mui/joy/Card'
 import CardContent from '@mui/joy/CardContent'
 import Typography from '@mui/joy/Typography'
 import * as React from 'react'
+import useAppTranslation from '../../i18n/useAppTranslation'
 
 function InfoCard() {
+  const { t } = useAppTranslation('history')
+
   return (
     <Card sx={{ minWidth: 200, maxWidth: 200 }}>
       <CardContent>
@@ -16,8 +19,8 @@ function InfoCard() {
             }}
           />
         </Box>
-        <Typography level='title-md'>You've completed</Typography>
-        <Typography level='body-sm'>12345 Chores</Typography>
+        <Typography level='title-md'>{t('info.completed')}</Typography>
+        <Typography level='body-sm'>{t('info.chores')}</Typography>
       </CardContent>
     </Card>
   )

@@ -3,6 +3,8 @@ import { Avatar, Box, Chip, Grid, Typography } from '@mui/joy'
 import moment from 'moment'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { formatDate, formatDateTime } from '../../i18n/formatters'
+import useAppTranslation from '../../i18n/useAppTranslation'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
 import { getPriorityColor, TASK_COLOR } from '../../utils/Colors'
 
@@ -14,6 +16,7 @@ const getAssigneeColor = (assignee, userProfile) => {
     : TASK_COLOR.ASSIGNED_TO_OTHER
 }
 const CalendarCard = ({ chores }) => {
+  const { locale, t } = useAppTranslation('chores')
   const { data: userProfile } = useUserProfile()
 
   const [selectedDate, setSeletedDate] = useState(null)
@@ -33,14 +36,14 @@ const CalendarCard = ({ chores }) => {
     const tomorrow = new Date(now)
     tomorrow.setDate(tomorrow.getDate() + 1)
     tomorrow.setHours(0, 0, 0, 0) // Set to start of tomorrow
-    
+
     const msUntilTomorrow = tomorrow.getTime() - now.getTime()
 
     const timeout = setTimeout(() => {
       const today = new Date()
       const yesterday = new Date(today)
       yesterday.setDate(yesterday.getDate() - 1)
-      
+
       // Check if selected date is now yesterday and update to today
       if (selectedDate.toDateString() === yesterday.toDateString()) {
         setSeletedDate(today)
@@ -56,7 +59,7 @@ const CalendarCard = ({ chores }) => {
       return userProfile.displayName
     }
     const assignee = circleMembers.find(member => member.userId === assignedTo)
-    return assignee ? `${assignee.displayName}` : 'Assigned to other'
+    return assignee ? `${assignee.displayName}` : t('calendar.assignedToOther')
   }
 
   return (
@@ -81,7 +84,7 @@ const CalendarCard = ({ chores }) => {
         }}
       >
         <CalendarMonth />
-        <Typography level='title-md'>Calendar Overview</Typography>
+        <Typography level='title-md'>{t('calendar.overview')}</Typography>
       </Box>
 
       <div>
@@ -118,24 +121,28 @@ const CalendarCard = ({ chores }) => {
             if (priorityLevels.has(1)) {
               legendItems.push({
                 name: 'High Priority',
+                label: t('calendar.highPriority'),
                 color: TASK_COLOR.PRIORITY_1,
               })
             }
             if (priorityLevels.has(2)) {
               legendItems.push({
                 name: 'Medium Priority',
+                label: t('calendar.mediumPriority'),
                 color: TASK_COLOR.PRIORITY_2,
               })
             }
             if (priorityLevels.has(3)) {
               legendItems.push({
                 name: 'Low Priority',
+                label: t('calendar.lowPriority'),
                 color: TASK_COLOR.PRIORITY_3,
               })
             }
             if (priorityLevels.has(4)) {
               legendItems.push({
                 name: 'Lowest Priority',
+                label: t('calendar.lowestPriority'),
                 color: TASK_COLOR.PRIORITY_4,
               })
             }
@@ -147,6 +154,7 @@ const CalendarCard = ({ chores }) => {
             ) {
               legendItems.push({
                 name: 'No Priority',
+                label: t('edit.noPriority'),
                 color: TASK_COLOR.NO_PRIORITY,
               })
             }
@@ -171,7 +179,7 @@ const CalendarCard = ({ chores }) => {
                   }}
                 />
                 <Typography level='body-xs' ml={0.5}>
-                  {item.name}
+                  {item.label}
                 </Typography>
               </Grid>
             ))
@@ -197,7 +205,11 @@ const CalendarCard = ({ chores }) => {
             }}
           >
             <Typography level='title-md'>
-              {moment(selectedDate).format('MMMM D, YYYY')}
+              {formatDate(
+                selectedDate,
+                { month: 'long', day: 'numeric', year: 'numeric' },
+                locale,
+              )}
             </Typography>
             <Chip variant='soft' color='primary' size='md'>
               {(() => {
@@ -208,7 +220,7 @@ const CalendarCard = ({ chores }) => {
                   const selectedLocalDate = selectedDate.toLocaleDateString()
                   return choreDate === selectedLocalDate
                 }).length
-                return `${count} Tasks`
+                return t('calendar.taskCount', { count })
               })()}
             </Chip>
           </Box>
@@ -291,7 +303,11 @@ const CalendarCard = ({ chores }) => {
                         color: 'neutral.500',
                       }}
                     >
-                      {moment(chore.nextDueDate).format('h:mm A')}
+                      {formatDateTime(
+                        chore.nextDueDate,
+                        { dateStyle: undefined, timeStyle: 'short' },
+                        locale,
+                      )}
                     </Typography>
                     {/* <Typography
                       level='body-xs'

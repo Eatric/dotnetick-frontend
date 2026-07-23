@@ -34,10 +34,17 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
+import {
+  formatDateTime,
+  formatDuration,
+  formatRelativeTime,
+} from '../../i18n/formatters'
+import useAppTranslation from '../../i18n/useAppTranslation'
 import { useThingHistory } from '../../queries/ThingQueries'
 import LoadingComponent from '../components/Loading'
 
 const ThingsHistory = () => {
+  const { locale, t } = useAppTranslation('things')
   const { id } = useParams()
   const theme = useTheme()
   const {
@@ -67,14 +74,14 @@ const ThingsHistory = () => {
       const frequency = totalDuration / (thingsHistory.length - 1)
       avgUpdateFrequency =
         frequency < 1
-          ? `${Math.round(frequency * 60)} minutes`
+          ? formatDuration(Math.round(frequency * 60), 'm', locale)
           : frequency < 24
-            ? `${Math.round(frequency)} hours`
-            : `${Math.round(frequency / 24)} days`
+            ? formatDuration(Math.round(frequency), 'h', locale)
+            : formatDuration(Math.round(frequency / 24), 'd', locale)
     }
 
     const lastUpdated = thingsHistory[0]
-      ? moment(thingsHistory[0].updatedAt).fromNow()
+      ? formatRelativeTime(thingsHistory[0].updatedAt, {}, locale)
       : '--'
 
     // Calculate update trend value
@@ -89,30 +96,30 @@ const ThingsHistory = () => {
         .filter(d => d !== null)
       const last = diffs[0]
       const prev = diffs[1]
-      if (last > prev) updateTrend = 'Interval increasing'
-      else if (last < prev) updateTrend = 'Interval decreasing'
-      else updateTrend = 'Interval stable'
+      if (last > prev) updateTrend = t('history.intervalIncreasing')
+      else if (last < prev) updateTrend = t('history.intervalDecreasing')
+      else updateTrend = t('history.intervalStable')
     }
 
     return [
       {
         icon: <Speed />,
-        text: 'Update Frequency',
-        subtext: `Every ${avgUpdateFrequency}`,
+        text: t('history.updateFrequency'),
+        subtext: t('history.every', { duration: avgUpdateFrequency }),
       },
       {
         icon: <Update />,
-        text: 'Last Updated',
+        text: t('history.lastUpdated'),
         subtext: lastUpdated,
       },
       {
         icon: <CallReceived />,
-        text: 'Last Value',
+        text: t('history.lastValue'),
         subtext: thingsHistory[0]?.state ?? '--',
       },
       {
         icon: <TrendingUp />,
-        text: 'Update Trend',
+        text: t('history.updateTrend'),
         subtext: updateTrend,
       },
     ]
@@ -141,7 +148,7 @@ const ThingsHistory = () => {
       }
     }
 
-    return `${timeValue} ${unit}${timeValue !== 1 ? 's' : ''}`
+    return formatDuration(timeValue, unit[0], locale)
   }
   // if loading show loading spinner:
   if (isLoading) {
@@ -171,13 +178,11 @@ const ThingsHistory = () => {
         />
 
         <Typography level='h3' gutterBottom>
-          No history found
+          {t('history.emptyTitle')}
         </Typography>
-        <Typography level='body1'>
-          It looks like there is no history for this thing yet.
-        </Typography>
+        <Typography level='body1'>{t('history.emptyDescription')}</Typography>
         <Button variant='soft' sx={{ mt: 2 }}>
-          <Link to='/things'>Go back to things</Link>
+          <Link to='/things'>{t('history.backToThings')}</Link>
         </Button>
       </Container>
     )
@@ -193,7 +198,7 @@ const ThingsHistory = () => {
             level='title-md'
             sx={{ fontWeight: 'lg', color: 'text.primary' }}
           >
-            Things Overview
+            {t('history.overview')}
           </Typography>
         </Box>
 
@@ -273,7 +278,7 @@ const ThingsHistory = () => {
               level='title-md'
               sx={{ fontWeight: 'lg', color: 'text.primary' }}
             >
-              Data Visualization
+              {t('history.dataVisualization')}
             </Typography>
           </Box>
         )}
@@ -294,9 +299,7 @@ const ThingsHistory = () => {
                   tick='false'
                   tickLine='false'
                   axisLine='false'
-                  tickFormatter={tick =>
-                    moment(tick).format('ddd MM/DD/yyyy HH:mm:ss')
-                  }
+                  tickFormatter={tick => formatDateTime(tick, {}, locale)}
                 />
                 <YAxis
                   hide='true'
@@ -306,9 +309,7 @@ const ThingsHistory = () => {
                   axisLine='false'
                 />
                 <Tooltip
-                  labelFormatter={label =>
-                    moment(label).format('ddd MM/DD/yyyy HH:mm:ss')
-                  }
+                  labelFormatter={label => formatDateTime(label, {}, locale)}
                 />
 
                 <Line
@@ -339,7 +340,7 @@ const ThingsHistory = () => {
           level='title-md'
           sx={{ fontWeight: 'lg', color: 'text.primary' }}
         >
-          Change History
+          {t('history.changeHistory')}
         </Typography>
       </Box>
       <Box sx={{ borderRadius: 'sm', p: 1, boxShadow: 'md' }}>
@@ -390,7 +391,7 @@ const ThingsHistory = () => {
                             display: { xs: 'none', sm: 'block' },
                           }}
                         >
-                          Updated
+                          {t('history.updated')}
                         </Typography>
 
                         <Chip
@@ -399,7 +400,7 @@ const ThingsHistory = () => {
                           color='primary'
                           startDecorator={<Schedule />}
                         >
-                          {moment(history.updatedAt).format('MMM DD, h:mm A')}
+                          {formatDateTime(history.updatedAt, {}, locale)}
                         </Chip>
                       </Box>
                     </Grid>
@@ -445,11 +446,12 @@ const ThingsHistory = () => {
                       fontSize: '0.75rem',
                     }}
                   >
-                    {formatTimeDifference(
-                      history.createdAt,
-                      thingsHistory[index + 1].createdAt,
-                    )}{' '}
-                    before
+                    {t('history.before', {
+                      duration: formatTimeDifference(
+                        history.createdAt,
+                        thingsHistory[index + 1].createdAt,
+                      ),
+                    })}
                   </Typography>
                 </ListDivider>
               )}
@@ -473,10 +475,10 @@ const ThingsHistory = () => {
           disabled={!hasNextPage || isFetchingNextPage}
         >
           {isFetchingNextPage
-            ? 'Loading...'
+            ? t('history.loading')
             : !hasNextPage
-              ? 'No more history'
-              : 'Load more'}
+              ? t('history.noMore')
+              : t('history.loadMore')}
         </Button>
       </Box>
     </Container>

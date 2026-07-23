@@ -13,6 +13,7 @@ import {
 } from '@mui/joy'
 import QRCode from 'qrcode'
 import { useEffect, useState } from 'react'
+import useAppTranslation from '../../i18n/useAppTranslation'
 import {
   ConfirmMFA,
   DisableMFA,
@@ -24,6 +25,7 @@ import LoadingComponent from '../components/Loading'
 import SettingsLayout from './SettingsLayout'
 
 const MFASettings = () => {
+  const { t } = useAppTranslation(['settings', 'common'])
   const [mfaEnabled, setMfaEnabled] = useState(false)
   const [loading, setLoading] = useState(true)
   const [setupModalOpen, setSetupModalOpen] = useState(false)
@@ -66,7 +68,7 @@ const MFASettings = () => {
       setQrCodeDataUrl(qrCodeDataUrl)
     } catch (error) {
       console.error('Error generating QR code:', error)
-      setError('Failed to generate QR code')
+      setError(t('mfa.errors.qrFailed'))
     }
   }
 
@@ -89,7 +91,7 @@ const MFASettings = () => {
             hasQrCodeUrl: !!data.qrCodeUrl,
             hasSecret: !!data.secret,
           })
-          setError('Invalid response from server. Missing QR code or secret.')
+          setError(t('mfa.errors.invalidSetupResponse'))
           return
         }
         if (data.backupCodes) {
@@ -108,24 +110,22 @@ const MFASettings = () => {
       } else {
         // Handle different error status codes
         if (response.status === 404) {
-          setError(
-            'MFA setup endpoint not found. This feature may not be available yet.',
-          )
+          setError(t('mfa.errors.endpointMissing'))
         } else if (response.status === 401) {
-          setError('Unauthorized. Please login again.')
+          setError(t('mfa.errors.unauthorized'))
         } else if (response.status === 500) {
-          setError('Server error. Please try again later.')
+          setError(t('mfa.errors.server'))
         } else {
           const errorData = await response.json().catch(() => ({}))
           setError(
             errorData.message ||
-              `Failed to setup MFA (${response.status}). Please try again.`,
+              t('mfa.errors.setupFailed', { status: response.status }),
           )
         }
       }
     } catch (error) {
       console.error('Error setting up MFA:', error)
-      setError('Network error. Please check your connection and try again.')
+      setError(t('mfa.errors.network'))
     }
   }
 
@@ -140,12 +140,12 @@ const MFASettings = () => {
       if (response.ok) {
         setSetupStep(3)
         setMfaEnabled(true)
-        setSuccess('MFA has been successfully enabled!')
+        setSuccess(t('mfa.enabledSuccess'))
       } else {
-        setError('Invalid verification code. Please try again.')
+        setError(t('mfa.errors.invalidCode'))
       }
     } catch (error) {
-      setError('Failed to confirm MFA. Please try again.')
+      setError(t('mfa.errors.confirmFailed'))
       console.error('Error confirming MFA:', error)
     }
   }
@@ -158,12 +158,12 @@ const MFASettings = () => {
         setMfaEnabled(false)
         setDisableModalOpen(false)
         setDisableCode('')
-        setSuccess('MFA has been disabled successfully!')
+        setSuccess(t('mfa.disabledSuccess'))
       } else {
-        setError('Invalid verification code. Please try again.')
+        setError(t('mfa.errors.invalidCode'))
       }
     } catch (error) {
-      setError('Failed to disable MFA. Please try again.')
+      setError(t('mfa.errors.disableFailed'))
       console.error('Error disabling MFA:', error)
     }
   }
@@ -176,12 +176,12 @@ const MFASettings = () => {
         const data = await response.json()
         setBackupCodes(data.backupCodes)
         setBackupCodesModalOpen(true)
-        setSuccess('New backup codes have been generated!')
+        setSuccess(t('mfa.backupCodes.regenerated'))
       } else {
-        setError('Failed to regenerate backup codes. Please try again.')
+        setError(t('mfa.errors.regenerateBackupCodesFailed'))
       }
     } catch (error) {
-      setError('Failed to regenerate backup codes. Please try again.')
+      setError(t('mfa.errors.regenerateBackupCodesFailed'))
       console.error('Error regenerating backup codes:', error)
     }
   }
@@ -206,14 +206,9 @@ const MFASettings = () => {
   }
 
   return (
-    <SettingsLayout title='Multi-Factor Authentication'>
+    <SettingsLayout title={t('overview.cards.mfa.title')}>
       <div className='grid gap-4 py-4' id='mfa'>
-        <Typography level='body-md'>
-          Add an extra layer of security to your account with multi-factor
-          authentication (MFA). When enabled, you&apos;ll need to provide a
-          verification code from your authenticator app in addition to your
-          password when signing in.
-        </Typography>
+        <Typography level='body-md'>{t('mfa.description')}</Typography>
 
         {success && (
           <Alert color='success' onClose={() => setSuccess('')}>
@@ -233,12 +228,12 @@ const MFASettings = () => {
               <Security color='primary' />
               <Box>
                 <Typography level='title-md'>
-                  Two-Factor Authentication
+                  {t('mfa.twoFactorTitle')}
                 </Typography>
                 <Typography level='body-sm' sx={{ color: 'text.secondary' }}>
                   {mfaEnabled
-                    ? 'Your account is protected with 2FA'
-                    : 'Secure your account with an authenticator app'}
+                    ? t('mfa.enabledDescription')
+                    : t('mfa.disabledDescription')}
                 </Typography>
               </Box>
             </Box>
@@ -249,7 +244,7 @@ const MFASettings = () => {
                   variant='outlined'
                   onClick={() => setDisableModalOpen(true)}
                 >
-                  Disable
+                  {t('mfa.disable')}
                 </Button>
               ) : (
                 <Button
@@ -257,7 +252,7 @@ const MFASettings = () => {
                   variant='solid'
                   onClick={handleSetupMFA}
                 >
-                  Enable
+                  {t('mfa.enable')}
                 </Button>
               )}
             </Box>
@@ -270,7 +265,9 @@ const MFASettings = () => {
             <Box className='flex items-center gap-3'>
               <Key color='primary' />
               <Box>
-                <Typography level='title-md'>Backup Codes</Typography>
+                <Typography level='title-md'>
+                  {t('mfa.backupCodes.title')}
+                </Typography>
                 <Typography level='body-sm' sx={{ color: 'text.secondary' }}>
                   Generate new backup codes in case you lose access to your
                   authenticator
@@ -294,14 +291,14 @@ const MFASettings = () => {
           <ModalDialog size='md' sx={{ maxWidth: 500 }}>
             <ModalClose />
             <Typography level='h4' sx={{ mb: 2 }}>
-              Set up Multi-Factor Authentication
+              {t('mfa.setupTitle')}
             </Typography>
 
             {setupStep === 1 && setupData && (
               <Stack spacing={3}>
                 <Typography level='body-md'>
-                  <strong>Step 1:</strong> Scan the QR code below with your
-                  authenticator app (Google Authenticator, Authy, etc.)
+                  <strong>{t('mfa.step1Label')}</strong>{' '}
+                  {t('mfa.step1Description')}
                 </Typography>
 
                 <Box className='flex justify-center rounded bg-white p-4'>
@@ -311,13 +308,12 @@ const MFASettings = () => {
                         qrCodeDataUrl ||
                         `data:image/png;base64,${setupData.qrCode}`
                       }
-                      alt='MFA QR Code'
+                      alt={t('mfa.qrAlt')}
                       style={{ maxWidth: '200px', maxHeight: '200px' }}
                     />
                   ) : (
                     <Alert color='danger'>
-                      QR code could not be generated. Please try again or use
-                      the manual entry key below.
+                      {t('mfa.errors.qrUnavailable')}
                     </Alert>
                   )}
                 </Box>
@@ -332,7 +328,7 @@ const MFASettings = () => {
                   }}
                 >
                   <Typography level='title-sm'>
-                    <strong>Manual entry key:</strong>
+                    <strong>{t('mfa.manualKey')}</strong>
                   </Typography>
                   <Typography
                     level='body-sm'
@@ -347,7 +343,7 @@ const MFASettings = () => {
                   onClick={() => setSetupStep(2)}
                   startDecorator={<Smartphone />}
                 >
-                  I've added the account to my app
+                  {t('mfa.accountAdded')}
                 </Button>
               </Stack>
             )}
@@ -355,12 +351,12 @@ const MFASettings = () => {
             {setupStep === 2 && (
               <Stack spacing={3}>
                 <Typography level='body-md'>
-                  <strong>Step 2:</strong> Enter the 6-digit verification code
-                  from your authenticator app
+                  <strong>{t('mfa.step2Label')}</strong>{' '}
+                  {t('mfa.step2Description')}
                 </Typography>
 
                 <Input
-                  placeholder='Enter 6-digit code'
+                  placeholder={t('mfa.codePlaceholder')}
                   value={verificationCode}
                   size='lg'
                   //   send on enter:
@@ -391,7 +387,7 @@ const MFASettings = () => {
                     onClick={() => setSetupStep(1)}
                     sx={{ flex: 1 }}
                   >
-                    Back
+                    {t('common:actions.back')}
                   </Button>
                   <Button
                     color='primary'
@@ -399,7 +395,7 @@ const MFASettings = () => {
                     disabled={verificationCode.length !== 6}
                     sx={{ flex: 1 }}
                   >
-                    Verify & Enable
+                    {t('mfa.verifyAndEnable')}
                   </Button>
                 </Box>
               </Stack>
@@ -410,17 +406,16 @@ const MFASettings = () => {
                 <Box className='text-center'>
                   <CheckCircle color='success' sx={{ fontSize: 48, mb: 2 }} />
                   <Typography level='h4' color='success'>
-                    MFA Successfully Enabled!
+                    {t('mfa.enabledTitle')}
                   </Typography>
                 </Box>
 
                 <Alert color='warning'>
                   <Typography level='title-sm' sx={{ mb: 1 }}>
-                    Save these backup codes in a safe place
+                    {t('mfa.backupCodes.saveTitle')}
                   </Typography>
                   <Typography level='body-sm'>
-                    You can use these codes to access your account if you lose
-                    your authenticator device. Each code can only be used once.
+                    {t('mfa.backupCodes.saveDescription')}
                   </Typography>
                 </Alert>
 
@@ -439,7 +434,7 @@ const MFASettings = () => {
                 </Card>
 
                 <Button color='primary' onClick={closeSetupModal}>
-                  I've saved my backup codes
+                  {t('mfa.backupCodes.saved')}
                 </Button>
               </Stack>
             )}
@@ -451,24 +446,22 @@ const MFASettings = () => {
           <ModalDialog size='sm'>
             <ModalClose />
             <Typography level='h4' sx={{ mb: 2 }}>
-              Disable Multi-Factor Authentication
+              {t('mfa.disableTitle')}
             </Typography>
 
             <Stack spacing={3}>
               <Alert color='warning'>
                 <Typography level='body-sm'>
-                  Disabling MFA will make your account less secure. Are you sure
-                  you want to continue?
+                  {t('mfa.disableWarning')}
                 </Typography>
               </Alert>
 
               <Typography level='body-md'>
-                Enter a verification code from your authenticator app to
-                confirm:
+                {t('mfa.disableCodeDescription')}
               </Typography>
 
               <Input
-                placeholder='Enter 6-digit code'
+                placeholder={t('mfa.codePlaceholder')}
                 value={disableCode}
                 size='lg'
                 onKeyDown={e => {
@@ -498,7 +491,7 @@ const MFASettings = () => {
                   onClick={closeDisableModal}
                   sx={{ flex: 1 }}
                 >
-                  Cancel
+                  {t('common:actions.cancel')}
                 </Button>
                 <Button
                   color='danger'
@@ -506,7 +499,7 @@ const MFASettings = () => {
                   disabled={disableCode.length !== 6}
                   sx={{ flex: 1 }}
                 >
-                  Disable MFA
+                  {t('mfa.disableAction')}
                 </Button>
               </Box>
             </Stack>
@@ -521,14 +514,13 @@ const MFASettings = () => {
           <ModalDialog size='sm'>
             <ModalClose />
             <Typography level='h4' sx={{ mb: 2 }}>
-              New Backup Codes
+              {t('mfa.backupCodes.newTitle')}
             </Typography>
 
             <Stack spacing={3}>
               <Alert color='warning'>
                 <Typography level='body-sm'>
-                  Your previous backup codes are now invalid. Save these new
-                  codes in a safe place. Each code can only be used once.
+                  {t('mfa.backupCodes.newDescription')}
                 </Typography>
               </Alert>
 
@@ -550,7 +542,7 @@ const MFASettings = () => {
                 color='primary'
                 onClick={() => setBackupCodesModalOpen(false)}
               >
-                I've saved my backup codes
+                {t('mfa.backupCodes.saved')}
               </Button>
             </Stack>
           </ModalDialog>

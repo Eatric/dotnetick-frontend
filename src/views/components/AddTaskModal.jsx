@@ -4,7 +4,9 @@ import { FormControl } from '@mui/material'
 import * as chrono from 'chrono-node'
 import moment from 'moment'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { Trans } from 'react-i18next'
 import { useResponsiveModal } from '../../hooks/useResponsiveModal'
+import useAppTranslation from '../../i18n/useAppTranslation'
 import { useCreateChore } from '../../queries/ChoreQueries'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
 import { isPlusAccount } from '../../utils/Helpers'
@@ -44,6 +46,7 @@ const getDefaultNotification = () => {
 }
 
 const TaskInput = ({ autoFocus, onChoreUpdate, isModalOpen, onClose }) => {
+  const { t } = useAppTranslation('chores')
   const { ResponsiveModal } = useResponsiveModal()
   const { data: userLabels, isLoading: userLabelsLoading } = useLabels()
   const { data: circleMembers, isLoading: isCircleMembersLoading } =
@@ -594,7 +597,7 @@ const TaskInput = ({ autoFocus, onChoreUpdate, isModalOpen, onClose }) => {
       onClose={handleCloseModal}
       size='lg'
       fullWidth={true}
-      title='Create new task'
+      title={t('addTask.title')}
       footer={
         <Box
           sx={{
@@ -611,7 +614,7 @@ const TaskInput = ({ autoFocus, onChoreUpdate, isModalOpen, onClose }) => {
             color='neutral'
             onClick={handleCloseModal}
           >
-            Cancel
+            {t('addTask.cancel')}
             {showKeyboardShortcuts && (
               <KeyboardShortcutHint
                 shortcut='Esc'
@@ -626,7 +629,7 @@ const TaskInput = ({ autoFocus, onChoreUpdate, isModalOpen, onClose }) => {
             color='primary'
             onClick={createChore}
           >
-            Create
+            {t('addTask.create')}
             {showKeyboardShortcuts && (
               <KeyboardShortcutHint shortcut='Enter' sx={{ ml: 1 }} />
             )}
@@ -642,18 +645,16 @@ const TaskInput = ({ autoFocus, onChoreUpdate, isModalOpen, onClose }) => {
             alignItems: 'center',
           }}
         >
-          <Typography level='body-sm'>Task in a sentence:</Typography>
+          <Typography level='body-sm'>{t('addTask.inputLabel')}</Typography>
           <LearnMoreButton
             content={
               <>
                 <Typography level='body-sm' sx={{ mb: 1 }}>
-                  This feature lets you create a task simply by typing a
-                  sentence. It attempt parses the sentence to identify the
-                  task&apos;s due date, priority, and frequency.
+                  {t('addTask.helpDescription')}
                 </Typography>
 
                 <Typography level='body-sm' sx={{ fontWeight: 'bold', mt: 2 }}>
-                  Examples:
+                  {t('addTask.helpExamples')}
                 </Typography>
 
                 <Typography
@@ -662,21 +663,47 @@ const TaskInput = ({ autoFocus, onChoreUpdate, isModalOpen, onClose }) => {
                   sx={{ pl: 2, mt: 1, listStyle: 'disc' }}
                 >
                   <li>
-                    <strong>Priority:</strong>For highest priority any of the
-                    following keyword <em>P1</em>, <em>Urgent</em>,{' '}
-                    <em>Important</em>, or <em>ASAP</em>. For lower priorities,
-                    use <em>P2</em>, <em>P3</em>, or <em>P4</em>.
+                    <strong>{t('addTask.priorityTitle')}</strong>{' '}
+                    <Trans
+                      i18nKey='addTask.priorityHint'
+                      ns='chores'
+                      components={{
+                        p1: <em />,
+                        urgent: <em />,
+                        important: <em />,
+                        asap: <em />,
+                        p2: <em />,
+                        p3: <em />,
+                        p4: <em />,
+                      }}
+                    />
                   </li>
                   <li>
-                    <strong>Due date:</strong> Specify dates with phrases like{' '}
-                    <em>tomorrow</em>, <em>next week</em>, <em>Monday</em>, or{' '}
-                    <em>August 1st at 12pm</em>.
+                    <strong>{t('addTask.dueDateTitle')}</strong>{' '}
+                    <Trans
+                      i18nKey='addTask.dueDateHint'
+                      ns='chores'
+                      components={{
+                        tomorrow: <em />,
+                        nextWeek: <em />,
+                        monday: <em />,
+                        date: <em />,
+                      }}
+                    />
                   </li>
                   <li>
-                    <strong>Frequency:</strong> Set recurring tasks with terms
-                    like <em>daily</em>, <em>weekly</em>, <em>monthly</em>,{' '}
-                    <em>yearly</em>, or patterns such as{' '}
-                    <em>every Tuesday and Thursday</em>.
+                    <strong>{t('addTask.frequencyTitle')}</strong>{' '}
+                    <Trans
+                      i18nKey='addTask.frequencyHint'
+                      ns='chores'
+                      components={{
+                        daily: <em />,
+                        weekly: <em />,
+                        monthly: <em />,
+                        yearly: <em />,
+                        pattern: <em />,
+                      }}
+                    />
                   </li>
                 </Typography>
               </>
@@ -687,7 +714,7 @@ const TaskInput = ({ autoFocus, onChoreUpdate, isModalOpen, onClose }) => {
         <SmartTaskTitleInput
           autoFocus
           value={taskText}
-          placeholder='Type your full text here...'
+          placeholder={t('addTask.placeholder')}
           onChange={text => {
             setTaskText(text)
           }}
@@ -713,7 +740,7 @@ const TaskInput = ({ autoFocus, onChoreUpdate, isModalOpen, onClose }) => {
               value: 'userId',
               display: 'displayName',
               options: [
-                { userId: 'anyone', displayName: 'Anyone' },
+                { userId: 'anyone', displayName: t('due.anyone') },
                 ...(circleMembers?.res || []),
               ],
             },
@@ -755,7 +782,7 @@ const TaskInput = ({ autoFocus, onChoreUpdate, isModalOpen, onClose }) => {
               showKeyboardShortcuts && <KeyboardShortcutHint shortcut='E' />
             }
           >
-            Description
+            {t('addTask.description')}
           </Button>
         )}
 
@@ -771,7 +798,7 @@ const TaskInput = ({ autoFocus, onChoreUpdate, isModalOpen, onClose }) => {
               showKeyboardShortcuts && <KeyboardShortcutHint shortcut='J' />
             }
           >
-            Subtasks
+            {t('addTask.subtasks')}
           </Button>
         )}
         {!dueDate && (
@@ -786,7 +813,7 @@ const TaskInput = ({ autoFocus, onChoreUpdate, isModalOpen, onClose }) => {
               showKeyboardShortcuts && <KeyboardShortcutHint shortcut='B' />
             }
           >
-            Due Date
+            {t('addTask.dueDate')}
           </Button>
         )}
         {!hasNotifications && dueDate && (
@@ -800,7 +827,7 @@ const TaskInput = ({ autoFocus, onChoreUpdate, isModalOpen, onClose }) => {
               setFrequency(null)
             }}
           >
-            Edit Notifications
+            {t('addTask.editNotifications')}
           </Button>
         )}
         {/* {!hasDeadline && dueDate && (
@@ -820,7 +847,7 @@ const TaskInput = ({ autoFocus, onChoreUpdate, isModalOpen, onClose }) => {
 
       {hasDescription && (
         <Box>
-          <Typography level='body-sm'>Description:</Typography>
+          <Typography level='body-sm'>{t('addTask.description')}:</Typography>
           <div>
             <RichTextEditor
               ref={richTextEditorRef}
@@ -832,7 +859,7 @@ const TaskInput = ({ autoFocus, onChoreUpdate, isModalOpen, onClose }) => {
       )}
       {hasSubTasks && (
         <Box>
-          <Typography level='body-sm'>Subtasks:</Typography>
+          <Typography level='body-sm'>{t('addTask.subtasks')}:</Typography>
           <SubTasks
             editMode={true}
             tasks={subTasks ? subTasks : []}
@@ -852,13 +879,13 @@ const TaskInput = ({ autoFocus, onChoreUpdate, isModalOpen, onClose }) => {
       >
         {priority > 0 && (
           <FormControl>
-            <Typography level='body-sm'>Priority</Typography>
+            <Typography level='body-sm'>{t('edit.priorityTitle')}</Typography>
             <Select
               defaultValue={0}
               value={priority}
               onChange={(e, value) => setPriority(value)}
             >
-              <Option value='0'>No Priority</Option>
+              <Option value='0'>{t('edit.noPriority')}</Option>
               <Option value='1'>P1</Option>
               <Option value='2'>P2</Option>
               <Option value='3'>P3</Option>
@@ -868,7 +895,7 @@ const TaskInput = ({ autoFocus, onChoreUpdate, isModalOpen, onClose }) => {
         )}
         {dueDate && (
           <FormControl>
-            <Typography level='body-sm'>Due Date</Typography>
+            <Typography level='body-sm'>{t('addTask.dueDate')}</Typography>
             <Input
               type='datetime-local'
               value={dueDate}
@@ -1005,7 +1032,9 @@ const TaskInput = ({ autoFocus, onChoreUpdate, isModalOpen, onClose }) => {
               alignItems: 'center',
             }}
           >
-            <Typography level='body-sm'>Notification Schedule</Typography>
+            <Typography level='body-sm'>
+              {t('addTask.notificationSchedule')}
+            </Typography>
             <Box sx={{ p: 0.5 }}>
               <NotificationTemplate
                 onChange={metadata => {

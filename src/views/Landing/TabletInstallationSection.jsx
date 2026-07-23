@@ -1,6 +1,10 @@
 import ipad_screenshot from '@/assets/ipad_dashbard_calendar.png'
 import { Box, Container, Typography } from '@mui/joy'
+import useAppTranslation from '../../i18n/useAppTranslation'
+
 const TabletInstallationSection = () => {
+  const { t } = useAppTranslation(['landing'])
+
   return (
     <Container maxWidth='xl' sx={{ py: { xs: 6, sm: 8, md: 12 } }}>
       {/* Section Header */}
@@ -21,7 +25,7 @@ const TabletInstallationSection = () => {
             textAlign: 'center',
           }}
         >
-          Perfect for Tablet Installations
+          {t('tablet.title')}
         </Typography>
         <Typography
           level='body-lg'
@@ -34,8 +38,7 @@ const TabletInstallationSection = () => {
             px: { xs: 1, sm: 0 },
           }}
         >
-          Mount Donetick on your tablet for easy family task management. Perfect
-          for kitchens, offices, or any shared space.
+          {t('tablet.description')}
         </Typography>
       </Box>
 
@@ -52,7 +55,7 @@ const TabletInstallationSection = () => {
       >
         <img
           src={ipad_screenshot}
-          alt='DoneTick dashboard with calendar view showing task management interface'
+          alt={t('tablet.imageAlt')}
           style={{
             maxWidth: '90%',
             height: 'auto',
@@ -93,7 +96,7 @@ const TabletInstallationSection = () => {
               fontWeight: 600,
             }}
           >
-            Kitchen Ready
+            {t('tablet.features.kitchen.title')}
           </Typography>
           <Typography
             level='body-md'
@@ -102,8 +105,7 @@ const TabletInstallationSection = () => {
               lineHeight: 1.6,
             }}
           >
-            Perfect for family chore tracking. Mount it in your kitchen for
-            everyone to see and update tasks easily.
+            {t('tablet.features.kitchen.description')}
           </Typography>
         </Box>
 
@@ -125,7 +127,7 @@ const TabletInstallationSection = () => {
               fontWeight: 600,
             }}
           >
-            Office Dashboard
+            {t('tablet.features.office.title')}
           </Typography>
           <Typography
             level='body-md'
@@ -134,8 +136,7 @@ const TabletInstallationSection = () => {
               lineHeight: 1.6,
             }}
           >
-            Transform any workspace with a dedicated task management display.
-            Great for team collaboration and productivity.
+            {t('tablet.features.office.description')}
           </Typography>
         </Box>
 
@@ -157,7 +158,7 @@ const TabletInstallationSection = () => {
               fontWeight: 600,
             }}
           >
-            Always Accessible
+            {t('tablet.features.accessible.title')}
           </Typography>
           <Typography
             level='body-md'
@@ -166,8 +167,7 @@ const TabletInstallationSection = () => {
               lineHeight: 1.6,
             }}
           >
-            No need to reach for phones. With a mounted tablet, your task
-            management is always visible and touchable.
+            {t('tablet.features.accessible.description')}
           </Typography>
         </Box>
       </Box>

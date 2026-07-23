@@ -1,1 +1,57 @@
-{}
+{
+  "actions": {
+    "backToChores": "Go back to chores",
+    "delete": "Delete",
+    "edit": "Edit"
+  },
+  "activities": {
+    "allTime": "All time",
+    "allUsers": "All users",
+    "backToChores": "Go back to tasks",
+    "emptyFor": "No activities found for",
+    "emptyHint": "Try selecting a different time period or user filter above.",
+    "emptyInPeriod": "in the",
+    "emptyTitle": "No activities found",
+    "lastDays": "Last {count} days",
+    "unknownUser": "Unknown user"
+  },
+  "chore": {
+    "activity": "Task activity",
+    "allCompleted": "All completed",
+    "averageTiming": "Average timing",
+    "completedMost": "Completed most",
+    "confirmDelete": "Are you sure you want to delete this history record?",
+    "deleteTitle": "Delete history record",
+    "emptyDescription": "You haven't completed any tasks. Once you start finishing tasks, they'll show up here.",
+    "emptyTitle": "No history yet",
+    "historyDeletedMessage": "The history record has been deleted successfully.",
+    "historyDeletedTitle": "History deleted",
+    "historyUpdatedMessage": "The history record has been updated successfully.",
+    "historyUpdatedTitle": "History updated",
+    "lastCompleted": "Last completed",
+    "longestDelay": "Longest delay",
+    "membersCount": "{count} members",
+    "membersInvolved": "Members involved",
+    "neverLate": "Never late",
+    "onTime": "On time",
+    "summary": "Task summary",
+    "times": "{count} times",
+    "unknown": "Unknown",
+    "updatedAt": "Updated at {date}"
+  },
+  "info": {
+    "chores": "12345 chores",
+    "completed": "You've completed"
+  },
+  "editModal": {
+    "additionalNotes": "Additional notes",
+    "cancel": "Cancel",
+    "completedDate": "Completed date",
+    "deleteConfirm": "Are you sure you want to delete this history?",
+    "deleteTitle": "Delete history",
+    "dueDate": "Due date",
+    "note": "Note",
+    "save": "Save",
+    "title": "Edit history"
+  }
+}

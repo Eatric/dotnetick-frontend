@@ -12,31 +12,39 @@ import {
 import { version } from '../../../package.json'
 import DiscordIcon from '../../components/icons/DiscordIcon'
 import RedditIcon from '../../components/icons/RedditIcon'
+import useAppTranslation from '../../i18n/useAppTranslation'
 
 const Footer = () => {
+  const { t } = useAppTranslation(['landing'])
   const currentYear = new Date().getFullYear()
 
   const footerLinks = {
     product: [
-      { label: 'Features', href: '#features' },
-      { label: 'Demo', href: '#demo' },
-      { label: 'Getting Started', href: '#getting-started' },
+      { label: t('footer.links.features'), href: '#features' },
+      { label: t('footer.links.demo'), href: '#demo' },
+      { label: t('footer.links.gettingStarted'), href: '#getting-started' },
     ],
     resources: [
-      { label: 'Documentation', href: 'https://docs.donetick.com/' },
       {
-        label: 'API Reference',
+        label: t('footer.links.documentation'),
+        href: 'https://docs.donetick.com/',
+      },
+      {
+        label: t('footer.links.apiReference'),
         href: 'https://docs.donetick.com/advance-settings/api',
       },
       {
-        label: 'Discussions',
+        label: t('footer.links.discussions'),
         href: 'https://github.com/donetick/donetick/discussions',
       },
-      { label: 'Roadmap', href: 'https://github.com/orgs/donetick/projects/3' },
+      {
+        label: t('footer.links.roadmap'),
+        href: 'https://github.com/orgs/donetick/projects/3',
+      },
     ],
     downloads: [
       {
-        label: 'GitHub Release',
+        label: t('footer.links.githubRelease'),
         href: 'https://github.com/donetick/donetick/releases',
       },
       {
@@ -47,17 +55,20 @@ const Footer = () => {
         label: 'Home Assistant',
         href: 'https://github.com/donetick/hassio-addons',
       },
-      { label: 'Source Code', href: 'https://github.com/donetick/donetick' },
+      {
+        label: t('footer.links.sourceCode'),
+        href: 'https://github.com/donetick/donetick',
+      },
     ],
     legal: [
-      { label: 'Privacy Policy', href: '/privacy' },
-      { label: 'Terms of Service', href: '/terms' },
+      { label: t('footer.links.privacyPolicy'), href: '/privacy' },
+      { label: t('footer.links.termsOfService'), href: '/terms' },
       {
-        label: 'License',
+        label: t('footer.links.license'),
         href: 'https://github.com/donetick/donetick/blob/main/LICENSE',
       },
       {
-        label: 'Changelog',
+        label: t('footer.links.changelog'),
         href: 'https://github.com/donetick/donetick/releases',
       },
     ],
@@ -102,7 +113,7 @@ const Footer = () => {
               <Box sx={{ display: 'flex', alignItems: 'center', mb: 3 }}>
                 <img
                   src={LogoSVG}
-                  alt='Donetick Logo'
+                  alt={t('footer.logoAlt')}
                   width='48px'
                   height='48px'
                 />
@@ -127,9 +138,7 @@ const Footer = () => {
                   maxWidth: 300,
                 }}
               >
-                Open-source task management made simple. Organize your life,
-                collaborate with your team, and stay on top of everything that
-                matters.
+                {t('footer.description')}
               </Typography>
 
               {/* Social Links */}
@@ -333,7 +342,6 @@ const Footer = () => {
             <Typography level='body-sm' sx={{ color: 'text.secondary' }}>
               Version {version}
             </Typography>
-         
           </Box>
         </Box>
       </Container>

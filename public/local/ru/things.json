@@ -1,1 +1,54 @@
-{}
+{
+  "history": {
+    "backToThings": "Вернуться к объектам",
+    "before": "{duration} назад",
+    "changeHistory": "История изменений",
+    "dataVisualization": "Визуализация данных",
+    "emptyDescription": "Похоже, у этого объекта пока нет истории.",
+    "emptyTitle": "История не найдена",
+    "every": "Каждые {duration}",
+    "intervalDecreasing": "Интервал уменьшается",
+    "intervalIncreasing": "Интервал увеличивается",
+    "intervalStable": "Интервал стабилен",
+    "lastUpdated": "Последнее обновление",
+    "lastValue": "Последнее значение",
+    "loadMore": "Загрузить ещё",
+    "loading": "Загрузка...",
+    "noMore": "История закончилась",
+    "overview": "Обзор объектов",
+    "updateFrequency": "Частота обновлений",
+    "updated": "Обновлено",
+    "updateTrend": "Тренд обновлений"
+  },
+  "modals": {
+    "iconPicker": {
+      "available": "Доступные иконки",
+      "title": "Выбор иконки проекта"
+    },
+    "thing": {
+      "boolean": {
+        "false": "Ложь",
+        "true": "Истина"
+      },
+      "createTitle": "Создание объекта",
+      "editTitle": "Редактирование объекта",
+      "errors": {
+        "nameRequired": "Укажите название",
+        "stateBoolean": "Состояние должно быть true или false",
+        "stateNumber": "Состояние должно быть числом",
+        "stateRequired": "Укажите состояние"
+      },
+      "name": "Название",
+      "namePlaceholder": "Название объекта",
+      "type": "Тип",
+      "types": {
+        "boolean": "Логический",
+        "number": "Число",
+        "text": "Текст"
+      },
+      "updateStateTitle": "Обновление состояния",
+      "value": "Значение",
+      "valuePlaceholder": "Значение объекта"
+    }
+  }
+}

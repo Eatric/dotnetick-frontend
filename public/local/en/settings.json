@@ -65,6 +65,341 @@
     "upgradeDescription": "Unlock powerful features to enhance your productivity",
     "upgradeTitle": "Upgrade to Plus"
   },
+  "account": {
+    "accountDeleted": "Account deleted successfully",
+    "accountType": "Account type: {status}",
+    "cancel": "Cancel",
+    "cancelFailed": "Failed to cancel subscription",
+    "cancelledDetails": "You have cancelled your subscription. Your account will be downgraded to the Free plan on {date}.",
+    "changePassword": "Change password",
+    "dangerDescription": "Once you delete your account, there is no going back. Please be certain.",
+    "dangerZone": "Danger zone",
+    "deleteAccount": "Delete account",
+    "deletion": {
+      "circleName": "Circle: {name}",
+      "confirmLabel": "Type \"DELETE\" to confirm",
+      "deleteAction": "Delete account",
+      "deleteKeyword": "DELETE",
+      "errors": {
+        "checkFailed": "Failed to check deletion requirements",
+        "confirmRequired": "Please enter your password and type DELETE to confirm",
+        "deleteFailed": "Failed to delete account",
+        "passwordRequired": "Please enter your password to continue"
+      },
+      "finalDescription": "Please enter your password and type",
+      "finalTitle": "Final confirmation",
+      "items": [
+        "Your user profile and authentication data",
+        "All your chores, chore history, and time tracking sessions",
+        "API tokens, MFA sessions, and password reset tokens",
+        "Storage files and usage data",
+        "Points history and notifications",
+        "Circle memberships and relationships"
+      ],
+      "newOwner": "New owner",
+      "newOwnerPlaceholder": "Select new owner",
+      "password": "Password",
+      "passwordPlaceholder": "Enter your password",
+      "passwordToContinue": "Enter your password to continue",
+      "redirectNotice": "After successful deletion you will be logged out and redirected to the login page.",
+      "title": "Delete account",
+      "transferDescription": "You own circles that require ownership transfer before deletion. Please select new owners:",
+      "transferTitle": "Circle ownership transfer required",
+      "warning": "Deleting your account will permanently remove:",
+      "warningStrong": "This action cannot be undone."
+    },
+    "description": "Change your account settings, subscription, or password.",
+    "freeDetails": "You are currently on the Free plan. Upgrade to the Plus plan to unlock more features.",
+    "password": "Password:",
+    "passwordModal": {
+      "action": "Change password",
+      "confirmPassword": "Confirm password",
+      "description": "Please enter your new password.",
+      "errors": {
+        "max": "Password must be less than 64 characters",
+        "min": "Password must be at least 8 characters",
+        "mismatch": "Passwords do not match"
+      },
+      "newPassword": "New password",
+      "passwordLabel": "Password",
+      "passwordPlaceholder": "Enter password (8-64 characters)",
+      "title": "Change password"
+    },
+    "passwordChanged": "Password changed successfully",
+    "passwordChangeFailed": "Password change failed",
+    "purchase": {
+      "alreadyProcessed": "This purchase has already been processed. If you believe this is an error, please contact support.",
+      "failed": "Purchase failed: {message}. Please try again or contact support.",
+      "invalidReceipt": "Invalid purchase receipt. Please contact support if this persists.",
+      "network": "Network error. Please check your connection and try again.",
+      "notAllowed": "Purchases are not allowed on this device. Please check your device restrictions.",
+      "pending": "Payment is pending approval. You will receive access once approved.",
+      "receiptMissing": "Purchase receipt missing. Please try purchasing again.",
+      "storeConnection": "Store connection issue. Please check your network and try again.",
+      "subscriptionUnavailable": "This subscription is not available. Please try again later.",
+      "success": "Purchase successful! Please restart the app to access Plus features.",
+      "unknown": "Unknown error"
+    },
+    "renewDetails": "You are currently subscribed to the Plus plan. Your subscription will renew on {date}.",
+    "status": {
+      "free": "Free",
+      "plus": "Plus",
+      "plusUntil": "Plus (until {date})"
+    },
+    "subscriptionCancelled": "Subscription cancelled",
+    "upgrade": "Upgrade"
+  },
+  "advanced": {
+    "description": "Configure advanced features like webhooks and real-time updates for enhanced productivity.",
+    "enableWebhook": "Enable webhook",
+    "realtimeDescription": "Configure how you receive live updates when tasks and activities change in your circle.",
+    "realtimeTitle": "Real-time updates",
+    "save": "Save",
+    "webhookBasicUnavailable": "Webhook notifications are not available in the Basic plan. Upgrade to Plus to receive real-time updates via webhooks.",
+    "webhookDescription": "Webhooks allow you to send real-time notifications to other services when events happen in your circle. Configure a webhook URL to receive real-time updates.",
+    "webhookHelper": "Enable webhook notifications for tasks and things updates.",
+    "webhookTitle": "Webhook integration",
+    "webhookUpdated": "Webhook URL updated successfully",
+    "webhookUpdateFailed": "Failed to update webhook URL",
+    "webhookUrl": "Webhook URL"
+  },
+  "apiTokens": {
+    "accessToken": "Access token",
+    "confirmRemove": "Are you sure you want to remove {name}?",
+    "copied": "Token copied to clipboard",
+    "description": "Create tokens to use with the API to update things that trigger tasks.",
+    "generate": "Generate new token",
+    "generateToken": "Generate token",
+    "hideToken": "Hide token",
+    "newTokenTitle": "Give a name for your new token, something to remember it by.",
+    "plusUnavailable": "API tokens are not available in the Basic plan. Upgrade to Plus to generate API tokens for integrating with external systems and automating your tasks.",
+    "remove": "Remove",
+    "removed": "Removed",
+    "removeTitle": "Remove token",
+    "removedMessage": "API token has been removed",
+    "showToken": "Show token"
+  },
+  "circle": {
+    "acceptAction": "Accept",
+    "acceptRequestTitle": "Accept member request",
+    "codeLabel": "Your circle code is:",
+    "confirmAcceptRequest": "Are you sure you want to accept {name} (username: {username}) to join your circle?",
+    "confirmLeave": "Are you sure you want to leave your circle?",
+    "confirmRemoveMember": "Are you sure you want to remove {name} from your circle?",
+    "copyCode": "Copy code",
+    "copyLink": "Copy link",
+    "description": "Your account is automatically connected to a circle when you create or join one. Share the unique circle code or link below to invite people. You will receive a notification when someone requests to join your circle.",
+    "enterCode": "Enter circle code:",
+    "join": {
+      "accessDescription": "Joining will give you access to the circle's chores and members.",
+      "action": "Join circle",
+      "alreadyMember": "You are already a member of this circle",
+      "codePlaceholder": "Enter code",
+      "failed": "Failed to join circle",
+      "invited": "Hi {name}, you have been invited to join the circle",
+      "joining": "Joining...",
+      "leaveLater": "You can leave the circle later from your Settings page.",
+      "loginOrSignup": "Log in or sign up to continue",
+      "loginRequired": "You need to be logged in to join a circle",
+      "requestSentMessage": "Your join request has been sent successfully. The circle admin will need to approve your request before you can access the circle and its chores. You will receive a notification once your request is approved.",
+      "requestSentTitle": "Join request sent"
+    },
+    "joinedOn": "Joined on {date}",
+    "joinOtherDescription": "Want to join someone else's circle? Ask them for their unique circle code or join link. Enter the code below to join their circle.",
+    "lastUpdated": "Last updated: {date}",
+    "leaveAction": "Leave circle",
+    "leaveTitle": "Leave circle",
+    "memberOf": "You are part of {name}",
+    "membersTitle": "Circle members",
+    "notifications": {
+      "codeCopied": "Code copied to clipboard",
+      "joinedWaitApproval": "Joined circle successfully. Wait for the circle owner to accept your request.",
+      "leaveFailed": "Failed to leave circle",
+      "left": "Left circle successfully",
+      "linkCopied": "Link copied to clipboard",
+      "memberRemoved": "Removed member successfully",
+      "refreshRequestsFailed": "Failed to refresh member requests",
+      "requestAccepted": "Accepted request successfully",
+      "roleUpdateFailed": "Failed to update role"
+    },
+    "pendingApproval": "Pending approval",
+    "refreshing": "Refreshing...",
+    "removeAction": "Remove",
+    "removeMemberTitle": "Remove member",
+    "requestToJoinOn": "Request to join on {date}",
+    "requestsTitle": "Circle member requests",
+    "roles": {
+      "admin": {
+        "description": "Full access to the circle",
+        "name": "Admin"
+      },
+      "manager": {
+        "description": "Can impersonate users and perform actions on their behalf",
+        "name": "Manager"
+      },
+      "member": {
+        "description": "Just a regular member of the circle",
+        "name": "Member"
+      }
+    },
+    "wantsToJoin": "{name} wants to join your circle.",
+    "youSuffix": " (You)"
+  },
+  "notificationTargets": {
+    "editTitle": "Edit notification target",
+    "email": "Email:",
+    "error": "Error: {message}",
+    "name": "Name:",
+    "save": "Save"
+  },
+  "notificationSettings": {
+    "custom": {
+      "description": "Notifications through other platforms like Telegram or Pushover",
+      "helper": "Receive notifications on another platform",
+      "label": "Custom notification",
+      "title": "Custom notification"
+    },
+    "device": {
+      "description": "Manage your device notifications",
+      "dueHelper": "Notification when the task is due",
+      "dueTitle": "Due date notification",
+      "helper": "Receive notifications on your device when a task is due",
+      "label": "Device notification",
+      "overdueHelper": "Notification when the task is overdue",
+      "overdueTitle": "Overdue notification",
+      "preDueHelper": "Notification a few hours before the task is due",
+      "preDueTitle": "Pre-due date notification",
+      "title": "Device notification"
+    },
+    "devices": {
+      "createdAt": "Created at: {date}",
+      "current": "Current device:",
+      "description": "Devices registered to receive push notifications for your account",
+      "empty": "No devices registered for push notifications",
+      "limitReached": "Limit reached",
+      "notRegistered": "This device is not registered for push notifications",
+      "register": "Register device",
+      "title": "Registered devices ({count}/5)",
+      "unknown": "Unknown device"
+    },
+    "errors": {
+      "chatIdInvalid": "Invalid Chat ID",
+      "chatIdRequired": "Chat ID is required",
+      "updateFailed": "Error while updating notification target: {message}",
+      "userKeyRequired": "User key is required"
+    },
+    "messages": {
+      "deviceLimit": "You have reached the maximum limit of 5 registered devices. Please remove a device before registering this one.",
+      "deviceLimitTitle": "Device limit reached",
+      "deviceRegistered": "Device registered successfully for push notifications.",
+      "permissionDenied": "You have denied notification permissions. You can enable them later in your device settings.",
+      "permissionDeniedTitle": "Notification permission denied",
+      "permissionRequired": "Push notification permission is required to register this device.",
+      "permissionRequiredTitle": "Permission required",
+      "pushPermissionDenied": "Push notifications have been disabled. You can enable them in your device settings if needed.",
+      "pushPermissionDeniedTitle": "Push notification permission denied",
+      "registrationFailed": "Failed to register device automatically. Please try again.",
+      "registrationFailedTitle": "Registration failed",
+      "registrationInitiated": "Push notification registration has been initiated. The device will be registered automatically.",
+      "registrationInitiatedTitle": "Registration initiated",
+      "success": "Success",
+      "targetUpdated": "Notification target updated",
+      "unregisterFailed": "Failed to unregister device"
+    },
+    "mobileOnly": "This feature is only available on mobile devices",
+    "push": {
+      "helper": "Receive nudges, announcements, and task assignments via push notifications",
+      "title": "Push notifications"
+    },
+    "switchOff": "Off",
+    "switchOn": "On",
+    "targets": {
+      "chatId": "Chat ID",
+      "chatIdPlaceholder": "User ID / Chat ID",
+      "none": "None",
+      "userKey": "User key",
+      "userKeyPlaceholder": "User ID"
+    },
+    "test": {
+      "action": "Test notification",
+      "body": "You have a task due soon",
+      "title": "Test notification"
+    }
+  },
+  "storage": {
+    "backupRestore": {
+      "create": {
+        "action": "Create backup",
+        "description": "Create an encrypted backup of your data. This backup will include all your chores, history, settings, and optionally your uploaded files.",
+        "includeAssets": "Include uploaded files and assets",
+        "keyHelper": "Keep this key safe. You will need it to restore your backup.",
+        "keyPlaceholder": "Enter a strong encryption key",
+        "loading": "Creating backup...",
+        "nameLabel": "Backup name (optional)",
+        "namePlaceholder": "e.g., weekly-backup",
+        "tab": "Create backup"
+      },
+      "encryptionKey": "Encryption key *",
+      "errors": {
+        "createFailed": "Failed to create backup",
+        "encryptionRequired": "Encryption key is required",
+        "fileRequired": "Please select a backup file",
+        "readFailed": "Failed to read backup file",
+        "restoreFailed": "Failed to restore backup"
+      },
+      "notifications": {
+        "created": "Backup created and downloaded successfully",
+        "restored": "Backup restored successfully. Please refresh the page."
+      },
+      "restore": {
+        "action": "Restore backup",
+        "fileLabel": "Backup file *",
+        "keyPlaceholder": "Enter the encryption key used for this backup",
+        "loading": "Restoring backup...",
+        "selected": "Selected: {name}",
+        "tab": "Restore backup",
+        "warning": "Restoring a backup will replace all your current data. This action cannot be undone.",
+        "warningLabel": "Warning:"
+      },
+      "title": "Backup & Restore"
+    },
+    "experimental": {
+      "comingSoon": "Coming soon",
+      "offlineMode": "Enable offline mode",
+      "offlineModeDescription": "Allows the app to work offline by caching data locally. This is experimental and may cause some slowness. If you experience performance issues, we recommend turning this off.",
+      "offlineWarning": "Offline mode is enabled. If you experience slowness, disable this setting.",
+      "title": "Experimental features"
+    },
+    "local": {
+      "app": "App",
+      "browser": "Browser",
+      "clearAllAction": "Clear all",
+      "clearAllButton": "Clear all local storage and cache",
+      "clearAllConfirm": "Are you sure you want to clear your local storage and cache? This will remove all your data from this browser and require login.",
+      "clearAllTitle": "Clear all local storage",
+      "clearCacheAction": "Clear cache",
+      "clearOfflineButton": "Clear offline cache and offline tasks",
+      "clearOfflineConfirm": "Are you sure you want to clear only the offline cache and tasks?",
+      "clearOfflineTitle": "Clear offline cache",
+      "description": "This is data stored locally in your browser for faster access and offline use. Clearing this will not affect your server data, but may log you out or remove offline tasks.",
+      "title": "{platform} local storage & cache"
+    },
+    "preferences": {
+      "clearAction": "Clear preferences",
+      "clearButton": "Clear app preferences",
+      "clearConfirm": "Are you sure you want to clear all app preferences? This will reset your app settings and may require you to log in again.",
+      "clearTitle": "Clear app preferences",
+      "description": "These are preferences and settings stored locally on your device by the app. Clearing them will reset app-specific settings and may log you out, but will not affect your server data.",
+      "deviceOnly": "Device only",
+      "title": "App preferences"
+    },
+    "server": {
+      "basicUnavailable": "Server storage is not available in the Basic plan. Upgrade to Plus to track your server storage usage.",
+      "description": "This is the storage used by your account on our servers, such as files, images, and uploaded data.",
+      "title": "Server storage usage",
+      "usage": "{usedMB} MB used / {totalMB} MB total ({percent}%)"
+    }
+  },
   "profile": {
     "changePhoto": "Change Photo",
     "description": "Update your display name, language preference, timezone, and profile photo.",
@@ -83,6 +418,114 @@
     "timezonePlaceholder": "Select your timezone",
     "uploadFailedMessage": "Failed to upload your photo. Please try again.",
     "uploadFailedTitle": "Upload Failed"
+  },
+  "projects": {
+    "color": "Project color",
+    "createTitle": "Create new project",
+    "description": "Description",
+    "descriptionPlaceholder": "Optional project description...",
+    "editTitle": "Edit project",
+    "errors": {
+      "createFailed": "Failed to create project",
+      "nameRequired": "Project name is required",
+      "updateFailed": "Failed to update project"
+    },
+    "icon": "Project icon",
+    "name": "Project name",
+    "namePlaceholder": "Enter project name...",
+    "selectIcon": "Select icon"
+  },
+  "developer": {
+    "description": "View technical information about your authentication tokens and session state. This information is useful for debugging and development purposes.",
+    "expired": "Expired",
+    "notAvailable": "N/A",
+    "notifications": {
+      "endpointCalled": "Refresh token endpoint called successfully",
+      "endpointError": "Refresh token endpoint error: {message}",
+      "endpointFailed": "Refresh token endpoint failed: {status} {error}",
+      "loadedScheduled": "Loaded {count} scheduled notifications",
+      "loadScheduledFailed": "Error loading notifications: {message}",
+      "tokenRefreshed": "Token refreshed successfully",
+      "tokenRefreshError": "Token refresh error: {message}",
+      "tokenRefreshFailed": "Token refresh failed: {error}"
+    },
+    "platform": {
+      "native": "Native",
+      "platform": "Platform:",
+      "title": "Platform information",
+      "web": "Web"
+    },
+    "scheduled": {
+      "choreId": "Task ID: {id}",
+      "empty": "No scheduled notifications",
+      "noBody": "No body",
+      "noTitle": "No title",
+      "pastDue": "Past due",
+      "title": "Scheduled local notifications",
+      "total": "Total scheduled:"
+    },
+    "sse": {
+      "connectionStatus": "Connection status",
+      "title": "Server-Sent Events (SSE)"
+    },
+    "tokens": {
+      "access": "Access token",
+      "callEndpoint": "Call refresh endpoint",
+      "cookieManaged": "Refresh tokens are managed via HTTP-only cookies on web platform",
+      "expires": "Expires: {date}",
+      "refresh": "Refresh token",
+      "refreshToken": "Refresh token",
+      "timeLeft": "Time left:",
+      "title": "Authentication tokens"
+    }
+  },
+  "mfa": {
+    "accountAdded": "I've added the account to my app",
+    "backupCodes": {
+      "newDescription": "Your previous backup codes are now invalid. Save these new codes in a safe place. Each code can only be used once.",
+      "newTitle": "New backup codes",
+      "regenerated": "New backup codes have been generated.",
+      "saveDescription": "You can use these codes to access your account if you lose your authenticator device. Each code can only be used once.",
+      "saved": "I've saved my backup codes",
+      "saveTitle": "Save these backup codes in a safe place",
+      "title": "Backup codes"
+    },
+    "codePlaceholder": "Enter 6-digit code",
+    "description": "Add an extra layer of security to your account with multi-factor authentication (MFA). When enabled, you'll need to provide a verification code from your authenticator app in addition to your password when signing in.",
+    "disable": "Disable",
+    "disableAction": "Disable MFA",
+    "disabledDescription": "Secure your account with an authenticator app",
+    "disabledSuccess": "MFA has been disabled successfully.",
+    "disableCodeDescription": "Enter a verification code from your authenticator app to confirm:",
+    "disableTitle": "Disable multi-factor authentication",
+    "disableWarning": "Disabling MFA will make your account less secure. Are you sure you want to continue?",
+    "enable": "Enable",
+    "enabledDescription": "Your account is protected with 2FA",
+    "enabledSuccess": "MFA has been successfully enabled.",
+    "enabledTitle": "MFA successfully enabled.",
+    "errors": {
+      "confirmFailed": "Failed to confirm MFA. Please try again.",
+      "disableFailed": "Failed to disable MFA. Please try again.",
+      "endpointMissing": "MFA setup endpoint not found. This feature may not be available yet.",
+      "invalidCode": "Invalid verification code. Please try again.",
+      "invalidSetupResponse": "Invalid response from server. Missing QR code or secret.",
+      "network": "Network error. Please check your connection and try again.",
+      "qrFailed": "Failed to generate QR code",
+      "qrUnavailable": "QR code could not be generated. Please try again or use the manual entry key below.",
+      "regenerateBackupCodesFailed": "Failed to regenerate backup codes. Please try again.",
+      "server": "Server error. Please try again later.",
+      "setupFailed": "Failed to setup MFA ({status}). Please try again.",
+      "unauthorized": "Unauthorized. Please login again."
+    },
+    "manualKey": "Manual entry key:",
+    "qrAlt": "MFA QR code",
+    "setupTitle": "Set up multi-factor authentication",
+    "step1Description": "Scan the QR code below with your authenticator app (Google Authenticator, Authy, etc.)",
+    "step1Label": "Step 1:",
+    "step2Description": "Enter the 6-digit verification code from your authenticator app",
+    "step2Label": "Step 2:",
+    "twoFactorTitle": "Two-factor authentication",
+    "verifyAndEnable": "Verify & enable"
   },
   "realtime": {
     "basicPlanCircleChores": "Real-time updates (SSE) are not available in the Basic plan. Upgrade to Plus to receive instant notifications when you or other circle members complete, skip, or modify chores.",
@@ -117,6 +560,43 @@
   },
   "subscription": {
     "cancel": "Cancel",
+    "cancelNative": {
+      "android": {
+        "note": "If you subscribed through Google Play and are using the web or desktop version, you must cancel through Google Play as described above.",
+        "steps": [
+          "Open the Google Play Store app",
+          "Tap the profile icon in the top right",
+          "Tap Payments & subscriptions",
+          "Tap Subscriptions",
+          "Find and tap Donetick",
+          "Tap Cancel subscription"
+        ],
+        "title": "For Android:"
+      },
+      "billingNotice": "Your subscription will remain active until the end of your current billing period.",
+      "cancelDesktop": "I subscribed via desktop - cancel now",
+      "cancelFromStore": "I'll cancel from my app store",
+      "description": "To cancel your subscription, follow the instructions for your platform. You should cancel through the same platform you used to subscribe.",
+      "desktop": {
+        "description": "If you originally subscribed through our website or desktop app, you can cancel your subscription from Account Settings in a web browser.",
+        "important": "You must cancel your subscription through the same platform where you originally subscribed. If you subscribed through the iOS App Store or Google Play Store, even if you now use the web or desktop version, cancel through that original platform using the instructions above.",
+        "title": "For web/desktop subscriptions:"
+      },
+      "importantLabel": "Important:",
+      "ios": {
+        "note": "If you subscribed through iOS and are using the web or desktop version, you must cancel through iOS Settings as described above.",
+        "steps": [
+          "Open the Settings app on your device",
+          "Tap your name at the top of the screen",
+          "Tap Subscriptions",
+          "Find and tap Donetick",
+          "Tap Cancel Subscription"
+        ],
+        "title": "For iOS (iPhone/iPad):"
+      },
+      "noteLabel": "Note:",
+      "title": "Cancel subscription"
+    },
     "errors": {
       "message": "Failed to start subscription process. Please try again.",
       "title": "Subscription Error"
@@ -142,6 +622,98 @@
     },
     "subscribe": "Subscribe",
     "title": "Upgrade to Plus"
+  },
+  "subAccounts": {
+    "add": "Add sub account",
+    "addFirst": "Add your first sub account",
+    "confirmDelete": "Are you sure you want to delete the child account \"{name}\"? This action cannot be undone.",
+    "count": "Sub accounts ({count})",
+    "create": {
+      "action": "Create account",
+      "confirmPassword": "Confirm password *",
+      "confirmPasswordPlaceholder": "Confirm password",
+      "description": "Create a new sub account. The user will be able to log in using their combined username and complete tasks assigned to them.",
+      "displayName": "Display name",
+      "displayNamePlaceholder": "Display name (optional, defaults to sub account name)",
+      "name": "Sub account name *",
+      "namePlaceholder": "Enter sub account name (e.g., sarah)",
+      "password": "Password *",
+      "passwordPlaceholder": "Enter password (8-64 characters)",
+      "title": "Create sub account"
+    },
+    "created": "Created: {date}",
+    "deleteTitle": "Delete sub account",
+    "description": "Manage sub accounts. Sub account users can log in and complete assigned tasks.",
+    "emptyDescription": "Create sub accounts so team members can log in and complete their assigned tasks.",
+    "emptyTitle": "No sub accounts",
+    "errors": {
+      "createFailed": "Failed to create child user",
+      "deleteFailed": "Failed to delete sub account",
+      "displayNameMax": "Display name must be less than 50 characters",
+      "nameMax": "Sub account name must be less than 20 characters",
+      "nameMin": "Sub account name must be at least 2 characters",
+      "namePattern": "Sub account name can only contain lowercase letters, dot and dash",
+      "nameRequired": "Sub account name is required",
+      "passwordLength": "Password must be between 8 and 64 characters",
+      "passwordMismatch": "Passwords do not match",
+      "passwordRequired": "Password is required",
+      "passwordUpdateFailed": "Failed to update password"
+    },
+    "freeLimit": "Sub accounts are limited to 1 on the Free plan. Upgrade to Plus to have up to 5 sub accounts.",
+    "howItWorks": {
+      "autoCircle": "Managed accounts are automatically added to your circle.",
+      "createdByPrimary": "Managed accounts are created by the primary user, who can delete them and reset their passwords.",
+      "limitedPermissions": "Managed accounts can complete tasks but have limited administrative permissions.",
+      "ownLogin": "Sub accounts can log in with their own username and password.",
+      "title": "How managed accounts work"
+    },
+    "loading": "Loading sub accounts...",
+    "managementTitle": "Sub account management",
+    "notifications": {
+      "created": "Child account \"{name}\" created successfully.",
+      "createFailed": "Failed to create child account: {message}",
+      "deleted": "Sub account \"{name}\" deleted successfully.",
+      "deleteFailed": "Failed to delete sub account: {message}",
+      "passwordUpdated": "Child password updated successfully",
+      "passwordUpdateFailed": "Failed to update password: {message}"
+    },
+    "primaryOnly": "Only primary users can manage sub accounts.",
+    "username": "Username: {username}"
+  },
+  "sidepanel": {
+    "cards": {
+      "activities": {
+        "description": "Shows recent task completions and activities",
+        "name": "Recent activities"
+      },
+      "assignees": {
+        "description": "Groups tasks by who they are assigned to",
+        "name": "Tasks by assignee"
+      },
+      "calendar": {
+        "description": "Shows tasks in a calendar format",
+        "name": "Calendar view"
+      },
+      "smartInsights": {
+        "description": "Quick actions based on your tasks",
+        "name": "Smart insights"
+      },
+      "weeklyGoals": {
+        "description": "Shows weekly progress and family completion stats",
+        "name": "Weekly goals"
+      },
+      "welcome": {
+        "description": "Allows admins and managers to view tasks as different users",
+        "name": "User switcher"
+      }
+    },
+    "description": "Customize which cards appear in the side panel and their order. Drag and drop to reorder, or toggle visibility for each card.",
+    "reset": "Reset to defaults",
+    "resetHelper": "This will restore all cards to their default visibility and order.",
+    "title": "Side panel settings"
+  },
+  "theme": {
+    "description": "Choose how the site looks to you. Select a single theme, or sync with your system and automatically switch between day and night themes."
   },
   "userMenu": {
     "accountPreferences": "Account & preferences",

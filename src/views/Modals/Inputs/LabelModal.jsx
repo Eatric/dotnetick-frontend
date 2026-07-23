@@ -11,6 +11,7 @@ import { useEffect, useState } from 'react'
 
 import { useQueryClient } from '@tanstack/react-query'
 import { useResponsiveModal } from '../../../hooks/useResponsiveModal.js'
+import useAppTranslation from '../../../i18n/useAppTranslation.js'
 import { useNotification } from '../../../service/NotificationProvider.jsx'
 import LABEL_COLORS from '../../../utils/Colors.jsx'
 import { CreateLabel, UpdateLabel } from '../../../utils/Fetcher'
@@ -18,6 +19,7 @@ import { useLabels } from '../../Labels/LabelQueries'
 
 function LabelModal({ isOpen, onClose, label }) {
   const { ResponsiveModal } = useResponsiveModal()
+  const { t } = useAppTranslation(['chores', 'common'])
 
   const [labelName, setLabelName] = useState('')
   const [color, setColor] = useState('')
@@ -41,7 +43,7 @@ function LabelModal({ isOpen, onClose, label }) {
   // Validation logic
   const validateLabel = () => {
     if (!labelName.trim()) {
-      setError('Name cannot be empty')
+      setError(t('labels.errors.nameRequired'))
       return false
     }
     if (
@@ -49,11 +51,11 @@ function LabelModal({ isOpen, onClose, label }) {
         userLabel => userLabel.name === labelName && userLabel.id !== label?.id,
       )
     ) {
-      setError('Label with this name already exists')
+      setError(t('labels.errors.nameExists'))
       return false
     }
     if (!color) {
-      setError('Please select a color')
+      setError(t('labels.errors.colorRequired'))
       return false
     }
     return true
@@ -78,13 +80,13 @@ function LabelModal({ isOpen, onClose, label }) {
       .catch(err => {
         if (err.queued) {
           showError({
-            title: 'Failed to save label',
-            message: 'Unable to save label. Please try again.',
+            title: t('labels.errors.saveTitle'),
+            message: t('labels.errors.saveMessage'),
           })
         } else {
           showError({
-            title: 'Failed to save label',
-            message: 'Unable to save label. Please try again.',
+            title: t('labels.errors.saveTitle'),
+            message: t('labels.errors.saveMessage'),
           })
         }
       })
@@ -96,14 +98,14 @@ function LabelModal({ isOpen, onClose, label }) {
       onClose={onClose}
       size='lg'
       fullWidth={true}
-      title={label ? 'Edit Label' : 'Add Label'}
+      title={label ? t('labels.editTitle') : t('labels.addTitle')}
       footer={
         <Box display='flex' justifyContent='space-around' mt={1}>
           <Button size='lg' onClick={handleSave} fullWidth sx={{ mr: 1 }}>
-            {label ? 'Save Changes' : 'Add Label'}
+            {label ? t('labels.saveChanges') : t('labels.addAction')}
           </Button>
           <Button size='lg' onClick={onClose} variant='outlined'>
-            Cancel
+            {t('common:actions.cancel')}
           </Button>
         </Box>
       }
@@ -111,7 +113,7 @@ function LabelModal({ isOpen, onClose, label }) {
       <Box>
         <FormControl>
           <Typography gutterBottom level='body-sm' alignSelf='start'>
-            Name
+            {t('labels.name')}
           </Typography>
           <Input
             fullWidth
@@ -123,7 +125,7 @@ function LabelModal({ isOpen, onClose, label }) {
 
         <FormControl>
           <Typography gutterBottom level='body-sm' alignSelf='start'>
-            Color
+            {t('labels.color')}
           </Typography>
           <Select
             value={color}

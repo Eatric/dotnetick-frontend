@@ -256,32 +256,51 @@ const ChoreListView = ({
   const renderChores = chores => {
     return (
       <SwipeableList type={ListType.IOS} fullSwipe={false}>
-        {chores.map(chore => (
-          <Fragment key={chore.id}>
-            <SwipeableListItem
-              trailingActions={getTrailingActions(chore)}
-              onClick={() => {
-                if (isMultiSelectMode) {
-                  toggleChoreSelection(chore.id)
-                } else {
-                  navigate(`/chores/${chore.id}`)
-                }
-              }}
-            >
-              {renderChoreCard(chore)}
-            </SwipeableListItem>
-            {showSubtasks &&
-              flattenSubtasks(chore.subTasks).map(subtask => (
-                <SwipeableListItem key={`subtask-${subtask.id}`}>
-                  <SubtaskCard
-                    chore={chore}
-                    onToggle={onSubtaskToggle}
-                    subtask={subtask}
-                  />
-                </SwipeableListItem>
-              ))}
-          </Fragment>
-        ))}
+        {chores.map(chore => {
+          const subtasks = showSubtasks ? flattenSubtasks(chore.subTasks) : []
+
+          return (
+            <Fragment key={chore.id}>
+              <SwipeableListItem
+                trailingActions={getTrailingActions(chore)}
+                onClick={() => {
+                  if (isMultiSelectMode) {
+                    toggleChoreSelection(chore.id)
+                  } else {
+                    navigate(`/chores/${chore.id}`)
+                  }
+                }}
+              >
+                {renderChoreCard(chore)}
+              </SwipeableListItem>
+              {subtasks.length > 0 && (
+                <Box
+                  sx={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 0.75,
+                    mt: 0.75,
+                    pl:
+                      viewMode === 'compact'
+                        ? { xs: 1, sm: 3 }
+                        : { xs: 1.5, sm: 7 },
+                    pr: { xs: 0, sm: 1 },
+                  }}
+                >
+                  {subtasks.map(subtask => (
+                    <SubtaskCard
+                      key={`subtask-${subtask.id}`}
+                      chore={chore}
+                      density={viewMode === 'compact' ? 'compact' : 'list'}
+                      onToggle={onSubtaskToggle}
+                      subtask={subtask}
+                    />
+                  ))}
+                </Box>
+              )}
+            </Fragment>
+          )
+        })}
       </SwipeableList>
     )
   }

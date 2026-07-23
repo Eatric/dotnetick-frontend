@@ -1,3 +1,4 @@
+import useAppTranslation from '../../../i18n/useAppTranslation'
 import DateModal from '../../Modals/Inputs/DateModal'
 import NudgeModal from '../../Modals/Inputs/NudgeModal'
 import SelectModal from '../../Modals/Inputs/SelectModal'
@@ -15,6 +16,8 @@ const ChoreModals = ({
   onNudge,
   onClose,
 }) => {
+  const { t } = useAppTranslation('chores')
+
   return (
     <>
       {activeModal === 'changeDueDate' && modalChore && (
@@ -22,7 +25,7 @@ const ChoreModals = ({
           isOpen={true}
           key={'changeDueDate' + modalChore.id}
           current={modalChore.nextDueDate}
-          title='Change due date'
+          title={t('actionModals.changeDueDate')}
           onClose={onClose}
           onSave={onChangeDueDate}
         />
@@ -33,7 +36,7 @@ const ChoreModals = ({
           isOpen={true}
           key={'completedInPast' + modalChore.id}
           current={modalChore.nextDueDate}
-          title='Save Chore that you completed in the past'
+          title={t('actionModals.completeInPast')}
           onClose={onClose}
           onSave={onCompleteWithPastDate}
         />
@@ -44,8 +47,8 @@ const ChoreModals = ({
           isOpen={true}
           options={membersData?.res || []}
           displayKey='displayName'
-          title='Delegate to someone else'
-          placeholder='Select a performer'
+          title={t('actionModals.delegate')}
+          placeholder={t('actionModals.selectPerformer')}
           onClose={onClose}
           onSave={selected => onAssigneeChange(selected.id)}
         />
@@ -54,9 +57,9 @@ const ChoreModals = ({
       {activeModal === 'completeWithNote' && modalChore && (
         <TextModal
           isOpen={true}
-          title='Add note to attach to this completion:'
+          title={t('actionModals.completeNote')}
           onClose={onClose}
-          okText='Complete'
+          okText={t('actions.complete')}
           onSave={onCompleteWithNote}
         />
       )}

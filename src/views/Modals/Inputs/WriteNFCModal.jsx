@@ -2,9 +2,11 @@ import { CopyAll } from '@mui/icons-material'
 import { Box, Button, Checkbox, Input, ListItem, Typography } from '@mui/joy'
 import { useState } from 'react'
 import { useResponsiveModal } from '../../../hooks/useResponsiveModal'
+import useAppTranslation from '../../../i18n/useAppTranslation'
 
 function WriteNFCModal({ config }) {
   const { ResponsiveModal } = useResponsiveModal()
+  const { t } = useAppTranslation('common')
 
   const [nfcStatus, setNfcStatus] = useState('idle') // 'idle', 'writing', 'success', 'error'
   const [errorMessage, setErrorMessage] = useState('')
@@ -15,7 +17,7 @@ function WriteNFCModal({ config }) {
       // Assuming permission request is implicit in 'write' or 'scan' methods
       setNfcStatus('idle')
     } else {
-      alert('NFC is not supported by this browser.')
+      alert(t('nfc.notSupported'))
     }
   }
 
@@ -30,13 +32,11 @@ function WriteNFCModal({ config }) {
       } catch (error) {
         console.error('Error writing to NFC tag:', error)
         setNfcStatus('error')
-        setErrorMessage('Error writing to NFC tag. Please try again.')
+        setErrorMessage(t('nfc.writeError'))
       }
     } else {
       setNfcStatus('error')
-      setErrorMessage(
-        'NFC is not supported by this browser. You can still copy the URL and write it to an NFC tag using a compatible device.',
-      )
+      setErrorMessage(t('nfc.notSupportedWithCopy'))
     }
   }
 
@@ -56,32 +56,30 @@ function WriteNFCModal({ config }) {
   return (
     <ResponsiveModal open={config?.isOpen} onClose={handleClose}>
       <Typography level='h4' mb={1}>
-        {nfcStatus === 'success' ? 'Success!' : 'Write to NFC'}
+        {nfcStatus === 'success' ? t('nfc.successTitle') : t('nfc.writeTitle')}
       </Typography>
 
       {nfcStatus === 'success' ? (
         <Typography level='body-md' gutterBottom>
-          URL written to NFC tag successfully!
+          {t('nfc.writeSuccess')}
         </Typography>
       ) : (
         <>
           <Typography level='body-md' gutterBottom>
-            {nfcStatus === 'error'
-              ? errorMessage
-              : 'Press the button below to write to NFC.'}
+            {nfcStatus === 'error' ? errorMessage : t('nfc.writeDescription')}
           </Typography>
           <Input
             value={getURL()}
             fullWidth
             readOnly
-            label='URL'
+            label={t('nfc.urlLabel')}
             sx={{ mt: 1 }}
             endDecorator={
               <CopyAll
                 sx={{ cursor: 'pointer' }}
                 onClick={() => {
                   navigator.clipboard.writeText(getURL())
-                  alert('URL copied to clipboard!')
+                  alert(t('nfc.copied'))
                 }}
               />
             }
@@ -90,7 +88,7 @@ function WriteNFCModal({ config }) {
             <Checkbox
               checked={isAutoCompleteWhenScan}
               onChange={e => setIsAutoCompleteWhenScan(e.target.checked)}
-              label='Auto-complete when scanned'
+              label={t('nfc.autoComplete')}
             />
           </ListItem>
           <Box display={'flex'} justifyContent={'space-around'} mt={1}>
@@ -101,10 +99,10 @@ function WriteNFCModal({ config }) {
               sx={{ mr: 1 }}
               disabled={nfcStatus === 'writing'}
             >
-              Write NFC
+              {t('nfc.writeAction')}
             </Button>
             <Button size='lg' onClick={requestNFCAccess} variant='outlined'>
-              Request Access
+              {t('nfc.requestAccess')}
             </Button>
           </Box>
         </>

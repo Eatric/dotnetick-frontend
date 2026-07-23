@@ -13,6 +13,14 @@ import {
 import IconButton from '@mui/joy/IconButton'
 import { useEffect, useRef, useState } from 'react'
 import KeyboardShortcutHint from '../../components/common/KeyboardShortcutHint'
+import useAppTranslation from '../../i18n/useAppTranslation'
+
+const GROUP_BY_ITEMS = [
+  { name: 'Smart', value: 'default' },
+  { name: 'Due Date', value: 'due_date' },
+  { name: 'Priority', value: 'priority' },
+  { name: 'Labels', value: 'labels' },
+]
 
 const SortAndGrouping = ({
   label,
@@ -28,6 +36,7 @@ const SortAndGrouping = ({
   title,
   onCreateNewFilter,
 }) => {
+  const { t } = useAppTranslation('chores')
   const [anchorEl, setAnchorEl] = useState(null)
   const [selectedIndex, setSelectedIndex] = useState(0)
   const [isKeyboardNavigating, setIsKeyboardNavigating] = useState(false)
@@ -78,17 +87,10 @@ const SortAndGrouping = ({
       // Only handle navigation keys when menu is open
       if (!anchorEl) return
 
-      const groupByItems = [
-        { name: 'Smart', value: 'default' },
-        { name: 'Due Date', value: 'due_date' },
-        { name: 'Priority', value: 'priority' },
-        { name: 'Labels', value: 'labels' },
-      ]
-
       const filterItems = ['anyone', 'assigned_to_me', 'assigned_to_others']
 
       // Total selectable items: 4 (group by) + 3 (filters) + 1 (create custom filter) = 8
-      const totalItems = groupByItems.length + filterItems.length + 1
+      const totalItems = GROUP_BY_ITEMS.length + filterItems.length + 1
 
       switch (event.key) {
         case 'ArrowDown':
@@ -103,15 +105,18 @@ const SortAndGrouping = ({
           break
         case 'Enter':
           event.preventDefault()
-          if (selectedIndex < groupByItems.length) {
+          if (selectedIndex < GROUP_BY_ITEMS.length) {
             // Group by items (0-3)
-            const item = groupByItems[selectedIndex]
+            const item = GROUP_BY_ITEMS[selectedIndex]
             onItemSelect(item)
-            setSelectedItem?.(item.name)
+            setSelectedItem?.(item.value)
             handleMenuClose()
-          } else if (selectedIndex < groupByItems.length + filterItems.length) {
+          } else if (
+            selectedIndex <
+            GROUP_BY_ITEMS.length + filterItems.length
+          ) {
             // Filter items (4-6)
-            const filterIndex = selectedIndex - groupByItems.length
+            const filterIndex = selectedIndex - GROUP_BY_ITEMS.length
             setFilter(filterItems[filterIndex])
             handleMenuClose()
           } else {
@@ -183,7 +188,7 @@ const SortAndGrouping = ({
               height: 24,
               borderRadius: 24,
             }}
-            title='Sort and Group (Ctrl+G)'
+            title={t('sort.sortAndGroupTitle')}
           >
             {icon}
             {label ? label : null}
@@ -213,7 +218,7 @@ const SortAndGrouping = ({
               height: 24,
               borderRadius: 24,
             }}
-            title='Sort and Group (Ctrl+G)'
+            title={t('sort.sortAndGroupTitle')}
           >
             {label}
           </Button>
@@ -256,38 +261,33 @@ const SortAndGrouping = ({
         >
           <ListItemContent>
             <Typography level='title-sm' sx={{ fontWeight: 600 }}>
-              {title || 'Group By'}
+              {title || t('sort.groupBy')}
             </Typography>
           </ListItemContent>
         </MenuItem>
 
         <Divider sx={{ my: 1 }} />
 
-        {[
-          { name: 'Smart', value: 'default' },
-          { name: 'Due Date', value: 'due_date' },
-          { name: 'Priority', value: 'priority' },
-          { name: 'Labels', value: 'labels' },
-        ].map((item, index) => (
+        {GROUP_BY_ITEMS.map((item, index) => (
           <MenuItem
             key={`${k}-${item?.value}`}
             onClick={() => {
               onItemSelect(item)
-              setSelectedItem?.(item.name)
+              setSelectedItem?.(item.value)
               handleMenuClose()
             }}
             onMouseEnter={() => setIsKeyboardNavigating(false)}
             sx={{
               borderRadius: 'var(--joy-radius-sm)',
               backgroundColor:
-                selectedItem === item.name
+                selectedItem === item.value
                   ? 'var(--joy-palette-primary-softBg)'
                   : selectedIndex === index && anchorEl && isKeyboardNavigating
                     ? 'var(--joy-palette-neutral-softHoverBg)'
                     : 'transparent',
               '&:hover': {
                 backgroundColor:
-                  selectedItem === item.name
+                  selectedItem === item.value
                     ? 'var(--joy-palette-primary-softBg)'
                     : 'var(--joy-palette-neutral-softHoverBg)',
               },
@@ -304,16 +304,16 @@ const SortAndGrouping = ({
                 <Typography
                   level='body-sm'
                   sx={{
-                    fontWeight: selectedItem === item.name ? 600 : 400,
+                    fontWeight: selectedItem === item.value ? 600 : 400,
                     color:
-                      selectedItem === item.name
+                      selectedItem === item.value
                         ? 'var(--joy-palette-primary-600)'
                         : 'var(--joy-palette-text-primary)',
                   }}
                 >
-                  {item.name}
+                  {t(`sort.items.${item.value}`)}
                 </Typography>
-                {selectedItem === item.name && (
+                {selectedItem === item.value && (
                   <Check
                     sx={{
                       fontSize: '16px',
@@ -338,7 +338,7 @@ const SortAndGrouping = ({
         >
           <ListItemContent>
             <Typography level='title-sm' sx={{ fontWeight: 600 }}>
-              Quick Filters
+              {t('sort.quickFilters')}
             </Typography>
           </ListItemContent>
         </MenuItem>
@@ -354,7 +354,7 @@ const SortAndGrouping = ({
         >
           <ListItemContent>
             <Typography level='body-xs' sx={{ fontWeight: 600 }}>
-              Assigned to:
+              {t('sort.assignedTo')}
             </Typography>
           </ListItemContent>
         </MenuItem>
@@ -403,7 +403,7 @@ const SortAndGrouping = ({
                       : 'var(--joy-palette-text-primary)',
                 }}
               >
-                Anyone
+                {t('due.anyone')}
               </Typography>
             </Box>
           </ListItemContent>
@@ -456,7 +456,7 @@ const SortAndGrouping = ({
                       : 'var(--joy-palette-text-primary)',
                 }}
               >
-                Assigned to me
+                {t('sort.assignedToMe')}
               </Typography>
             </Box>
           </ListItemContent>
@@ -510,7 +510,7 @@ const SortAndGrouping = ({
                       : 'var(--joy-palette-text-primary)',
                 }}
               >
-                Assigned to others
+                {t('sort.assignedToOthers')}
               </Typography>
             </Box>
           </ListItemContent>
@@ -546,13 +546,13 @@ const SortAndGrouping = ({
                 fontWeight: 500,
               }}
             >
-              Create Filter
+              {t('sort.createFilter')}
             </Typography>
             <Typography
               level='body-xs'
               sx={{ color: 'var(--joy-palette-text-tertiary)' }}
             >
-              Build advanced filter rules
+              {t('sort.buildAdvancedFilter')}
             </Typography>
           </ListItemContent>
         </MenuItem>

@@ -26,19 +26,21 @@ import {
 import moment from 'moment'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import useAppTranslation from '../i18n/useAppTranslation'
 import { GetAllUsers, GetChores, MarkChoreComplete } from '../utils/Fetcher'
 import DateModal from './Modals/Inputs/DateModal'
 // import moment from 'moment'
 
 // enum for chore status:
 const CHORE_STATUS = {
-  NO_DUE_DATE: 'No due date',
-  DUE_SOON: 'Soon',
-  DUE_NOW: 'Due',
-  OVER_DUE: 'Overdue',
+  NO_DUE_DATE: 'noDueDate',
+  DUE_SOON: 'soon',
+  DUE_NOW: 'due',
+  OVER_DUE: 'overdue',
 }
 
 const ChoresOverview = () => {
+  const { t } = useAppTranslation(['chores', 'common'])
   const [chores, setChores] = useState([])
   const [filteredChores, setFilteredChores] = useState([])
   const [performers, setPerformers] = useState([])
@@ -119,7 +121,7 @@ const ChoresOverview = () => {
   return (
     <Container>
       <Typography level='h4' mb={1.5}>
-        Chores Overviews
+        {t('overview.title')}
       </Typography>
       {/* <SummaryCard /> */}
       <Grid container>
@@ -132,7 +134,7 @@ const ChoresOverview = () => {
           gap={2}
         >
           <Input
-            placeholder='Search'
+            placeholder={t('common:search.placeholder')}
             value={search}
             onChange={e => {
               if (e.target.value === '') {
@@ -169,7 +171,7 @@ const ChoresOverview = () => {
               Navigate(`/chores/create`)
             }}
           >
-            New Chore
+            {t('overview.newChore')}
           </Button>
         </Grid>
       </Grid>
@@ -178,11 +180,11 @@ const ChoresOverview = () => {
         <thead>
           <tr>
             {/* first column has minium size because its icon */}
-            <th style={{ width: 100 }}>Due</th>
-            <th>Chore</th>
-            <th>Assignee</th>
-            <th>Due</th>
-            <th>Action</th>
+            <th style={{ width: 100 }}>{t('overview.columns.status')}</th>
+            <th>{t('overview.columns.chore')}</th>
+            <th>{t('overview.columns.assignee')}</th>
+            <th>{t('overview.columns.due')}</th>
+            <th>{t('overview.columns.action')}</th>
           </tr>
         </thead>
         <tbody>
@@ -191,7 +193,7 @@ const ChoresOverview = () => {
               {/* cirular icon if the chore is due will be red else yellow: */}
               <td>
                 <Chip color={getChoreStatusColor(chore)}>
-                  {getChoreStatus(chore)}
+                  {t(`overview.status.${getChoreStatus(chore)}`)}
                 </Chip>
               </td>
               <td
@@ -228,7 +230,7 @@ const ChoresOverview = () => {
                     color='warning'
                     startDecorator={<Avatar color='primary'>?</Avatar>}
                   >
-                    Unassigned
+                    {t('overview.unassigned')}
                   </Chip>
                 )}
               </td>
@@ -236,7 +238,7 @@ const ChoresOverview = () => {
                 <Tooltip
                   title={
                     chore.nextDueDate === null
-                      ? 'no due date'
+                      ? t('overview.noDueDate')
                       : moment(chore.nextDueDate).format('YYYY-MM-DD')
                   }
                   size='sm'
@@ -315,13 +317,13 @@ const ChoresOverview = () => {
       <DateModal
         isOpen={isDateModalOpen}
         key={choreId}
-        title={`Change due date`}
+        title={t('overview.changeDueDate')}
         onClose={() => {
           setIsDateModalOpen(false)
         }}
         onSave={date => {
           if (activeUserId === null) {
-            alert('Please select a performer')
+            alert(t('overview.selectPerformer'))
             return
           }
           MarkChoreComplete(choreId, null, date, activeUserId).then(
@@ -330,7 +332,7 @@ const ChoresOverview = () => {
                 response.json().then(data => {
                   const newChore = data.res
                   const newChores = [...chores]
-                  const index = newChores.findIndex(c => c.id === chore.id)
+                  const index = newChores.findIndex(c => c.id === choreId)
                   newChores[index] = newChore
                   setChores(newChores)
                   setFilteredChores(newChores)

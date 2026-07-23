@@ -23,6 +23,8 @@ import moment from 'moment'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import useConfirmationModal from '../../hooks/useConfirmationModal'
+import { formatDateTime, formatDuration } from '../../i18n/formatters'
+import useAppTranslation from '../../i18n/useAppTranslation'
 import {
   useChoreHistory,
   useDeleteChoreHistory,
@@ -38,6 +40,7 @@ import NoteViewerModal from '../Modals/Inputs/NoteViewerModal'
 import HistoryCard from './HistoryCard'
 
 const ChoreHistory = () => {
+  const { locale, t } = useAppTranslation(['history', 'common'])
   const [userHistory, setUserHistory] = useState([])
   const [historyInfo, setHistoryInfo] = useState([])
   const { choreId } = useParams()
@@ -58,16 +61,16 @@ const ChoreHistory = () => {
 
   const handleDelete = historyEntry => {
     showConfirmation(
-      `Are you sure you want to delete this history record?`,
-      'Delete History Record',
+      t('chore.confirmDelete'),
+      t('chore.deleteTitle'),
       () => {
         deleteChoreHistory.mutate({
           choreId,
           historyId: historyEntry.id,
         })
       },
-      'Delete',
-      'Cancel',
+      t('actions.delete'),
+      t('common:actions.cancel'),
       'danger',
     )
   }
@@ -120,42 +123,48 @@ const ChoreHistory = () => {
     const historyInfo = [
       {
         icon: <Checklist />,
-        text: 'All Completed',
-        subtext: `${histories.filter(h => h.status === ChoreHistoryStatus.COMPLETED).length} times`,
+        text: t('chore.allCompleted'),
+        subtext: t('chore.times', {
+          count: histories.filter(
+            h => h.status === ChoreHistoryStatus.COMPLETED,
+          ).length,
+        }),
       },
       {
         icon: <TrendingUp />,
-        text: 'Average Timing',
+        text: t('chore.averageTiming'),
         subtext: moment.duration(averageDelayMoment).isValid()
-          ? moment.duration(averageDelayMoment).humanize()
-          : 'On time',
+          ? formatDuration(Math.round(Math.abs(averageDelay)), 'h', locale)
+          : t('chore.onTime'),
       },
       {
         icon: <Timelapse />,
-        text: 'Longest Delay',
+        text: t('chore.longestDelay'),
         subtext: moment.duration(maxDelayMoment).isValid()
-          ? moment.duration(maxDelayMoment).humanize()
-          : 'Never late',
+          ? formatDuration(Math.round(Math.abs(maximumDelay)), 'h', locale)
+          : t('chore.neverLate'),
       },
       {
         icon: <Star />,
-        text: 'Completed Most',
+        text: t('chore.completedMost'),
         subtext: `${
           performers.find(p => p.userId === Number(userCompletedByMost))
-            ?.displayName || 'Unknown'
+            ?.displayName || t('chore.unknown')
         }`,
       },
       {
         icon: <Group />,
-        text: 'Members Involved',
-        subtext: `${Object.keys(userHistories).length} members`,
+        text: t('chore.membersInvolved'),
+        subtext: t('chore.membersCount', {
+          count: Object.keys(userHistories).length,
+        }),
       },
       {
         icon: <Analytics />,
-        text: 'Last Completed',
+        text: t('chore.lastCompleted'),
         subtext: `${
           performers.find(p => p.userId === Number(histories[0].completedBy))
-            ?.displayName || 'Unknown'
+            ?.displayName || t('chore.unknown')
         }`,
       },
     ]
@@ -189,14 +198,11 @@ const ChoreHistory = () => {
         />
 
         <Typography level='h3' gutterBottom>
-          No History Yet
+          {t('chore.emptyTitle')}
         </Typography>
-        <Typography level='body1'>
-          You haven't completed any tasks. Once you start finishing tasks,
-          they'll show up here.
-        </Typography>
+        <Typography level='body1'>{t('chore.emptyDescription')}</Typography>
         <Button variant='soft' sx={{ mt: 2 }}>
-          <Link to='/chores'>Go back to chores</Link>
+          <Link to='/chores'>{t('actions.backToChores')}</Link>
         </Button>
       </Container>
     )
@@ -213,7 +219,7 @@ const ChoreHistory = () => {
             level='title-md'
             sx={{ fontWeight: 'lg', color: 'text.primary' }}
           >
-            Task Summary
+            {t('chore.summary')}
           </Typography>
         </Box>
         <Grid container spacing={0.5} sx={{ mb: 2 }}>
@@ -289,7 +295,7 @@ const ChoreHistory = () => {
           level='title-md'
           sx={{ fontWeight: 'lg', color: 'text.primary' }}
         >
-          Task Activity
+          {t('chore.activity')}
         </Typography>
       </Box>
       <Sheet
@@ -332,7 +338,7 @@ const ChoreHistory = () => {
                       >
                         <EditIcon sx={{ fontSize: 20 }} />
                         <Typography level='body-xs' sx={{ mt: 0.5 }}>
-                          Edit
+                          {t('actions.edit')}
                         </Typography>
                       </Box>
                     </SwipeAction>
@@ -351,7 +357,7 @@ const ChoreHistory = () => {
                       >
                         <DeleteIcon sx={{ fontSize: 20 }} />
                         <Typography level='body-xs' sx={{ mt: 0.5 }}>
-                          Delete
+                          {t('actions.delete')}
                         </Typography>
                       </Box>
                     </SwipeAction>
@@ -367,7 +373,9 @@ const ChoreHistory = () => {
                 onViewNote={notes => {
                   setNoteViewerConfig({
                     isOpen: true,
-                    title: `Updated at ${moment(historyEntry.updatedAt).format('LLLL')}`,
+                    title: t('chore.updatedAt', {
+                      date: formatDateTime(historyEntry.updatedAt, {}, locale),
+                    }),
                     content: notes,
                     onClose: () => setNoteViewerConfig({ isOpen: false }),
                   })
@@ -409,8 +417,8 @@ const ChoreHistory = () => {
                   setIsEditModalOpen(false)
                   setEditHistory(null)
                   showSuccess({
-                    title: 'History Updated',
-                    message: `The history record has been updated successfully.`,
+                    title: t('chore.historyUpdatedTitle'),
+                    message: t('chore.historyUpdatedMessage'),
                   })
                 },
                 onError: error => {
@@ -431,8 +439,8 @@ const ChoreHistory = () => {
                   setIsEditModalOpen(false)
                   setEditHistory(null)
                   showSuccess({
-                    title: 'History Deleted',
-                    message: `The history record has been deleted successfully.`,
+                    title: t('chore.historyDeletedTitle'),
+                    message: t('chore.historyDeletedMessage'),
                   })
                 },
               },

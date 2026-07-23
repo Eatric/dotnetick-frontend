@@ -1,13 +1,14 @@
 import {
-    Avatar,
-    Box,
-    Button,
-    FormControl,
-    FormLabel,
-    Grid,
-    Typography,
+  Avatar,
+  Box,
+  Button,
+  FormControl,
+  FormLabel,
+  Grid,
+  Typography,
 } from '@mui/joy'
 import { useResponsiveModal } from '../../../hooks/useResponsiveModal'
+import useAppTranslation from '../../../i18n/useAppTranslation'
 import { getTextColorFromBackgroundColor } from '../../../utils/Colors'
 import PROJECT_ICONS from '../../../utils/ProjectIcons'
 
@@ -19,6 +20,7 @@ const IconPickerModal = ({
   projectColor,
 }) => {
   const { ResponsiveModal } = useResponsiveModal()
+  const { t } = useAppTranslation(['things', 'common'])
 
   const handleIconClick = iconValue => {
     onSelect(iconValue)
@@ -32,11 +34,10 @@ const IconPickerModal = ({
       size='lg'
       fullWidth={true}
       unmountDelay={250}
-      title='Choose Project Icon'
+      title={t('modals.iconPicker.title')}
     >
-
       <FormControl>
-        <FormLabel>Available Icons</FormLabel>
+        <FormLabel>{t('modals.iconPicker.available')}</FormLabel>
         <Grid
           container
           spacing={1}
@@ -58,7 +59,9 @@ const IconPickerModal = ({
                     border: '2px solid',
                     borderColor: isCurrentIcon ? 'primary.500' : 'transparent',
                     '&:hover': {
-                      borderColor: isCurrentIcon ? 'primary.600' : 'neutral.300',
+                      borderColor: isCurrentIcon
+                        ? 'primary.600'
+                        : 'neutral.300',
                     },
                     transition: 'border-color 0.2s',
                   }}
@@ -99,7 +102,7 @@ const IconPickerModal = ({
 
       <Box display='flex' justifyContent='center' mt={3}>
         <Button variant='outlined' onClick={onClose} fullWidth size='lg'>
-          Cancel
+          {t('common:actions.cancel')}
         </Button>
       </Box>
     </ResponsiveModal>

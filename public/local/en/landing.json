@@ -1,1 +1,64 @@
-{}
+{
+  "demoAssignee": {
+    "assigneePlaceholder": "Select an assignee for this chore",
+    "assigneesHelp": "Who can do this chore?",
+    "assigneesTitle": "Assignees:",
+    "assignedHelp": "Who is assigned the next due chore?",
+    "assignedTitle": "Assigned:",
+    "marketingDescription": "Whether you are managing personal tasks or coordinating chores with others, Donetick provides robust assignment options. Assign tasks to different people and choose rotation strategies based on completion counts, random selection, or the last assigned person.",
+    "marketingTitle": "Flexible Task Assignment",
+    "noAssigneesPlaceholder": "No assignees can perform this chore yet",
+    "pickingModeHelp": "How should the next assignee be picked for the following chore?",
+    "pickingModeTitle": "Picking Mode:",
+    "strategies": {
+      "keep_last_assigned": "Keep Last Assigned",
+      "least_assigned": "Least Assigned",
+      "least_completed": "Least Completed",
+      "random": "Random"
+    }
+  },
+  "hero": {
+    "getStarted": "Get started",
+    "imageAlt": "Donetick task list preview",
+    "rotatingText": "The smart task manager that keeps individuals and families organized with intelligent scheduling and fair task distribution.",
+    "subtitle": "Simplify Tasks & Chores, Together."
+  },
+  "footer": {
+    "description": "Open-source task management made simple. Organize your life, collaborate with your team, and stay on top of everything that matters.",
+    "links": {
+      "apiReference": "API Reference",
+      "changelog": "Changelog",
+      "demo": "Demo",
+      "discussions": "Discussions",
+      "documentation": "Documentation",
+      "features": "Features",
+      "gettingStarted": "Getting Started",
+      "githubRelease": "GitHub Release",
+      "license": "License",
+      "privacyPolicy": "Privacy Policy",
+      "roadmap": "Roadmap",
+      "sourceCode": "Source Code",
+      "termsOfService": "Terms of Service"
+    },
+    "logoAlt": "Donetick logo"
+  },
+  "tablet": {
+    "description": "Mount Donetick on your tablet for easy family task management. Perfect for kitchens, offices, or any shared space.",
+    "features": {
+      "accessible": {
+        "description": "No need to reach for phones. With a mounted tablet, your task management is always visible and touchable.",
+        "title": "Always Accessible"
+      },
+      "kitchen": {
+        "description": "Perfect for family chore tracking. Mount it in your kitchen for everyone to see and update tasks easily.",
+        "title": "Kitchen Ready"
+      },
+      "office": {
+        "description": "Transform any workspace with a dedicated task management display. Great for team collaboration and productivity.",
+        "title": "Office Dashboard"
+      }
+    },
+    "imageAlt": "DoneTick dashboard with calendar view showing task management interface",
+    "title": "Perfect for Tablet Installations"
+  }
+}

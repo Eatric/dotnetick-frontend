@@ -26,11 +26,40 @@
     "nudge": "Напомнить",
     "pending": "Ожидает подтверждения",
     "reject": "Отклонить",
+    "restore": "Восстановить",
     "schedule": "Назначить срок",
     "skip": "Пропустить",
     "start": "Начать"
   },
   "createButton": "Создать задачу (Cmd+C)",
+  "overview": {
+    "changeDueDate": "Изменение срока",
+    "columns": {
+      "action": "Действие",
+      "assignee": "Исполнитель",
+      "chore": "Задача",
+      "due": "Срок",
+      "status": "Статус"
+    },
+    "newChore": "Новая задача",
+    "noDueDate": "Без срока",
+    "selectPerformer": "Выберите исполнителя",
+    "status": {
+      "due": "Срок наступил",
+      "noDueDate": "Без срока",
+      "overdue": "Просрочено",
+      "soon": "Скоро"
+    },
+    "title": "Обзор задач",
+    "unassigned": "Не назначено"
+  },
+  "archived": {
+    "deleteSelectedTitle": "Удалить выбранные задачи (E)",
+    "restoreSelectedTitle": "Восстановить выбранные задачи (R)",
+    "searchPlaceholder": "Поиск архивных задач",
+    "switchCards": "Переключить на карточки",
+    "switchCompact": "Переключить на компактный вид"
+  },
   "actionMenu": {
     "changeDueDate": "Изменить срок",
     "clone": "Создать копию",
@@ -49,8 +78,156 @@
     "weekend": "Выходные",
     "writeNfc": "Записать на NFC"
   },
+  "actionModals": {
+    "changeDueDate": "Изменить срок",
+    "completeInPast": "Сохранить задачу, выполненную в прошлом",
+    "completeNote": "Добавьте заметку к этому выполнению:",
+    "delegate": "Передать другому исполнителю",
+    "selectPerformer": "Выберите исполнителя"
+  },
+  "activities": {
+    "by": "исполнитель: {name}",
+    "completed": "Завершено",
+    "done": "Готово",
+    "justNow": "Только что",
+    "late": "Поздно",
+    "loading": "Загрузка активности...",
+    "noRecent": "Последних действий нет",
+    "noteTitle": "Заметка - {name}",
+    "pendingApproval": "Ожидает подтверждения",
+    "points": "{count} балл.",
+    "recent": "Последние действия",
+    "rejected": "Отклонено",
+    "showMore": "Показать ещё",
+    "skipped": "Пропущено",
+    "started": "Начато",
+    "unknown": "Неизвестно",
+    "unknownTask": "Неизвестная задача"
+  },
+  "addTask": {
+    "assignees": "Исполнители",
+    "cancel": "Отмена",
+    "create": "Создать",
+    "description": "Описание",
+    "dueDate": "Срок",
+    "dueDateHint": "Указывайте даты фразами вроде <tomorrow>tomorrow</tomorrow>, <nextWeek>next week</nextWeek>, <monday>Monday</monday> или <date>August 1st at 12pm</date>.",
+    "dueDateTitle": "Срок:",
+    "editNotifications": "Изменить уведомления",
+    "frequencyHint": "Для повторяющихся задач используйте слова <daily>daily</daily>, <weekly>weekly</weekly>, <monthly>monthly</monthly>, <yearly>yearly</yearly> или шаблоны вроде <pattern>every Tuesday and Thursday</pattern>.",
+    "frequencyTitle": "Повторение:",
+    "helpDescription": "Эта функция позволяет создать задачу обычным предложением. Приложение попытается распознать срок, приоритет и периодичность.",
+    "helpExamples": "Примеры:",
+    "inputLabel": "Задача одним предложением:",
+    "notificationSchedule": "Расписание уведомлений",
+    "placeholder": "Введите полный текст здесь...",
+    "priorityHint": "Для максимального приоритета используйте одно из слов <p1>P1</p1>, <urgent>Urgent</urgent>, <important>Important</important> или <asap>ASAP</asap>. Для более низких приоритетов используйте <p2>P2</p2>, <p3>P3</p3> или <p4>P4</p4>.",
+    "priorityTitle": "Приоритет:",
+    "subtasks": "Подзадачи",
+    "title": "Создание задачи",
+    "titleField": "Название"
+  },
+  "advancedFilter": {
+    "addCondition": "Добавить условие",
+    "allMustMatch": "Условия фильтра (должны совпасть все)",
+    "cancel": "Отмена",
+    "color": "Цвет",
+    "colors": {
+      "amber": "Янтарный",
+      "ash": "Пепельный",
+      "blush": "Румянец",
+      "charcoal": "Графит",
+      "cobalt": "Кобальт",
+      "coral": "Коралл",
+      "emerald": "Изумруд",
+      "grape": "Виноградный",
+      "lavender": "Лавандовый",
+      "lime": "Лайм",
+      "mint": "Мятный",
+      "mustard": "Горчичный",
+      "ocean": "Океан",
+      "peach": "Персиковый",
+      "periwinkle": "Барвинок",
+      "rose": "Розовый",
+      "ruby": "Рубиновый",
+      "salmon": "Лососевый",
+      "sand": "Песочный",
+      "sienna": "Сиена",
+      "skyBlue": "Небесно-голубой",
+      "sunshine": "Солнечный",
+      "teal": "Бирюзовый",
+      "turquoise": "Аквамарин"
+    },
+    "condition": "Условие",
+    "conditionNumber": "Условие {count}",
+    "createTitle": "Создание расширенного фильтра",
+    "defaultProject": "Проект по умолчанию",
+    "description": "Описание (необязательно)",
+    "descriptionPlaceholder": "Необязательное описание фильтра...",
+    "editTitle": "Редактирование фильтра",
+    "errors": {
+      "duplicateName": "Фильтр с таким названием уже существует",
+      "missingCondition": "Добавьте хотя бы одно условие фильтра",
+      "missingName": "Введите название фильтра"
+    },
+    "field": "Поле",
+    "fields": {
+      "assignee": "Исполнитель",
+      "createdBy": "Создал",
+      "dueDate": "Срок",
+      "label": "Метка",
+      "points": "Баллы",
+      "priority": "Приоритет",
+      "project": "Проект",
+      "status": "Статус"
+    },
+    "name": "Название фильтра",
+    "namePlaceholder": "Например: важные задачи со сроком, задачи для Ивана и т.д.",
+    "noMatches": "Нет задач, подходящих под эти фильтры",
+    "operators": {
+      "equals": "Равно",
+      "greaterThan": "Больше",
+      "greaterThanOrEqual": "Больше или равно",
+      "hasDueDate": "Есть срок",
+      "hasNoDueDate": "Без срока",
+      "isDueThisMonth": "Срок в этом месяце",
+      "isDueThisWeek": "Срок на этой неделе",
+      "isDueToday": "Срок сегодня",
+      "isDueTomorrow": "Срок завтра",
+      "isOverdue": "Просрочено",
+      "lessThan": "Меньше",
+      "lessThanOrEqual": "Меньше или равно"
+    },
+    "overdueCount": "Просрочено: {count}",
+    "placeholder": {
+      "assignee": "Выберите исполнителей",
+      "createdBy": "Выберите создателей",
+      "label": "Выберите метки",
+      "priority": "Выберите приоритеты",
+      "project": "Выберите проекты",
+      "status": "Выберите статусы"
+    },
+    "preview": "Предпросмотр",
+    "previewMore": "...и ещё {count}",
+    "save": "Сохранить",
+    "statuses": {
+      "active": "Активно",
+      "pendingApproval": "Ожидает подтверждения",
+      "started": "Начато",
+      "inProgress": "В работе"
+    },
+    "taskCount": "Задач: {count}",
+    "unknown": "Неизвестно",
+    "value": "Значение"
+  },
   "calendar": {
+    "assignedToOther": "Назначено другому пользователю",
+    "highPriority": "Высокий приоритет",
+    "lowPriority": "Низкий приоритет",
+    "mediumPriority": "Средний приоритет",
     "noTasks": "На эту дату задач нет",
+    "lowestPriority": "Самый низкий приоритет",
+    "overview": "Обзор календаря",
+    "taskCount": "Задач: {count}",
     "tasksFor": "Задачи на {date}"
   },
   "edit": {
@@ -179,9 +356,60 @@
     "switchCompact": "Переключить на компактный вид",
     "switchTo": "Переключить на канбан"
   },
+  "labels": {
+    "addAction": "Добавить метку",
+    "addTitle": "Добавление метки",
+    "color": "Цвет",
+    "editTitle": "Редактирование метки",
+    "errors": {
+      "colorRequired": "Выберите цвет",
+      "nameExists": "Метка с таким названием уже существует",
+      "nameRequired": "Название не может быть пустым",
+      "saveMessage": "Не удалось сохранить метку. Попробуйте ещё раз.",
+      "saveTitle": "Не удалось сохранить метку"
+    },
+    "name": "Название",
+    "saveChanges": "Сохранить изменения"
+  },
   "multiSelect": {
+    "archiveSelected": "Архивировать выбранные задачи (X)",
+    "clear": "Снять выбор",
+    "clearTitle": "Снять выбор (Esc)",
+    "close": "Закрыть",
+    "closeTitle": "Закрыть режим выбора (Esc)",
+    "completeSelected": "Завершить выбранные задачи (Enter)",
+    "deleteSelected": "Удалить выбранные задачи (Shift+X)",
     "disable": "Выйти из режима выбора (Ctrl+S)",
-    "enable": "Включить режим выбора (Ctrl+S)"
+    "enable": "Включить режим выбора (Ctrl+S)",
+    "selectAll": "Все",
+    "selectAllTitle": "Выбрать все видимые задачи (Ctrl+A)",
+    "selected": "Выбрано задач: {count}",
+    "skipSelected": "Пропустить выбранные задачи (/)",
+    "help": {
+      "actions": "Действия",
+      "clearOrExit": "Снять выбор или выйти из режима выбора",
+      "deleteSelected": "Удалить выбранные задачи",
+      "gotIt": "Понятно",
+      "interface": "Интерфейс",
+      "markCompleted": "Отметить выбранные задачи выполненными",
+      "quickAdd": "Быстро создать задачу",
+      "selection": "Выбор",
+      "selectVisible": "Выбрать все видимые задачи",
+      "showShortcuts": "Показать сочетания клавиш",
+      "subtitle": "Используйте эти сочетания клавиш, чтобы быстрее работать с несколькими задачами:",
+      "title": "Режим выбора"
+    }
+  },
+  "nudge": {
+    "description": "Отправьте мягкое напоминание исполнителю по этой задаче. Можно изменить сообщение и выбрать получателей.",
+    "messageLabel": "Сообщение (необязательно)",
+    "messagePlaceholder": "Добавьте личное сообщение к напоминанию...",
+    "notifyAll": "Уведомить всех исполнителей",
+    "notifyAllHelper": "Если включено, уведомление получат все участники, которые видят задачу. Иначе напоминание получит только назначенный исполнитель.",
+    "selfHostedWarning": "Эта функция доступна в Donetick Cloud. Для self-hosted установки напоминания требуют аккаунт Google Cloud, Firebase Cloud Messaging (FCM) и собственную сборку Android или iOS приложения.",
+    "selfHostedWarningTitle": "Внимание!",
+    "send": "Отправить напоминание",
+    "title": "Отправка напоминания"
   },
   "notifications": {
     "deleteConfirm": "Удалить эту задачу?",
@@ -196,6 +424,11 @@
     "saveSuccessTitle": "Задача сохранена",
     "startFailedMessage": "Не удалось начать задачу",
     "startFailedTitle": "Ошибка запуска"
+  },
+  "notificationAccess": {
+    "description": "Для получения уведомлений нужно выдать разрешение. Включить уведомления?",
+    "keepDisabled": "Нет, оставить выключенными",
+    "title": "Нужны уведомления?"
   },
   "subtasks": {
     "add": "Добавить подзадачу",
@@ -212,11 +445,97 @@
     "updateFailedMessage": "Предыдущее состояние подзадачи восстановлено.",
     "updateFailedTitle": "Не удалось обновить подзадачу"
   },
+  "timer": {
+    "activePercent": "Активно: {percent}",
+    "activeWork": "Активная работа",
+    "breakTime": "Перерыв",
+    "ended": "Завершено: {time}",
+    "liveSession": "Текущая сессия",
+    "noTimeline": "Нет доступной шкалы активности. Начните работу, чтобы увидеть свой шаблон активности.",
+    "now": "Сейчас: {time}",
+    "ongoing": "(идёт)",
+    "pauseTimer": "Приостановить таймер",
+    "sessionBreakdown": "Разбивка по сессиям",
+    "sessionTitle": "Сессия {index}: {duration} {status}",
+    "startTimer": "Запустить таймер",
+    "started": "Начато: {time}"
+  },
+  "timerEdit": {
+    "empty": "Данные таймера для этой задачи не найдены.",
+    "loading": "Загрузка данных таймера...",
+    "title": "Детали таймера"
+  },
+  "sort": {
+    "assignedTo": "Назначено:",
+    "assignedToMe": "Назначено мне",
+    "assignedToOthers": "Назначено другим",
+    "buildAdvancedFilter": "Создать правила расширенного фильтра",
+    "createFilter": "Создать фильтр",
+    "groupBy": "Группировать",
+    "items": {
+      "default": "Умно",
+      "due_date": "Срок",
+      "labels": "Метки",
+      "priority": "Приоритет"
+    },
+    "quickFilters": "Быстрые фильтры",
+    "sortAndGroupTitle": "Сортировка и группировка (Ctrl+G)"
+  },
+  "summary": {
+    "description": "Сводка по вашим задачам",
+    "dueToday": "Срок сегодня",
+    "overdue": "Просрочено",
+    "title": "Сводка"
+  },
+  "sidepanel": {
+    "assignee": {
+      "empty": "Назначенных задач нет",
+      "inProgress": "В работе",
+      "loading": "Загрузка задач по исполнителям...",
+      "overdue": "Просрочено",
+      "pendingReview": "На проверке",
+      "scheduled": "Запланировано",
+      "title": "Задачи по исполнителям"
+    },
+    "insights": {
+      "active": "Активно",
+      "clickActiveToClear": "Нажмите активный фильтр, чтобы сбросить его",
+      "descriptions": {
+        "due-today": "Задач до конца дня: {count}",
+        "due-this-week": "Задач на ближайшие 7 дней: {count}",
+        "high-priority": "Задач, требующих внимания: {count}",
+        "no-due-date": "Задач без срока: {count}",
+        "overdue": "Просроченных задач: {count}",
+        "pending-approval": "Задач ожидают подтверждения: {count}"
+      },
+      "quickActions": "Быстрые действия на основе ваших задач",
+      "title": "Умные подсказки",
+      "titles": {
+        "due-today": "Срок сегодня",
+        "due-this-week": "Срок на этой неделе",
+        "high-priority": "Высокий приоритет",
+        "no-due-date": "Без срока",
+        "overdue": "Просрочено",
+        "pending-approval": "Ожидает подтверждения"
+      }
+    }
+  },
+  "userSwitcher": {
+    "cancel": "Отмена",
+    "changeUser": "Сменить пользователя",
+    "chooseUser": "Выбрать пользователя",
+    "description": "Задачи будут отфильтрованы и покажут только назначения выбранного пользователя.",
+    "switchToUser": "Переключиться на пользователя",
+    "title": "Просматривать задачи как"
+  },
   "view": {
+    "addNote": "Добавить заметку",
+    "additionalNotes": "Дополнительные заметки:",
     "approve": "Подтвердить",
     "reject": "Отклонить",
     "pendingApproval": "Ожидает подтверждения",
     "markDone": "Отметить выполненной",
+    "notePlaceholder": "Добавьте заметку о выполнении...",
     "skipTitle": "Пропустить задачу",
     "skipConfirm": "Вы уверены, что хотите пропустить эту задачу?",
     "availableFrom": "Можно выполнить начиная с"
@@ -246,7 +565,11 @@
     "previewMonthly": "Каждый {occurrences} {days} месяца в {time}",
     "onDay": "в день",
     "ofSelectedMonths": "выбранного месяца",
+    "plusFeature": "Функция Plus",
     "repeatOn": "Повторять по",
+    "triggerBasicUnavailable": "Триггеры по состоянию объекта недоступны в тарифе Basic. Перейдите на Plus, чтобы автоматически запускать задачи при изменении состояния устройств.",
+    "triggerThing": "Запускать задачу по состоянию объекта",
+    "triggerThingHelper": "Эту задачу нужно выполнять при изменении состояния объекта?",
     "frequencyTypes": {
       "daily": "Ежедневно",
       "weekly": "Еженедельно",

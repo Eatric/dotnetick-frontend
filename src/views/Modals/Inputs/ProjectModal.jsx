@@ -13,6 +13,7 @@ import {
 } from '@mui/joy'
 import { useEffect, useState } from 'react'
 import { useResponsiveModal } from '../../../hooks/useResponsiveModal'
+import useAppTranslation from '../../../i18n/useAppTranslation'
 import PROJECT_COLORS, {
   getTextColorFromBackgroundColor,
 } from '../../../utils/Colors'
@@ -25,6 +26,7 @@ import IconPickerModal from './IconPickerModal'
 
 const ProjectModal = ({ isOpen, onClose, onSave, project }) => {
   const { ResponsiveModal } = useResponsiveModal()
+  const { t } = useAppTranslation(['settings', 'common'])
   const [projectName, setProjectName] = useState('')
   const [projectDescription, setProjectDescription] = useState('')
   const [projectColor, setProjectColor] = useState(PROJECT_COLORS[0].value)
@@ -59,7 +61,7 @@ const ProjectModal = ({ isOpen, onClose, onSave, project }) => {
     e.preventDefault()
 
     if (!projectName.trim()) {
-      setError('Project name is required')
+      setError(t('projects.errors.nameRequired'))
       return
     }
 
@@ -83,7 +85,7 @@ const ProjectModal = ({ isOpen, onClose, onSave, project }) => {
           },
           onError: error => {
             console.error('Error updating project:', error)
-            setError('Failed to update project')
+            setError(t('projects.errors.updateFailed'))
           },
         },
       )
@@ -96,7 +98,7 @@ const ProjectModal = ({ isOpen, onClose, onSave, project }) => {
         },
         onError: error => {
           console.error('Error creating project:', error)
-          setError('Failed to create project')
+          setError(t('projects.errors.createFailed'))
         },
       })
     }
@@ -125,7 +127,7 @@ const ProjectModal = ({ isOpen, onClose, onSave, project }) => {
       size='md'
       unmountDelay={250}
       fullWidth={true}
-      title={project ? 'Edit Project' : 'Create New Project'}
+      title={project ? t('projects.editTitle') : t('projects.createTitle')}
       footer={
         <Box display='flex' justifyContent='space-around' gap={1}>
           <Button
@@ -136,7 +138,7 @@ const ProjectModal = ({ isOpen, onClose, onSave, project }) => {
             fullWidth
             size='lg'
           >
-            {project ? 'Update' : 'Create'}
+            {project ? t('common:actions.update') : t('common:actions.create')}
           </Button>
           <Button
             variant='outlined'
@@ -145,7 +147,7 @@ const ProjectModal = ({ isOpen, onClose, onSave, project }) => {
             fullWidth
             size='lg'
           >
-            Cancel
+            {t('common:actions.cancel')}
           </Button>
         </Box>
       }
@@ -154,11 +156,11 @@ const ProjectModal = ({ isOpen, onClose, onSave, project }) => {
         <Stack spacing={3}>
           {/* Project Name */}
           <FormControl required>
-            <FormLabel>Project Name</FormLabel>
+            <FormLabel>{t('projects.name')}</FormLabel>
             <Input
               value={projectName}
               onChange={e => setProjectName(e.target.value)}
-              placeholder='Enter project name...'
+              placeholder={t('projects.namePlaceholder')}
               autoFocus
               disabled={isSubmitting}
             />
@@ -166,11 +168,11 @@ const ProjectModal = ({ isOpen, onClose, onSave, project }) => {
 
           {/* Project Description */}
           <FormControl>
-            <FormLabel>Description</FormLabel>
+            <FormLabel>{t('projects.description')}</FormLabel>
             <Textarea
               value={projectDescription}
               onChange={e => setProjectDescription(e.target.value)}
-              placeholder='Optional project description...'
+              placeholder={t('projects.descriptionPlaceholder')}
               minRows={2}
               maxRows={4}
               disabled={isSubmitting}
@@ -179,7 +181,7 @@ const ProjectModal = ({ isOpen, onClose, onSave, project }) => {
 
           {/* Icon Selection */}
           <FormControl>
-            <FormLabel>Project Icon</FormLabel>
+            <FormLabel>{t('projects.icon')}</FormLabel>
             <Button
               variant='outlined'
               onClick={() => setIsIconPickerOpen(true)}
@@ -216,13 +218,13 @@ const ProjectModal = ({ isOpen, onClose, onSave, project }) => {
               sx={{ justifyContent: 'flex-start' }}
             >
               {PROJECT_ICONS.find(icon => icon.value === projectIcon)?.name ||
-                'Select Icon'}
+                t('projects.selectIcon')}
             </Button>
           </FormControl>
 
           {/* Color Selection */}
           <FormControl>
-            <FormLabel>Project Color</FormLabel>
+            <FormLabel>{t('projects.color')}</FormLabel>
             <Select
               value={projectColor}
               onChange={(e, value) => value && setProjectColor(value)}

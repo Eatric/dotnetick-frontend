@@ -9,12 +9,12 @@ import {
   Input,
   Option,
   Select,
-  Typography
+  Typography,
 } from '@mui/joy'
 import { useQueryClient } from '@tanstack/react-query'
-import moment from 'moment'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import useAppTranslation from '../../i18n/useAppTranslation'
 import { useUserProfile } from '../../queries/UserQueries'
 import { useNotification } from '../../service/NotificationProvider'
 import {
@@ -32,6 +32,7 @@ import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
 import SettingsLayout from './SettingsLayout'
 
 const CircleSettings = () => {
+  const { t, locale } = useAppTranslation(['settings', 'common'])
   const { data: userProfile } = useUserProfile()
   const queryClient = useQueryClient()
   const { showNotification } = useNotification()
@@ -50,8 +51,8 @@ const CircleSettings = () => {
     message,
     title,
     onConfirm,
-    confirmText = 'Confirm',
-    cancelText = 'Cancel',
+    confirmText = t('common:actions.confirm'),
+    cancelText = t('common:actions.cancel'),
     color = 'primary',
   ) => {
     setConfirmModalConfig({
@@ -80,7 +81,7 @@ const CircleSettings = () => {
     } catch (error) {
       showNotification({
         type: 'error',
-        message: 'Failed to refresh member requests',
+        message: t('circle.notifications.refreshRequestsFailed'),
       })
     } finally {
       setIsRefreshing(false)
@@ -118,18 +119,13 @@ const CircleSettings = () => {
   }
 
   return (
-    <SettingsLayout title='Circle Settings'>
+    <SettingsLayout title={t('overview.cards.circle.title')}>
       <div className='grid gap-4'>
-        <Typography level='body-md'>
-          Your account is automatically connected to a Circle when you create or
-          join one. Easily invite friends by sharing the unique Circle code or
-          link below. You'll receive a notification below when someone requests
-          to join your Circle.
-        </Typography>
+        <Typography level='body-md'>{t('circle.description')}</Typography>
         <Typography level='title-sm' mb={-1}>
           {userCircles[0]?.userRole === 'member'
-            ? `You part of ${userCircles[0]?.name} `
-            : `You circle code is:`}
+            ? t('circle.memberOf', { name: userCircles[0]?.name })
+            : t('circle.codeLabel')}
 
           <Input
             value={userCircles[0]?.invite_code}
@@ -146,11 +142,11 @@ const CircleSettings = () => {
               navigator.clipboard.writeText(userCircles[0]?.invite_code)
               showNotification({
                 type: 'success',
-                message: 'Code copied to clipboard',
+                message: t('circle.notifications.codeCopied'),
               })
             }}
           >
-            Copy Code
+            {t('circle.copyCode')}
           </Button>
           <Button
             variant='soft'
@@ -164,11 +160,11 @@ const CircleSettings = () => {
               )
               showNotification({
                 type: 'success',
-                message: 'Link copied to clipboard',
+                message: t('circle.notifications.linkCopied'),
               })
             }}
           >
-            Copy Link
+            {t('circle.copyLink')}
           </Button>
           {userCircles.length > 0 && userCircles[0]?.userRole === 'member' && (
             <Button
@@ -177,35 +173,35 @@ const CircleSettings = () => {
               sx={{ ml: 1 }}
               onClick={() => {
                 showConfirmation(
-                  'Are you sure you want to leave your circle?',
-                  'Leave Circle',
+                  t('circle.confirmLeave'),
+                  t('circle.leaveTitle'),
                   () => {
                     LeaveCircle(userCircles[0]?.id).then(resp => {
                       if (resp.ok) {
                         showNotification({
                           type: 'success',
-                          message: 'Left circle successfully',
+                          message: t('circle.notifications.left'),
                         })
                       } else {
                         showNotification({
                           type: 'error',
-                          message: 'Failed to leave circle',
+                          message: t('circle.notifications.leaveFailed'),
                         })
                       }
                     })
                   },
-                  'Leave',
-                  'Cancel',
+                  t('circle.leaveAction'),
+                  t('common:actions.cancel'),
                   'danger',
                 )
               }}
             >
-              Leave Circle
+              {t('circle.leaveAction')}
             </Button>
           )}
         </Typography>
 
-        <Typography level='title-md'>Circle Members</Typography>
+        <Typography level='title-md'>{t('circle.membersTitle')}</Typography>
         {circleMembers.map(member => (
           <Card key={member.id} className='p-4'>
             <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -213,20 +209,33 @@ const CircleSettings = () => {
                 <Typography level='body-md'>
                   {member.displayName.charAt(0).toUpperCase() +
                     member.displayName.slice(1)}
-                  {member.userId === userProfile.id ? '(You)' : ''}{' '}
+                  {member.userId === userProfile.id
+                    ? t('circle.youSuffix')
+                    : ''}{' '}
                   <Chip>
                     {' '}
-                    {member.isActive ? member.role : 'Pending Approval'}
+                    {member.isActive
+                      ? t(`circle.roles.${member.role}.name`, {
+                          defaultValue: member.role,
+                        })
+                      : t('circle.pendingApproval')}
                   </Chip>
                 </Typography>
                 {member.isActive ? (
                   <Typography level='body-sm'>
-                    Joined on {moment(member.createdAt).format('MMM DD, YYYY')}
+                    {t('circle.joinedOn', {
+                      date: new Date(member.createdAt).toLocaleDateString(
+                        locale,
+                      ),
+                    })}
                   </Typography>
                 ) : (
                   <Typography level='body-sm' color='danger'>
-                    Request to join{' '}
-                    {moment(member.updatedAt).format('MMM DD, YYYY')}
+                    {t('circle.requestToJoinOn', {
+                      date: new Date(member.updatedAt).toLocaleDateString(
+                        locale,
+                      ),
+                    })}
                   </Typography>
                 )}
               </Box>
@@ -256,7 +265,7 @@ const CircleSettings = () => {
                         } else {
                           showNotification({
                             type: 'error',
-                            message: 'Failed to update role',
+                            message: t('circle.notifications.roleUpdateFailed'),
                           })
                         }
                       })
@@ -265,16 +274,15 @@ const CircleSettings = () => {
                     {[
                       {
                         value: 'member',
-                        description: 'Just a regular member of the circle',
+                        description: t('circle.roles.member.description'),
                       },
                       {
                         value: 'manager',
-                        description:
-                          'Can impersonate users and perform actions on their behalf',
+                        description: t('circle.roles.manager.description'),
                       },
                       {
                         value: 'admin',
-                        description: 'Full access to the circle',
+                        description: t('circle.roles.admin.description'),
                       },
                     ].map((option, index) => (
                       <Option value={option.value} key={index}>
@@ -292,8 +300,7 @@ const CircleSettings = () => {
                             level='title-sm'
                             sx={{ mb: 0, mt: 0, lineHeight: 1.1 }}
                           >
-                            {option.value.charAt(0).toUpperCase() +
-                              option.value.slice(1)}
+                            {t(`circle.roles.${option.value}.name`)}
                           </Typography>
                           <Typography
                             level='body-sm'
@@ -315,8 +322,10 @@ const CircleSettings = () => {
                       size='sm'
                       onClick={() => {
                         showConfirmation(
-                          `Are you sure you want to remove ${member.displayName} from your circle?`,
-                          'Remove Member',
+                          t('circle.confirmRemoveMember', {
+                            name: member.displayName,
+                          }),
+                          t('circle.removeMemberTitle'),
                           () => {
                             DeleteCircleMember(
                               member.circleId,
@@ -325,7 +334,9 @@ const CircleSettings = () => {
                               if (resp.ok) {
                                 showNotification({
                                   type: 'success',
-                                  message: 'Removed member successfully',
+                                  message: t(
+                                    'circle.notifications.memberRemoved',
+                                  ),
                                 })
                                 queryClient.invalidateQueries(['circleMembers'])
                                 queryClient.invalidateQueries(['userCircle'])
@@ -339,8 +350,8 @@ const CircleSettings = () => {
                               }
                             })
                           },
-                          'Remove',
-                          'Cancel',
+                          t('circle.removeAction'),
+                          t('common:actions.cancel'),
                           'danger',
                         )
                       }}
@@ -361,11 +372,18 @@ const CircleSettings = () => {
             mb: 1,
           }}
         >
-          <Typography level='title-md'>Circle Member Requests</Typography>
+          <Typography level='title-md'>{t('circle.requestsTitle')}</Typography>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             {lastRefresh && (
               <Typography level='body-sm' color='neutral'>
-                Last updated: {moment(lastRefresh).format('MMM DD, HH:mm')}
+                {t('circle.lastUpdated', {
+                  date: new Date(lastRefresh).toLocaleString(locale, {
+                    month: 'short',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  }),
+                })}
               </Typography>
             )}
             <Button
@@ -377,7 +395,9 @@ const CircleSettings = () => {
                 isRefreshing ? <CircularProgress size='sm' /> : <Refresh />
               }
             >
-              {isRefreshing ? 'Refreshing...' : 'Refresh'}
+              {isRefreshing
+                ? t('circle.refreshing')
+                : t('common:actions.refresh')}
             </Button>
           </Box>
         </Box>
@@ -385,21 +405,24 @@ const CircleSettings = () => {
         {circleMemberRequests.map(request => (
           <Card key={request.id} className='p-4'>
             <Typography level='body-md'>
-              {request.displayName} wants to join your circle.
+              {t('circle.wantsToJoin', { name: request.displayName })}
             </Typography>
             <Button
               variant='soft'
               color='success'
               onClick={() => {
                 showConfirmation(
-                  `Are you sure you want to accept ${request.displayName} (username: ${request.username}) to join your circle?`,
-                  'Accept Member Request',
+                  t('circle.confirmAcceptRequest', {
+                    name: request.displayName,
+                    username: request.username,
+                  }),
+                  t('circle.acceptRequestTitle'),
                   () => {
                     AcceptCircleMemberRequest(request.id).then(resp => {
                       if (resp.ok) {
                         showNotification({
                           type: 'success',
-                          message: 'Accepted request successfully',
+                          message: t('circle.notifications.requestAccepted'),
                         })
                         queryClient.invalidateQueries(['circleMembers'])
                         queryClient.invalidateQueries(['circleMemberRequests'])
@@ -414,26 +437,25 @@ const CircleSettings = () => {
                       }
                     })
                   },
-                  'Accept',
-                  'Cancel',
+                  t('circle.acceptAction'),
+                  t('common:actions.cancel'),
                 )
               }}
             >
-              Accept
+              {t('circle.acceptAction')}
             </Button>
           </Card>
         ))}
-        <Divider> or </Divider>
+        <Divider>{t('common:actions.or')}</Divider>
 
         <Typography level='body-md'>
-          if want to join someone else's Circle? Ask them for their unique
-          Circle code or join link. Enter the code below to join their Circle.
+          {t('circle.joinOtherDescription')}
         </Typography>
 
         <Typography level='title-sm' mb={-1}>
-          Enter Circle code:
+          {t('circle.enterCode')}
           <Input
-            placeholder='Enter code'
+            placeholder={t('circle.join.codePlaceholder')}
             value={circleInviteCode}
             onChange={e => setCircleInviteCode(e.target.value)}
             size='lg'
@@ -449,20 +471,19 @@ const CircleSettings = () => {
                 if (resp.ok) {
                   showNotification({
                     type: 'success',
-                    message:
-                      'Joined circle successfully, wait for the circle owner to accept your request.',
+                    message: t('circle.notifications.joinedWaitApproval'),
                   })
                   setTimeout(() => navigate('/'), 3000)
                 } else {
                   if (resp.status === 409) {
                     showNotification({
                       type: 'error',
-                      message: 'You are already a member of this circle',
+                      message: t('circle.join.alreadyMember'),
                     })
                   } else {
                     showNotification({
                       type: 'error',
-                      message: 'Failed to join circle',
+                      message: t('circle.join.failed'),
                     })
                   }
                   setTimeout(() => navigate('/'), 3000)
@@ -470,7 +491,7 @@ const CircleSettings = () => {
               })
             }}
           >
-            Join Circle
+            {t('circle.join.action')}
           </Button>
         </Typography>
       </div>

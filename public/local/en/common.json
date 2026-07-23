@@ -8,18 +8,27 @@
     "backToLogin": "Back to login",
     "cancel": "Cancel",
     "close": "Close",
+    "confirm": "Confirm",
     "continue": "Continue",
+    "create": "Create",
+    "delete": "Delete",
     "dismiss": "Dismiss",
+    "edit": "Edit",
     "goToLogin": "Go to login",
+    "gotIt": "Got it",
     "home": "Home",
     "login": "Log in",
     "logout": "Log out",
     "navigateBack": "Navigate back",
+    "or": "or",
     "refresh": "Refresh",
     "save": "Save",
+    "saveChanges": "Save changes",
     "search": "Search",
     "unarchive": "Unarchive",
-    "verifyAndSignIn": "Verify & Sign In"
+    "update": "Update",
+    "verifyAndSignIn": "Verify & Sign In",
+    "yes": "Yes"
   },
   "aria": {
     "bottomNavigation": "Bottom navigation"
@@ -38,8 +47,17 @@
     "pageTitle": "Something went wrong"
   },
   "nfc": {
+    "autoComplete": "Auto-complete when scanned",
+    "copied": "URL copied to clipboard!",
     "notSupported": "NFC is not supported by this browser.",
+    "notSupportedWithCopy": "NFC is not supported by this browser. You can still copy the URL and write it to an NFC tag using a compatible device.",
+    "requestAccess": "Request access",
+    "successTitle": "Success!",
+    "urlLabel": "URL",
+    "writeAction": "Write NFC",
+    "writeDescription": "Press the button below to write to NFC.",
     "writeError": "Error writing to NFC tag. Please try again.",
+    "writeTitle": "Write to NFC",
     "writeSuccess": "URL written to NFC tag successfully!"
   },
   "notifications": {
@@ -54,6 +72,9 @@
     },
     "undo": "Undo",
     "unknown": "Unknown notification"
+  },
+  "notes": {
+    "title": "Note"
   },
   "ordinal": {
     "few": "{value}rd",
@@ -74,5 +95,8 @@
     "offlineDescription": "This is not available while offline. Please check your internet connection and try again.",
     "offlineTitle": "You are offline",
     "slowDescription": "This is taking longer than usual. There might be an issue."
+  },
+  "users": {
+    "select": "Select user"
   }
 }

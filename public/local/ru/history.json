@@ -1,1 +1,57 @@
-{}
+{
+  "actions": {
+    "backToChores": "Вернуться к задачам",
+    "delete": "Удалить",
+    "edit": "Изменить"
+  },
+  "activities": {
+    "allTime": "Всё время",
+    "allUsers": "Все пользователи",
+    "backToChores": "Вернуться к задачам",
+    "emptyFor": "Активность не найдена для",
+    "emptyHint": "Попробуйте выбрать другой период или фильтр пользователей выше.",
+    "emptyInPeriod": "за период",
+    "emptyTitle": "Активность не найдена",
+    "lastDays": "Последние {count} дн.",
+    "unknownUser": "Неизвестный пользователь"
+  },
+  "chore": {
+    "activity": "Активность задачи",
+    "allCompleted": "Всего выполнено",
+    "averageTiming": "Среднее время",
+    "completedMost": "Больше всех выполнил",
+    "confirmDelete": "Удалить эту запись истории?",
+    "deleteTitle": "Удаление записи истории",
+    "emptyDescription": "Вы ещё не завершали задачи. Когда вы начнёте завершать задачи, они появятся здесь.",
+    "emptyTitle": "Истории пока нет",
+    "historyDeletedMessage": "Запись истории успешно удалена.",
+    "historyDeletedTitle": "История удалена",
+    "historyUpdatedMessage": "Запись истории успешно обновлена.",
+    "historyUpdatedTitle": "История обновлена",
+    "lastCompleted": "Последнее выполнение",
+    "longestDelay": "Максимальная задержка",
+    "membersCount": "Участников: {count}",
+    "membersInvolved": "Участники",
+    "neverLate": "Без задержек",
+    "onTime": "В срок",
+    "summary": "Сводка задачи",
+    "times": "{count} раз",
+    "unknown": "Неизвестно",
+    "updatedAt": "Обновлено {date}"
+  },
+  "info": {
+    "chores": "12345 задач",
+    "completed": "Вы выполнили"
+  },
+  "editModal": {
+    "additionalNotes": "Дополнительные заметки",
+    "cancel": "Отмена",
+    "completedDate": "Дата выполнения",
+    "deleteConfirm": "Удалить эту запись истории?",
+    "deleteTitle": "Удаление истории",
+    "dueDate": "Срок",
+    "note": "Заметка",
+    "save": "Сохранить",
+    "title": "Редактирование истории"
+  }
+}

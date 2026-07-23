@@ -14,6 +14,7 @@ import {
 import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import useConfirmationModal from '../../hooks/useConfirmationModal'
+import useAppTranslation from '../../i18n/useAppTranslation'
 import { useChildUsers, useUserProfile } from '../../queries/UserQueries'
 import { useNotification } from '../../service/NotificationProvider'
 import {
@@ -28,6 +29,7 @@ import PasswordChangeModal from '../Modals/Inputs/PasswordChangeModal'
 import SettingsLayout from './SettingsLayout'
 
 const ChildUserSettings = () => {
+  const { t, locale } = useAppTranslation(['settings', 'common'])
   const { data: userProfile } = useUserProfile()
   const { data: childUsers, isLoading, refetch } = useChildUsers()
   const { showNotification } = useNotification()
@@ -54,18 +56,22 @@ const ChildUserSettings = () => {
         const result = await response.json()
         showNotification({
           type: 'success',
-          message: `Child account "${result.res.displayName}" created successfully!`,
+          message: t('subAccounts.notifications.created', {
+            name: result.res.displayName,
+          }),
         })
         refetch()
         queryClient.invalidateQueries(['childUsers'])
       } else {
         const error = await response.json()
-        throw new Error(error.error || 'Failed to create child user')
+        throw new Error(error.error || t('subAccounts.errors.createFailed'))
       }
     } catch (error) {
       showNotification({
         type: 'error',
-        message: `Failed to create child account: ${error.message}`,
+        message: t('subAccounts.notifications.createFailed', {
+          message: error.message,
+        }),
       })
       throw error
     }
@@ -80,24 +86,28 @@ const ChildUserSettings = () => {
       if (response.ok) {
         showNotification({
           type: 'success',
-          message: 'Child password updated successfully',
+          message: t('subAccounts.notifications.passwordUpdated'),
         })
       } else {
         const error = await response.json()
-        throw new Error(error.error || 'Failed to update password')
+        throw new Error(
+          error.error || t('subAccounts.errors.passwordUpdateFailed'),
+        )
       }
     } catch (error) {
       showNotification({
         type: 'error',
-        message: `Failed to update password: ${error.message}`,
+        message: t('subAccounts.notifications.passwordUpdateFailed', {
+          message: error.message,
+        }),
       })
     }
   }
 
   const handleDeleteChild = async (childId, childName) => {
     showConfirmation(
-      `Are you sure you want to delete the child account "${childName}"? This action cannot be undone.`,
-      'Delete Sub Account',
+      t('subAccounts.confirmDelete', { name: childName }),
+      t('subAccounts.deleteTitle'),
       async () => {
         setDeletingChildId(childId)
         try {
@@ -106,50 +116,50 @@ const ChildUserSettings = () => {
           if (response.ok) {
             showNotification({
               type: 'success',
-              message: `Sub account "${childName}" deleted successfully`,
+              message: t('subAccounts.notifications.deleted', {
+                name: childName,
+              }),
             })
             refetch()
             queryClient.invalidateQueries(['childUsers'])
           } else {
             const error = await response.json()
-            throw new Error(error.error || 'Failed to delete Sub user')
+            throw new Error(error.error || t('subAccounts.errors.deleteFailed'))
           }
         } catch (error) {
           showNotification({
             type: 'error',
-            message: `Failed to delete Sub account: ${error.message}`,
+            message: t('subAccounts.notifications.deleteFailed', {
+              message: error.message,
+            }),
           })
         } finally {
           setDeletingChildId(null)
         }
       },
-      'Delete',
-      'Cancel',
+      t('common:actions.delete'),
+      t('common:actions.cancel'),
       'danger',
     )
   }
 
   if (!isParentUser) {
     return (
-      <SettingsLayout title='Sub Account Management'>
+      <SettingsLayout title={t('subAccounts.managementTitle')}>
         <Typography level='body-md' color='warning'>
-          Only primary users can manage sub accounts.
+          {t('subAccounts.primaryOnly')}
         </Typography>
       </SettingsLayout>
     )
   }
 
   return (
-    <SettingsLayout title='Managed Accounts'>
+    <SettingsLayout title={t('overview.cards.subaccounts.title')}>
       <div className='grid gap-4'>
-        <Typography level='body-md'>
-          Manage sub accounts. Sub account users can log in and complete
-          assigned tasks.
-        </Typography>
+        <Typography level='body-md'>{t('subAccounts.description')}</Typography>
         {!isPlusAccount(userProfile) && (
           <Typography level='body-sm' color='warning' sx={{ mt: 1 }}>
-            Sub account limited to 1 on Free plan. Upgrade to Plus to have up to
-            5 sub accounts.
+            {t('subAccounts.freeLimit')}
           </Typography>
         )}
         <Box
@@ -160,33 +170,32 @@ const ChildUserSettings = () => {
           }}
         >
           <Typography level='title-lg'>
-            Sub Accounts ({childUsers?.length || 0})
+            {t('subAccounts.count', { count: childUsers?.length || 0 })}
           </Typography>
           <Button
             startDecorator={<PersonAddIcon />}
             onClick={() => setCreateModalOpen(true)}
           >
-            Add Sub Account
+            {t('subAccounts.add')}
           </Button>
         </Box>
 
         {isLoading ? (
-          <Typography>Loading sub accounts...</Typography>
+          <Typography>{t('subAccounts.loading')}</Typography>
         ) : childUsers?.length === 0 ? (
           <Card variant='soft' sx={{ textAlign: 'center', py: 4 }}>
             <CardContent>
               <Typography level='title-md' mb={1}>
-                No Sub Accounts
+                {t('subAccounts.emptyTitle')}
               </Typography>
               <Typography level='body-sm' mb={3}>
-                Create sub accounts so team members can log in and complete
-                their assigned tasks.
+                {t('subAccounts.emptyDescription')}
               </Typography>
               <Button
                 startDecorator={<PersonAddIcon />}
                 onClick={() => setCreateModalOpen(true)}
               >
-                Add Your First Sub Account
+                {t('subAccounts.addFirst')}
               </Button>
             </CardContent>
           </Card>
@@ -206,11 +215,16 @@ const ChildUserSettings = () => {
                         {child.displayName || child.username}
                       </Typography>
                       <Typography level='body-sm' color='neutral'>
-                        Username: {child.username}
+                        {t('subAccounts.username', {
+                          username: child.username,
+                        })}
                       </Typography>
                       <Typography level='body-xs' color='neutral'>
-                        Created:{' '}
-                        {new Date(child.createdAt).toLocaleDateString()}
+                        {t('subAccounts.created', {
+                          date: new Date(child.createdAt).toLocaleDateString(
+                            locale,
+                          ),
+                        })}
                       </Typography>
                     </Box>
 
@@ -222,7 +236,7 @@ const ChildUserSettings = () => {
                           setSelectedChildId(child.id)
                           setPasswordModalOpen(true)
                         }}
-                        title='Change Password'
+                        title={t('account.passwordModal.title')}
                       >
                         <EditIcon />
                       </IconButton>
@@ -237,7 +251,7 @@ const ChildUserSettings = () => {
                           )
                         }
                         loading={deletingChildId === child.id}
-                        title='Delete Account'
+                        title={t('account.deletion.title')}
                       >
                         <DeleteIcon />
                       </IconButton>
@@ -253,21 +267,19 @@ const ChildUserSettings = () => {
 
         <Box>
           <Typography level='title-md' mb={2}>
-            How Managed Accounts Work
+            {t('subAccounts.howItWorks.title')}
           </Typography>
           <Typography level='body-sm' mb={1}>
-            • Managed accounts created by the primary user, these specific for
-            user you want to have ability to delete and reset password.
+            • {t('subAccounts.howItWorks.createdByPrimary')}
           </Typography>
           <Typography level='body-sm' mb={1}>
-            • Sub accounts can log in with their own username and password.
+            • {t('subAccounts.howItWorks.ownLogin')}
           </Typography>
           <Typography level='body-sm' mb={1}>
-            • Managed accounts can complete tasks but have limited
-            administrative permissions
+            • {t('subAccounts.howItWorks.limitedPermissions')}
           </Typography>
           <Typography level='body-sm'>
-            • Managed accounts automatically added to your circle
+            • {t('subAccounts.howItWorks.autoCircle')}
           </Typography>
         </Box>
       </div>

@@ -864,7 +864,7 @@ const ChoreView = () => {
                   alignItems: 'center',
                 }}
               >
-                Add a note
+                {t('view.addNote')}
               </Typography>
             }
           />
@@ -872,13 +872,13 @@ const ChoreView = () => {
         {note !== null && (
           <Box sx={{ mb: 1 }}>
             <Typography level='body-sm' sx={{ mb: 1 }}>
-              Additional Notes:
+              {t('view.additionalNotes')}
             </Typography>
             <RichTextEditor
               value={note || ''}
               onChange={setNote}
               entityType={'chore_completion_note'}
-              placeholder='Add a note about the completion...'
+              placeholder={t('view.notePlaceholder')}
             />
           </Box>
         )}

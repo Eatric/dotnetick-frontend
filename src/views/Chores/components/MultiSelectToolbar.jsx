@@ -10,6 +10,7 @@ import {
 } from '@mui/icons-material'
 import { Box, Button, Divider, Typography } from '@mui/joy'
 import KeyboardShortcutHint from '../../../components/common/KeyboardShortcutHint'
+import useAppTranslation from '../../../i18n/useAppTranslation'
 
 const MultiSelectToolbar = ({
   isVisible,
@@ -23,6 +24,8 @@ const MultiSelectToolbar = ({
   showKeyboardShortcuts,
   selectAllDisabled,
 }) => {
+  const { t } = useAppTranslation('chores')
+
   return (
     <Box
       sx={{
@@ -80,7 +83,7 @@ const MultiSelectToolbar = ({
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <CheckBox sx={{ color: 'primary.500' }} />
             <Typography level='body-sm' fontWeight='md'>
-              {selectedCount} task{selectedCount !== 1 ? 's' : ''} selected
+              {t('multiSelect.selected', { count: selectedCount })}
             </Typography>
           </Box>
 
@@ -103,9 +106,9 @@ const MultiSelectToolbar = ({
                 '--Button-paddingInline': '0.75rem',
                 position: 'relative',
               }}
-              title='Select all visible tasks (Ctrl+A)'
+              title={t('multiSelect.selectAllTitle')}
             >
-              All
+              {t('multiSelect.selectAll')}
               {showKeyboardShortcuts && (
                 <KeyboardShortcutHint
                   shortcut='A'
@@ -130,9 +133,15 @@ const MultiSelectToolbar = ({
                 '--Button-paddingInline': '0.75rem',
                 position: 'relative',
               }}
-              title={`${selectedCount === 0 ? 'Close' : 'Clear'} multi-select (Esc)`}
+              title={
+                selectedCount === 0
+                  ? t('multiSelect.closeTitle')
+                  : t('multiSelect.clearTitle')
+              }
             >
-              {selectedCount === 0 ? 'Close' : 'Clear'}
+              {selectedCount === 0
+                ? t('multiSelect.close')
+                : t('multiSelect.clear')}
               {showKeyboardShortcuts && (
                 <KeyboardShortcutHint
                   withCtrl={false}
@@ -175,9 +184,9 @@ const MultiSelectToolbar = ({
               '--Button-paddingInline': { xs: '0.75rem', sm: '1rem' },
               position: 'relative',
             }}
-            title='Complete selected tasks (Enter)'
+            title={t('multiSelect.completeSelected')}
           >
-            Complete
+            {t('actions.complete')}
             {showKeyboardShortcuts && selectedCount > 0 && (
               <KeyboardShortcutHint
                 shortcut='Enter'
@@ -201,9 +210,9 @@ const MultiSelectToolbar = ({
               '--Button-paddingInline': { xs: '0.75rem', sm: '1rem' },
               position: 'relative',
             }}
-            title='Skip selected tasks (/)'
+            title={t('multiSelect.skipSelected')}
           >
-            Skip
+            {t('actions.skip')}
             {showKeyboardShortcuts && selectedCount > 0 && (
               <KeyboardShortcutHint
                 shortcut='/'
@@ -227,9 +236,9 @@ const MultiSelectToolbar = ({
               '--Button-paddingInline': { xs: '0.75rem', sm: '1rem' },
               position: 'relative',
             }}
-            title='Archive selected tasks (X)'
+            title={t('multiSelect.archiveSelected')}
           >
-            Archive
+            {t('actions.archive')}
             {showKeyboardShortcuts && selectedCount > 0 && (
               <KeyboardShortcutHint
                 shortcut='X'
@@ -254,9 +263,9 @@ const MultiSelectToolbar = ({
               '--Button-paddingInline': { xs: '0.75rem', sm: '1rem' },
               position: 'relative',
             }}
-            title='Delete selected tasks (Shift+X)'
+            title={t('multiSelect.deleteSelected')}
           >
-            Delete
+            {t('actions.delete')}
             {showKeyboardShortcuts && selectedCount > 0 && (
               <KeyboardShortcutHint
                 shortcut='E'

@@ -38,6 +38,7 @@ import {
 import moment from 'moment'
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
+import useAppTranslation from '../../i18n/useAppTranslation'
 import {
   useChoreTimer,
   usePauseChore,
@@ -51,6 +52,7 @@ import { getSafeBottom } from '../../utils/SafeAreaUtils'
 import LoadingComponent from '../components/Loading'
 
 const TimerDetails = () => {
+  const { t } = useAppTranslation(['chores', 'common'])
   const { choreId } = useParams()
   const [timerData, setTimerData] = useState(null)
   const [loading, setLoading] = useState(false)
@@ -716,7 +718,11 @@ const TimerDetails = () => {
                                   zIndex: 1,
                                 },
                               }}
-                              title={`Session ${index + 1}: ${formatDuration(sessionDuration)} ${isOngoing ? '(ongoing)' : ''}`}
+                              title={t('timer.sessionTitle', {
+                                index: index + 1,
+                                duration: formatDuration(sessionDuration),
+                                status: isOngoing ? t('timer.ongoing') : '',
+                              })}
                             />
                           )
                         })
@@ -756,7 +762,7 @@ const TimerDetails = () => {
                             level='body-xs'
                             sx={{ color: 'text.tertiary' }}
                           >
-                            Active Work
+                            {t('timer.activeWork')}
                           </Typography>
                         </Box>
                         <Box
@@ -780,7 +786,7 @@ const TimerDetails = () => {
                             level='body-xs'
                             sx={{ color: 'text.tertiary' }}
                           >
-                            Break Time
+                            {t('timer.breakTime')}
                           </Typography>
                         </Box>
                         {isTimerRunning() && (
@@ -805,7 +811,7 @@ const TimerDetails = () => {
                               level='body-xs'
                               sx={{ color: 'text.tertiary' }}
                             >
-                              Live Session
+                              {t('timer.liveSession')}
                             </Typography>
                           </Box>
                         )}
@@ -819,14 +825,18 @@ const TimerDetails = () => {
                           level='body-xs'
                           sx={{ color: 'text.tertiary' }}
                         >
-                          Started: {moment(timerData.startTime).format('HH:mm')}
+                          {t('timer.started', {
+                            time: moment(timerData.startTime).format('HH:mm'),
+                          })}
                         </Typography>
                         {timerData.endTime && (
                           <Typography
                             level='body-xs'
                             sx={{ color: 'text.tertiary' }}
                           >
-                            Ended: {moment(timerData.endTime).format('HH:mm')}
+                            {t('timer.ended', {
+                              time: moment(timerData.endTime).format('HH:mm'),
+                            })}
                           </Typography>
                         )}
                         {!timerData.endTime && (
@@ -834,17 +844,21 @@ const TimerDetails = () => {
                             level='body-xs'
                             sx={{ color: 'success.500' }}
                           >
-                            Now: {moment(currentTime).format('HH:mm')}
+                            {t('timer.now', {
+                              time: moment(currentTime).format('HH:mm'),
+                            })}
                           </Typography>
                         )}
                         <Typography
                           level='body-xs'
                           sx={{ color: 'text.tertiary' }}
                         >
-                          Active:{' '}
-                          {calculateCurrentActiveDuration() > 0
-                            ? `${Math.round((calculateCurrentActiveDuration() / calculateTotalDuration()) * 100)}%`
-                            : '0%'}
+                          {t('timer.activePercent', {
+                            percent:
+                              calculateCurrentActiveDuration() > 0
+                                ? `${Math.round((calculateCurrentActiveDuration() / calculateTotalDuration()) * 100)}%`
+                                : '0%',
+                          })}
                         </Typography>
                       </Box>
                     </Box>
@@ -852,8 +866,7 @@ const TimerDetails = () => {
                 ) : (
                   <Alert color='neutral' variant='soft' sx={{ py: 2 }}>
                     <Typography level='body-sm'>
-                      No activity timeline available. Start working to see your
-                      activity pattern.
+                      {t('timer.noTimeline')}
                     </Typography>
                   </Alert>
                 )}
@@ -871,7 +884,7 @@ const TimerDetails = () => {
                 mb: 2,
               }}
             >
-              <Typography level='h4'>Session Breakdown</Typography>
+              <Typography level='h4'>{t('timer.sessionBreakdown')}</Typography>
               {!editingSessions[timerData.id] && (
                 <Button
                   variant='outlined'
@@ -880,7 +893,7 @@ const TimerDetails = () => {
                   onClick={() => startEditingSession()}
                   size='sm'
                 >
-                  Edit
+                  {t('common:actions.edit')}
                 </Button>
               )}
               {editingSessions[timerData.id] && (
@@ -890,7 +903,7 @@ const TimerDetails = () => {
                     onClick={() => cancelEditingSession(timerData.id)}
                     size='sm'
                   >
-                    Cancel
+                    {t('common:actions.cancel')}
                   </Button>
                   <Button
                     variant='solid'
@@ -899,7 +912,7 @@ const TimerDetails = () => {
                     loading={loading}
                     size='sm'
                   >
-                    Save Changes
+                    {t('common:actions.saveChanges')}
                   </Button>
                 </Box>
               )}
@@ -1388,7 +1401,9 @@ const TimerDetails = () => {
               },
             },
           }}
-          title={isTimerRunning() ? 'Pause Timer' : 'Start Timer'}
+          title={
+            isTimerRunning() ? t('timer.pauseTimer') : t('timer.startTimer')
+          }
         >
           {isTimerRunning() ? (
             <PauseCircle sx={{ fontSize: 24 }} />

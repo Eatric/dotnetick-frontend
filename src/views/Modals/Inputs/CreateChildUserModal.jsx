@@ -8,9 +8,11 @@ import {
 } from '@mui/joy'
 import { useEffect, useState } from 'react'
 import { useResponsiveModal } from '../../../hooks/useResponsiveModal'
+import useAppTranslation from '../../../i18n/useAppTranslation'
 
 function CreateChildUserModal({ isOpen, onClose, onSuccess }) {
   const { ResponsiveModal } = useResponsiveModal()
+  const { t } = useAppTranslation(['settings', 'common'])
 
   const [childName, setChildName] = useState('')
   const [displayName, setDisplayName] = useState('')
@@ -25,35 +27,34 @@ function CreateChildUserModal({ isOpen, onClose, onSuccess }) {
 
     if (touched.childName) {
       if (!childName.trim()) {
-        newErrors.childName = 'Sub account name is required'
+        newErrors.childName = t('subAccounts.errors.nameRequired')
       } else if (childName.length < 2) {
-        newErrors.childName = 'Sub account name must be at least 2 characters'
+        newErrors.childName = t('subAccounts.errors.nameMin')
       } else if (childName.length > 20) {
-        newErrors.childName = 'Sub account name must be less than 20 characters'
+        newErrors.childName = t('subAccounts.errors.nameMax')
       } else if (!/^[a-z.-]+$/.test(childName)) {
-        newErrors.childName =
-          'Sub account name can only contain lowercase letters, dot and dash'
+        newErrors.childName = t('subAccounts.errors.namePattern')
       }
     }
 
     if (touched.password) {
       if (!password) {
-        newErrors.password = 'Password is required'
+        newErrors.password = t('subAccounts.errors.passwordRequired')
       } else if (password.length < 8) {
-        newErrors.password = 'Password must be between 8 and 64 characters'
+        newErrors.password = t('subAccounts.errors.passwordLength')
       } else if (password.length > 64) {
-        newErrors.password = 'Password must be between 8 and 64 characters'
+        newErrors.password = t('subAccounts.errors.passwordLength')
       }
     }
 
     if (touched.confirmPassword) {
       if (password !== confirmPassword) {
-        newErrors.confirmPassword = 'Passwords do not match'
+        newErrors.confirmPassword = t('subAccounts.errors.passwordMismatch')
       }
     }
 
     if (touched.displayName && displayName.length > 50) {
-      newErrors.displayName = 'Display name must be less than 50 characters'
+      newErrors.displayName = t('subAccounts.errors.displayNameMax')
     }
 
     setErrors(newErrors)
@@ -106,24 +107,23 @@ function CreateChildUserModal({ isOpen, onClose, onSuccess }) {
   return (
     <ResponsiveModal open={isOpen} onClose={handleClose}>
       <Typography level='h4' mb={2}>
-        Create Sub Account
+        {t('subAccounts.create.title')}
       </Typography>
 
       <Typography level='body-md' mb={3}>
-        Create a new sub account. The user will be able to log in using their
-        combined username and complete tasks assigned to them.
+        {t('subAccounts.create.description')}
       </Typography>
 
       <FormControl error={!!errors.childName} sx={{ mb: 2 }}>
         <Typography level='body2' mb={1}>
-          Sub Account Name *
+          {t('subAccounts.create.name')}
         </Typography>
         <Input
           required
           fullWidth
           id='childName'
           name='childName'
-          placeholder='Enter sub account name (e.g., sarah)'
+          placeholder={t('subAccounts.create.namePlaceholder')}
           value={childName}
           onChange={e => {
             setChildName(e.target.value)
@@ -137,13 +137,13 @@ function CreateChildUserModal({ isOpen, onClose, onSuccess }) {
 
       <FormControl error={!!errors.displayName} sx={{ mb: 2 }}>
         <Typography level='body2' mb={1}>
-          Display Name
+          {t('subAccounts.create.displayName')}
         </Typography>
         <Input
           fullWidth
           id='displayName'
           name='displayName'
-          placeholder='Display name (optional, defaults to sub account name)'
+          placeholder={t('subAccounts.create.displayNamePlaceholder')}
           value={displayName}
           onChange={e => {
             setDisplayName(e.target.value)
@@ -157,7 +157,7 @@ function CreateChildUserModal({ isOpen, onClose, onSuccess }) {
 
       <FormControl error={!!errors.password} sx={{ mb: 2 }}>
         <Typography level='body2' mb={1}>
-          Password *
+          {t('subAccounts.create.password')}
         </Typography>
         <Input
           required
@@ -165,7 +165,7 @@ function CreateChildUserModal({ isOpen, onClose, onSuccess }) {
           name='password'
           type='password'
           id='password'
-          placeholder='Enter password (8-64 characters)'
+          placeholder={t('subAccounts.create.passwordPlaceholder')}
           value={password}
           onChange={e => {
             setPassword(e.target.value)
@@ -177,7 +177,7 @@ function CreateChildUserModal({ isOpen, onClose, onSuccess }) {
 
       <FormControl error={!!errors.confirmPassword} sx={{ mb: 3 }}>
         <Typography level='body2' mb={1}>
-          Confirm Password *
+          {t('subAccounts.create.confirmPassword')}
         </Typography>
         <Input
           required
@@ -185,7 +185,7 @@ function CreateChildUserModal({ isOpen, onClose, onSuccess }) {
           name='confirmPassword'
           type='password'
           id='confirmPassword'
-          placeholder='Confirm password'
+          placeholder={t('subAccounts.create.confirmPasswordPlaceholder')}
           value={confirmPassword}
           onChange={e => {
             setConfirmPassword(e.target.value)
@@ -205,7 +205,7 @@ function CreateChildUserModal({ isOpen, onClose, onSuccess }) {
           disabled={isSubmitting}
           sx={{ flex: 1 }}
         >
-          Cancel
+          {t('common:actions.cancel')}
         </Button>
         <Button
           size='lg'
@@ -214,7 +214,7 @@ function CreateChildUserModal({ isOpen, onClose, onSuccess }) {
           loading={isSubmitting}
           sx={{ flex: 1 }}
         >
-          Create Account
+          {t('subAccounts.create.action')}
         </Button>
       </Box>
     </ResponsiveModal>

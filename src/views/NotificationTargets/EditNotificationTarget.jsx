@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
+import useAppTranslation from '../../i18n/useAppTranslation'
 
 const EditNotificationTarget = () => {
+  const { t } = useAppTranslation(['settings', 'common'])
   const { id } = useParams()
   const [notificationTarget, setNotificationTarget] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -23,26 +25,28 @@ const EditNotificationTarget = () => {
   }, [id])
 
   if (loading) {
-    return <div>Loading...</div>
+    return <div>{t('common:states.loading')}</div>
   }
 
   if (error) {
-    return <div>Error: {error.message}</div>
+    return (
+      <div>{t('notificationTargets.error', { message: error.message })}</div>
+    )
   }
 
   return (
     <div>
-      <h1>Edit Notification Target</h1>
+      <h1>{t('notificationTargets.editTitle')}</h1>
       <form>
         <label>
-          Name:
+          {t('notificationTargets.name')}
           <input type='text' value={notificationTarget.name} />
         </label>
         <label>
-          Email:
+          {t('notificationTargets.email')}
           <input type='email' value={notificationTarget.email} />
         </label>
-        <button type='submit'>Save</button>
+        <button type='submit'>{t('notificationTargets.save')}</button>
       </form>
     </div>
   )

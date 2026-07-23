@@ -12,15 +12,17 @@ import screenShotMyChoreDark from '@/assets/screenshot-my-chore-dark.png'
 import screenShotMyChore from '@/assets/screenshot-my-chore.png'
 import { DarkMode, GitHub, LightMode } from '@mui/icons-material'
 import useWindowWidth from '../../hooks/useWindowWidth'
+import useAppTranslation from '../../i18n/useAppTranslation'
 
 const HomeHero = () => {
+  const { t } = useAppTranslation(['landing'])
   const navigate = useNavigate()
   const windowWidth = useWindowWidth()
   const windowThreshold = 600
   const { mode, setMode } = useColorScheme()
   const HERO_TEXT_THAT = [
     // 'The collaborative task manager that makes household management fair, fun, and effortless.',
-    'The smart task manager that keeps individuals and families organized with intelligent scheduling and fair task distribution.',
+    t('hero.rotatingText'),
   ]
 
   const [heroTextIndex, setHeroTextIndex] = React.useState(0)
@@ -76,7 +78,7 @@ const HomeHero = () => {
       data-aos-anchor='[data-aos-id-hero]'
       data-aos='zoom-in'
     >
-      Simplify Tasks & Chores, Together.
+      {t('hero.subtitle')}
     </Typography>
   )
 
@@ -107,7 +109,7 @@ const HomeHero = () => {
         }
       }}
     >
-      Get started
+      {t('hero.getStarted')}
     </Button>
   )
 
@@ -173,7 +175,7 @@ const HomeHero = () => {
               src={mode === 'dark' ? screenShotMyChoreDark : screenShotMyChore}
               width={'100%'}
               height={'auto'}
-              alt='Hero img'
+              alt={t('hero.imageAlt')}
               data-aos-delay={100 * 2}
               data-aos-anchor='[data-aos-id-hero]'
               data-aos='fade-left'

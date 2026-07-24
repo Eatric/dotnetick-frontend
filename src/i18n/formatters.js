@@ -14,6 +14,108 @@ const getFormatterLocale = localeCode => localeCode || getCurrentLocale()
 
 const normalizeDate = value => (value instanceof Date ? value : new Date(value))
 
+const DATE_TIME_OPTION_KEYS = new Set([
+  'calendar',
+  'dateStyle',
+  'day',
+  'dayPeriod',
+  'era',
+  'formatMatcher',
+  'fractionalSecondDigits',
+  'hour',
+  'hour12',
+  'hourCycle',
+  'localeMatcher',
+  'minute',
+  'month',
+  'numberingSystem',
+  'second',
+  'timeStyle',
+  'timeZone',
+  'timeZoneName',
+  'weekday',
+  'year',
+])
+
+const DATE_TIME_COMPONENT_KEYS = new Set([
+  'day',
+  'dayPeriod',
+  'era',
+  'fractionalSecondDigits',
+  'hour',
+  'minute',
+  'month',
+  'second',
+  'timeZoneName',
+  'weekday',
+  'year',
+])
+
+const NUMBER_OPTION_KEYS = new Set([
+  'compactDisplay',
+  'currency',
+  'currencyDisplay',
+  'currencySign',
+  'localeMatcher',
+  'maximumFractionDigits',
+  'maximumSignificantDigits',
+  'minimumFractionDigits',
+  'minimumIntegerDigits',
+  'minimumSignificantDigits',
+  'notation',
+  'numberingSystem',
+  'signDisplay',
+  'style',
+  'unit',
+  'unitDisplay',
+  'useGrouping',
+])
+
+const LIST_OPTION_KEYS = new Set(['localeMatcher', 'style', 'type'])
+
+const RELATIVE_TIME_OPTION_KEYS = new Set([
+  'localeMatcher',
+  'numeric',
+  'numberingSystem',
+  'style',
+])
+
+const resolveFormatterArgs = (options, localeCode) => {
+  if (typeof options === 'string') {
+    return { options: {}, localeCode: options }
+  }
+
+  return { options: options || {}, localeCode }
+}
+
+const pickIntlOptions = (options, allowedKeys) =>
+  Object.fromEntries(
+    Object.entries(options).filter(
+      ([key, value]) => allowedKeys.has(key) && value !== undefined,
+    ),
+  )
+
+const buildDateTimeOptions = (defaults, options) => {
+  const safeOptions = pickIntlOptions(options, DATE_TIME_OPTION_KEYS)
+  const hasComponentOptions = Object.keys(safeOptions).some(key =>
+    DATE_TIME_COMPONENT_KEYS.has(key),
+  )
+  const intlOptions = hasComponentOptions ? {} : { ...defaults }
+
+  if (Object.prototype.hasOwnProperty.call(options, 'dateStyle')) {
+    delete intlOptions.dateStyle
+  }
+
+  if (Object.prototype.hasOwnProperty.call(options, 'timeStyle')) {
+    delete intlOptions.timeStyle
+  }
+
+  return {
+    ...intlOptions,
+    ...safeOptions,
+  }
+}
+
 export const getRelativeTimeParts = (value, localeCode) => {
   const targetDate = normalizeDate(value)
   const diff = targetDate.getTime() - Date.now()
@@ -35,36 +137,54 @@ export const getRelativeTimeParts = (value, localeCode) => {
   }
 }
 
-export const formatDate = (value, options = {}, localeCode) =>
-  new Intl.DateTimeFormat(getFormatterLocale(localeCode), {
-    dateStyle: 'medium',
-    ...options,
-  }).format(normalizeDate(value))
+export const formatDate = (value, options = {}, localeCode) => {
+  const formatterArgs = resolveFormatterArgs(options, localeCode)
 
-export const formatDateTime = (value, options = {}, localeCode) =>
-  new Intl.DateTimeFormat(getFormatterLocale(localeCode), {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-    ...options,
-  }).format(normalizeDate(value))
+  return new Intl.DateTimeFormat(
+    getFormatterLocale(formatterArgs.localeCode),
+    buildDateTimeOptions({ dateStyle: 'medium' }, formatterArgs.options),
+  ).format(normalizeDate(value))
+}
 
-export const formatNumber = (value, options = {}, localeCode) =>
-  new Intl.NumberFormat(getFormatterLocale(localeCode), options).format(value)
+export const formatDateTime = (value, options = {}, localeCode) => {
+  const formatterArgs = resolveFormatterArgs(options, localeCode)
 
-export const formatList = (values, options = {}, localeCode) =>
-  new Intl.ListFormat(getFormatterLocale(localeCode), {
+  return new Intl.DateTimeFormat(
+    getFormatterLocale(formatterArgs.localeCode),
+    buildDateTimeOptions(
+      { dateStyle: 'medium', timeStyle: 'short' },
+      formatterArgs.options,
+    ),
+  ).format(normalizeDate(value))
+}
+
+export const formatNumber = (value, options = {}, localeCode) => {
+  const formatterArgs = resolveFormatterArgs(options, localeCode)
+
+  return new Intl.NumberFormat(
+    getFormatterLocale(formatterArgs.localeCode),
+    pickIntlOptions(formatterArgs.options, NUMBER_OPTION_KEYS),
+  ).format(value)
+}
+
+export const formatList = (values, options = {}, localeCode) => {
+  const formatterArgs = resolveFormatterArgs(options, localeCode)
+
+  return new Intl.ListFormat(getFormatterLocale(formatterArgs.localeCode), {
     style: 'long',
     type: 'conjunction',
-    ...options,
+    ...pickIntlOptions(formatterArgs.options, LIST_OPTION_KEYS),
   }).format(values.filter(Boolean))
+}
 
 export const formatRelativeTime = (value, options = {}, localeCode) => {
-  const parts = getRelativeTimeParts(value, localeCode)
+  const formatterArgs = resolveFormatterArgs(options, localeCode)
+  const parts = getRelativeTimeParts(value, formatterArgs.localeCode)
 
   return new Intl.RelativeTimeFormat(parts.locale, {
     style: 'long',
     numeric: 'auto',
-    ...options,
+    ...pickIntlOptions(formatterArgs.options, RELATIVE_TIME_OPTION_KEYS),
   }).format(parts.value, parts.unit)
 }
 
